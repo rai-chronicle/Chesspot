@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chesspot</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-bar">
+    <div class="brand">
+      <h1>♔ Chesspot</h1>
+      <span class="badge" id="netBadge">2P</span>
+      <span class="badge ruleset-badge" id="rulesetBadge" hidden>FFA</span>
+    </div>
+    <div class="header-actions" id="matchHeaderActions" hidden>
+      <button class="secondary small-btn" id="backToConfigBtn" type="button">Config</button>
+      <button class="secondary small-btn" id="flipBtn" type="button">Rotate Board</button>
+      <button class="secondary small-btn claim-btn" id="claimWinBtn" type="button" hidden>Claim Victory (+21)</button>
+      <button class="secondary small-btn" id="resignBtn" type="button">Resign</button>
+      <button class="secondary small-btn" id="newGameBtn" type="button">Restart</button>
+    </div>
+  </header>
+
+  <!-- SCREEN 1: CONFIGURATION SCREEN -->
+  <section class="config-screen" id="configScreen" aria-label="Match Configuration">
+    <div class="config-card">
+      <h2>Match Configuration</h2>
+      <p class="subtitle">Configure your game mode, four-player ruleset, time control, and multiplayer room before starting.</p>
+
+      <div class="form-group">
+        <label for="modeSelect">Game Mode</label>
+        <select id="modeSelect">
+          <option value="1vbot">Single Player (1vBot)</option>
+          <option value="2p" selected>2-Player (Pass &amp; Play)</option>
+          <option value="3p">3-Player (Pass &amp; Play)</option>
+          <option value="4p">4-Player (Pass &amp; Play)</option>
+          <option value="wifi2">2-Player Wi-Fi / Hotspot</option>
+          <option value="wifi3">3-Player Wi-Fi / Hotspot</option>
+          <option value="wifi4">4-Player Wi-Fi / Hotspot</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="fourPlayerVariantGroup" hidden>
+        <label for="fourPlayerVariantSelect">Four-Player Ruleset</label>
+        <select id="fourPlayerVariantSelect">
+          <option value="ffa" selected>Free-for-All (FFA)</option>
+          <option value="teams">Teams (Red + Yellow vs Blue + Green)</option>
+        </select>
+      </div>
+
+      <div class="form-group elo-box" id="eloBox" hidden>
+        <div class="form-group">
+          <label for="botSideSelect">Play As</label>
+          <select id="botSideSelect">
+            <option value="w" selected>♔ White (Move First)</option>
+            <option value="b">♚ Black</option>
+          </select>
+        </div>
+
+        <label for="eloSlider" class="elo-label">
+          Bot ELO: <strong id="eloValue">1200</strong> <span class="elo-tier" id="eloTier">(Club)</span>
+        </label>
+        <input id="eloSlider" type="range" min="600" max="1800" step="100" value="1200" />
+      </div>
+
+      <div class="form-group" id="timeControlGroup">
+        <label for="timeControlSelect">Time Control</label>
+        <select id="timeControlSelect">
+          <option value="none">No Timer</option>
+          <option value="3+2">3+2 (3 min + 2 sec)</option>
+          <option value="5+5" selected>5+5 (5 min + 5 sec)</option>
+          <option value="10+15">10+15 (10 min + 15 sec)</option>
+          <option value="15+10">15+10 (15 min + 10 sec)</option>
+        </select>
+        <span class="hint" id="botTimerNote" hidden>Timers are disabled in 1vBot mode.</span>
+      </div>
+
+      <div class="mp-box" id="mpBox" hidden>
+        <div class="form-group">
+          <label for="roomInput">Room Code</label>
+          <input id="roomInput" type="text" placeholder="e.g. POT4" maxlength="12" />
+        </div>
+        <div class="form-group">
+          <label for="seatSelect">Seat / Side</label>
+          <select id="seatSelect"></select>
+        </div>
+        <button class="secondary" id="joinBtn" type="button">Connect to Room</button>
+        <div class="small-note" id="mpStatus">Connect devices to the same Wi-Fi/hotspot and join the same room code.</div>
+      </div>
+
+      <button class="primary start-btn" id="startMatchBtn" type="button">Start Match</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: MATCH INTERFACE SCREEN -->
+  <main class="match-screen" id="matchScreen" aria-label="Active Match" hidden>
+    <div class="match-top-row">
+      <div class="status-group">
+        <div class="status" id="statusText">White to move</div>
+        <span class="check-indicator" id="checkIndicator" hidden>CHECK!</span>
+      </div>
+
+      <!-- 4P Scoreboard -->
+      <div class="scores" id="scoresBar" hidden>
+        <span class="score-pill score-r" id="scorePill-r">
+          <span class="pill-main">🔴 Red <span class="seat-state" id="state-r">(Active)</span></span>
+          <strong class="ffa-pts" id="score-r">0</strong>
+        </span>
+        <span class="score-pill score-b" id="scorePill-b">
+          <span class="pill-main">🔵 Blue <span class="seat-state" id="state-b">(Active)</span></span>
+          <strong class="ffa-pts" id="score-b">0</strong>
+        </span>
+        <span class="score-pill score-y" id="scorePill-y">
+          <span class="pill-main">🟡 Yellow <span class="seat-state" id="state-y">(Active)</span></span>
+          <strong class="ffa-pts" id="score-y">0</strong>
+        </span>
+        <span class="score-pill score-g" id="scorePill-g">
+          <span class="pill-main">🟢 Green <span class="seat-state" id="state-g">(Active)</span></span>
+          <strong class="ffa-pts" id="score-g">0</strong>
+        </span>
+      </div>
+
+      <!-- 3P Territory & Clock Bar (Gold -> Azure -> Crimson) -->
+      <div class="scores scores-3p" id="scoresBar3p" hidden>
+        <span class="score-pill score-gold" id="scorePill-gold">
+          <span class="pill-main">🟡 Gold <span class="seat-state" id="state-gold">(Active)</span></span>
+          <span class="terr-meta" id="terrMeta-gold">Terr: 0.00 | Pcs: 15</span>
+          <strong class="clock-inline-3p" id="clockTime-gold">05:00</strong>
+        </span>
+        <span class="score-pill score-azure" id="scorePill-azure">
+          <span class="pill-main">🔵 Azure <span class="seat-state" id="state-azure">(Active)</span></span>
+          <span class="terr-meta" id="terrMeta-azure">Terr: 0.00 | Pcs: 15</span>
+          <strong class="clock-inline-3p" id="clockTime-azure">05:00</strong>
+        </span>
+        <span class="score-pill score-crimson" id="scorePill-crimson">
+          <span class="pill-main">🔴 Crimson <span class="seat-state" id="state-crimson">(Active)</span></span>
+          <span class="terr-meta" id="terrMeta-crimson">Terr: 0.00 | Pcs: 15</span>
+          <strong class="clock-inline-3p" id="clockTime-crimson">05:00</strong>
+        </span>
+      </div>
+    </div>
+
+    <div class="standings-banner" id="standingsBanner" hidden></div>
+
+    <div class="game-stage" id="gameStage">
+      <!-- 2P White Timer -->
+      <aside class="side-clock-col left-side" id="clock2pWhiteCol" hidden>
+        <div class="side-clock-card clock-w" id="clockCard-w">
+          <div class="clock-player">♔ White</div>
+          <div class="clock-time" id="clockTime-2p-w">05:00</div>
+        </div>
+      </aside>
+
+      <!-- Board + 4P Corner Timers -->
+      <div class="board-arena" id="boardArena">
+        <div class="board-wrap">
+          <div class="corner-clock corner-tl clock-r" id="cornerClock-r" hidden>
+            <div class="corner-header-row">
+              <span class="corner-dot dot-r"></span>
+              <span class="corner-label">Red</span>
+            </div>
+            <span class="corner-time" id="clockTime-r">05:00</span>
+          </div>
+          <div class="corner-clock corner-tr clock-b" id="cornerClock-b" hidden>
+            <div class="corner-header-row">
+              <span class="corner-dot dot-b"></span>
+              <span class="corner-label">Blue</span>
+            </div>
+            <span class="corner-time" id="clockTime-b">05:00</span>
+          </div>
+          <div class="corner-clock corner-bl clock-g" id="cornerClock-g" hidden>
+            <div class="corner-header-row">
+              <span class="corner-dot dot-g"></span>
+              <span class="corner-label">Green</span>
+            </div>
+            <span class="corner-time" id="clockTime-g">05:00</span>
+          </div>
+          <div class="corner-clock corner-br clock-y" id="cornerClock-y" hidden>
+            <div class="corner-header-row">
+              <span class="corner-dot dot-y"></span>
+              <span class="corner-label">Yellow</span>
+            </div>
+            <span class="corner-time" id="clockTime-y">05:00</span>
+          </div>
+
+          <div class="board size-8" id="board" aria-label="Chessboard"></div>
+        </div>
+      </div>
+
+      <!-- 2P Black Timer -->
+      <aside class="side-clock-col right-side" id="clock2pBlackCol" hidden>
+        <div class="side-clock-card clock-b" id="clockCard-b">
+          <div class="clock-player">♚ Black</div>
+          <div class="clock-time" id="clockTime-2p-b">05:00</div>
+        </div>
+      </aside>
+
+      <!-- Move History Panel -->
+      <aside class="history-panel" aria-label="Move History">
+        <div class="history-header">
+          <span>Move History</span>
+          <span id="moveCountLabel">0 moves</span>
+        </div>
+        <ol class="history-list" id="historyList">
+          <li class="history-empty">No moves yet.</li>
+        </ol>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Pawn Promotion Chooser Modal (2P / 3P / Teams) -->
+  <div class="modal-backdrop" id="promoModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-label="Choose promotion piece">
+      <h3>Promote Pawn</h3>
+      <div class="promo-choices" id="promoChoices"></div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
