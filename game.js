@@ -14,7 +14,6 @@
     p: "♟",
   };
 
-  // Preserved 2P / 1vBot piece values
   const PIECE_VALUES = {
     p: 1,
     n: 3,
@@ -24,7 +23,6 @@
     k: 100,
   };
 
-  // Four-Player FFA scoring constants (Chess.com 4PC)
   const FFA_SCORING = {
     pawn: 1,
     promotedQueen: 1,
@@ -44,6 +42,13 @@
     drawEachBonus: 10,
     victoryClaimMinLead: 21,
     victoryClaimOpponentPoints: 20,
+  };
+
+  const THREE_PLAYER_SCORING = {
+    checkmateWinner: 1,
+    checkmateLoser: 0,
+    checkmateThird: 0.5,
+    drawEach: 0.5,
   };
 
   const THREE_ORDER = ["gold", "azure", "crimson"];
@@ -86,59 +91,67 @@
 
   const hasDom = typeof document !== "undefined";
 
-  // DOM references (safe when imported in Node test runner)
-  const configScreen = hasDom ? document.getElementById("configScreen") : null;
-  const matchScreen = hasDom ? document.getElementById("matchScreen") : null;
-  const matchHeaderActions = hasDom ? document.getElementById("matchHeaderActions") : null;
-  const backToConfigBtn = hasDom ? document.getElementById("backToConfigBtn") : null;
-  const startMatchBtn = hasDom ? document.getElementById("startMatchBtn") : null;
+  function safeEl(id) {
+    return hasDom ? document.getElementById(id) : null;
+  }
 
-  const modeSelect = hasDom ? document.getElementById("modeSelect") : null;
-  const fourPlayerVariantGroup = hasDom ? document.getElementById("fourPlayerVariantGroup") : null;
-  const fourPlayerVariantSelect = hasDom ? document.getElementById("fourPlayerVariantSelect") : null;
-  const eloBox = hasDom ? document.getElementById("eloBox") : null;
-  const botSideSelect = hasDom ? document.getElementById("botSideSelect") : null;
-  const eloSlider = hasDom ? document.getElementById("eloSlider") : null;
-  const eloValue = hasDom ? document.getElementById("eloValue") : null;
-  const eloTier = hasDom ? document.getElementById("eloTier") : null;
-  const timeControlGroup = hasDom ? document.getElementById("timeControlGroup") : null;
-  const timeControlSelect = hasDom ? document.getElementById("timeControlSelect") : null;
+  const configScreen = safeEl("configScreen");
+  const matchScreen = safeEl("matchScreen");
+  const matchHeaderActions = safeEl("matchHeaderActions");
+  const backToConfigBtn = safeEl("backToConfigBtn");
+  const startMatchBtn = safeEl("startMatchBtn");
 
-  const mpBox = hasDom ? document.getElementById("mpBox") : null;
-  const roomInput = hasDom ? document.getElementById("roomInput") : null;
-  const seatSelect = hasDom ? document.getElementById("seatSelect") : null;
-  const joinBtn = hasDom ? document.getElementById("joinBtn") : null;
-  const mpStatus = hasDom ? document.getElementById("mpStatus") : null;
+  const modeSelect = safeEl("modeSelect");
+  const fourPlayerVariantGroup = safeEl("fourPlayerVariantGroup");
+  const fourPlayerVariantSelect = safeEl("fourPlayerVariantSelect");
+  const eloBox = safeEl("eloBox");
+  const botSideSelect = safeEl("botSideSelect");
+  const eloSlider = safeEl("eloSlider");
+  const eloValue = safeEl("eloValue");
+  const eloTier = safeEl("eloTier");
+  const timeControlGroup = safeEl("timeControlGroup");
+  const timeControlSelect = safeEl("timeControlSelect");
 
-  const netBadge = hasDom ? document.getElementById("netBadge") : null;
-  const rulesetBadge = hasDom ? document.getElementById("rulesetBadge") : null;
-  const flipBtn = hasDom ? document.getElementById("flipBtn") : null;
-  const claimWinBtn = hasDom ? document.getElementById("claimWinBtn") : null;
-  const resignBtn = hasDom ? document.getElementById("resignBtn") : null;
-  const newGameBtn = hasDom ? document.getElementById("newGameBtn") : null;
-  const statusText = hasDom ? document.getElementById("statusText") : null;
-  const checkIndicator = hasDom ? document.getElementById("checkIndicator") : null;
-  const scoresBar = hasDom ? document.getElementById("scoresBar") : null;
-  const scoresBar3p = hasDom ? document.getElementById("scoresBar3p") : null;
-  const standingsBanner = hasDom ? document.getElementById("standingsBanner") : null;
-  const gameStage = hasDom ? document.getElementById("gameStage") : null;
-  const boardEl = hasDom ? document.getElementById("board") : null;
-  const historyList = hasDom ? document.getElementById("historyList") : null;
-  const moveCountLabel = hasDom ? document.getElementById("moveCountLabel") : null;
+  const mpBox = safeEl("mpBox");
+  const roomInput = safeEl("roomInput");
+  const seatSelect = safeEl("seatSelect");
+  const joinBtn = safeEl("joinBtn");
+  const mpStatus = safeEl("mpStatus");
 
-  const clock2pWhiteCol = hasDom ? document.getElementById("clock2pWhiteCol") : null;
-  const clock2pBlackCol = hasDom ? document.getElementById("clock2pBlackCol") : null;
-  const clockTime2pW = hasDom ? document.getElementById("clockTime-2p-w") : null;
-  const clockTime2pB = hasDom ? document.getElementById("clockTime-2p-b") : null;
-  const clockCardW = hasDom ? document.getElementById("clockCard-w") : null;
-  const clockCardB = hasDom ? document.getElementById("clockCard-b") : null;
+  const netBadge = safeEl("netBadge");
+  const rulesetBadge = safeEl("rulesetBadge");
+  const flipBtn = safeEl("flipBtn");
+  const claimWinBtn = safeEl("claimWinBtn");
+  const resignBtn = safeEl("resignBtn");
+  const newGameBtn = safeEl("newGameBtn");
+  const statusText = safeEl("statusText");
+  const checkIndicator = safeEl("checkIndicator");
+  const scoresBar = safeEl("scoresBar");
+  const scoresBar3p = safeEl("scoresBar3p");
+  const standingsBanner = safeEl("standingsBanner");
+  const gameStage = safeEl("gameStage");
+  const boardEl = safeEl("board");
+  const historyList = safeEl("historyList");
+  const historyCard =
+    safeEl("historyCard") ||
+    safeEl("historyPanel") ||
+    (historyList && typeof historyList.closest === "function"
+      ? historyList.closest(".history-card, .panel, aside, section")
+      : null);
+  const moveCountLabel = safeEl("moveCountLabel");
 
-  const promoModal = hasDom ? document.getElementById("promoModal") : null;
-  const promoChoices = hasDom ? document.getElementById("promoChoices") : null;
+  const clock2pWhiteCol = safeEl("clock2pWhiteCol");
+  const clock2pBlackCol = safeEl("clock2pBlackCol");
+  const clockTime2pW = safeEl("clockTime-2p-w");
+  const clockTime2pB = safeEl("clockTime-2p-b");
+  const clockCardW = safeEl("clockCard-w");
+  const clockCardB = safeEl("clockCard-b");
 
-  // Shared match state
+  const promoModal = safeEl("promoModal");
+  const promoChoices = safeEl("promoChoices");
+
   let mode = "2p";
-  let fourPlayerVariant = "ffa"; // "ffa" | "teams"
+  let fourPlayerVariant = "ffa";
   let playerSide = "w";
   let botSide = "b";
   let size = 8;
@@ -155,7 +168,6 @@
   let botTimer = null;
   let lastEndSummary = null;
 
-  // 2P FIDE state
   let castlingRights = {
     w: { k: true, q: true },
     b: { k: true, q: true },
@@ -164,7 +176,6 @@
   let halfmoveClock = 0;
   let positionCounts = new Map();
 
-  // 4P state
   let scores4p = { r: 0, b: 0, y: 0, g: 0 };
   let eliminated4p = { r: false, b: false, y: false, g: false };
   let eliminationReason4p = { r: null, b: null, y: null, g: null };
@@ -181,24 +192,29 @@
   let positionCounts4p = new Map();
   let awardedCheckBonusKeys = new Set();
 
-  // 3P Hex (127-cell) state
-  let hexBoard = new Map(); // "q,r" -> piece | null
+  const SECTOR_ROWS = 4;
+  const SECTOR_COLS = 8;
+  const WEDGE_DIVISIONS = 4;
+  let sectorBoard = new Map();
   let eliminated3p = { gold: false, azure: false, crimson: false };
   let eliminationReason3p = { gold: null, azure: null, crimson: null };
   let eliminationOrder3p = [];
   let resigned3p = { gold: false, azure: false, crimson: false };
+  let castling3p = {
+    gold: { k: true, q: true },
+    azure: { k: true, q: true },
+    crimson: { k: true, q: true },
+  };
   let ep3p = null;
-  let noProgressMoves3p = { gold: 0, azure: 0, crimson: 0 };
+  let halfmoveClock3p = 0;
   let positionCounts3p = new Map();
   let finalScores3p = { gold: 0, azure: 0, crimson: 0 };
   let lastEndReason3p = null;
 
-  // Clock state
   let clocks = { w: 0, b: 0, r: 0, y: 0, g: 0, gold: 0, azure: 0, crimson: 0 };
   let clockIntervalId = null;
   let lastTickTime = 0;
 
-  // Synthesized sound effects
   let audioCtx = null;
 
   function getAudioContext() {
@@ -215,25 +231,29 @@
   }
 
   function playTone(freq, durationSec, type = "sine", delaySec = 0, gainPeak = 0.14) {
-    const ctx = getAudioContext();
-    if (!ctx) return;
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
 
-    const now = ctx.currentTime + delaySec;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+      const now = ctx.currentTime + delaySec;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
 
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, now);
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
 
-    osc.connect(gain);
-    gain.connect(ctx.destination);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
 
-    osc.start(now);
-    osc.stop(now + durationSec + 0.02);
+      osc.start(now);
+      osc.stop(now + durationSec + 0.02);
+    } catch {
+      // Ignore audio errors
+    }
   }
 
   function playSound(kind) {
@@ -263,9 +283,27 @@
     }
   }
 
-  // Wi-Fi multiplayer state
   let ws = null;
+  let wsSessionId = 0;
   let mySeat = null;
+
+  function formatSquareCoord(r, c) {
+    if (size === 8) {
+      const file = String.fromCharCode(97 + c);
+      const rank = 8 - r;
+      return `${file}${rank}`;
+    }
+    return `${r},${c}`;
+  }
+
+  function formatCoord3p(pos) {
+    if (!pos) return "";
+    const file = String.fromCharCode(65 + pos.col);
+    const rank = SECTOR_ROWS - pos.row;
+    const prefix =
+      { gold: "G", azure: "A", crimson: "C" }[pos.sector] || pos.sector[0].toUpperCase();
+    return `${prefix}${file}${rank}`;
+  }
 
   function isThreePlayerMode() {
     return mode === "3p" || mode === "wifi3";
@@ -304,7 +342,7 @@
   }
 
   function getActiveTimePreset() {
-    if (!hasDom || mode === "1vbot") return null;
+    if (!hasDom || mode === "1vbot" || !timeControlSelect) return null;
     return TIME_PRESETS[timeControlSelect.value] || null;
   }
 
@@ -333,8 +371,39 @@
     }
   }
 
+  function applyResponsiveViewportSizing() {
+    if (!hasDom || typeof window === "undefined") return;
+    const vw = window.innerWidth || 1200;
+    const vh = window.innerHeight || 800;
+    const isMobile = vw <= 768;
+
+    if (gameStage) {
+      gameStage.style.width = "100%";
+      gameStage.style.maxWidth = isMobile ? "100vw" : "1140px";
+      gameStage.style.margin = "0 auto";
+    }
+
+    if (boardEl) {
+      if (isThreePlayerMode()) {
+        const dim = isMobile
+          ? Math.max(290, Math.min(vw - 16, vh * 0.62, 460))
+          : Math.max(420, Math.min(vh * 0.74, vw * 0.65, 640));
+        boardEl.style.width = `${Math.round(dim)}px`;
+        boardEl.style.height = `${Math.round(dim)}px`;
+        boardEl.style.aspectRatio = "1 / 1";
+      } else {
+        const dim = isMobile
+          ? Math.max(260, Math.min(vw - 24, vh * 0.6, 420))
+          : Math.max(360, Math.min(vh * 0.68, vw * 0.62, 560));
+        boardEl.style.width = `${Math.round(dim)}px`;
+        boardEl.style.height = `${Math.round(dim)}px`;
+        boardEl.style.aspectRatio = "1 / 1";
+      }
+    }
+  }
+
   function syncConfigUI() {
-    if (!hasDom) return;
+    if (!hasDom || !modeSelect) return;
     mode = modeSelect.value;
     fourPlayerVariant = fourPlayerVariantSelect?.value === "teams" ? "teams" : "ffa";
     playerSide = botSideSelect?.value === "b" ? "b" : "w";
@@ -344,20 +413,24 @@
       fourPlayerVariantGroup.hidden = !isFourPlayerMode();
     }
 
-    eloBox.hidden = mode !== "1vbot";
-    eloValue.textContent = eloSlider.value;
-    eloTier.textContent = getEloTierLabel(Number(eloSlider.value));
-
-    if (mode === "1vbot") {
-      timeControlSelect.value = "none";
-      timeControlGroup.hidden = true;
-    } else {
-      timeControlGroup.hidden = false;
-      timeControlSelect.disabled = false;
+    if (eloBox) eloBox.hidden = mode !== "1vbot";
+    if (eloSlider && eloValue) {
+      eloValue.textContent = eloSlider.value;
+      if (eloTier) eloTier.textContent = getEloTierLabel(Number(eloSlider.value));
     }
 
-    mpBox.hidden = !isWifiMode();
-    if (isWifiMode()) {
+    if (timeControlGroup && timeControlSelect) {
+      if (mode === "1vbot") {
+        timeControlSelect.value = "none";
+        timeControlGroup.hidden = true;
+      } else {
+        timeControlGroup.hidden = false;
+        timeControlSelect.disabled = false;
+      }
+    }
+
+    if (mpBox) mpBox.hidden = !isWifiMode();
+    if (isWifiMode() && seatSelect) {
       const prevSeat = seatSelect.value;
       seatSelect.innerHTML = "";
       const seats = isThreePlayerMode()
@@ -388,19 +461,21 @@
       }
     }
 
-    netBadge.textContent = mode.toUpperCase();
+    if (netBadge) netBadge.textContent = mode.toUpperCase();
     if (rulesetBadge) {
       rulesetBadge.hidden = !isFourPlayerMode();
       rulesetBadge.textContent = isTeamsMode() ? "TEAMS (2v2)" : "FFA";
     }
+    applyResponsiveViewportSizing();
   }
 
   function showScreen(screenName) {
     if (!hasDom) return;
     const isMatch = screenName === "match";
-    configScreen.hidden = isMatch;
-    matchScreen.hidden = !isMatch;
-    matchHeaderActions.hidden = !isMatch;
+    if (configScreen) configScreen.hidden = isMatch;
+    if (matchScreen) matchScreen.hidden = !isMatch;
+    if (matchHeaderActions) matchHeaderActions.hidden = !isMatch;
+    applyResponsiveViewportSizing();
   }
 
   function formatDuration(ms) {
@@ -426,8 +501,8 @@
 
     if (isThreePlayerMode()) {
       for (const side of THREE_ORDER) {
-        const timeEl = document.getElementById(`clockTime-${side}`);
-        const pillEl = document.getElementById(`scorePill-${side}`);
+        const timeEl = safeEl(`clockTime-${side}`);
+        const pillEl = safeEl(`scorePill-${side}`);
         if (timeEl) timeEl.textContent = formatDuration(clocks[side]);
         if (pillEl) {
           pillEl.classList.toggle("active-clock", !gameOver && !eliminated3p[side] && turn === side);
@@ -436,8 +511,8 @@
       }
     } else if (isFourPlayerMode()) {
       for (const side of FOUR_ORDER) {
-        const timeEl = document.getElementById(`clockTime-${side}`);
-        const cardEl = document.getElementById(`cornerClock-${side}`);
+        const timeEl = safeEl(`clockTime-${side}`);
+        const cardEl = safeEl(`cornerClock-${side}`);
         if (timeEl) timeEl.textContent = formatDuration(clocks[side]);
         if (cardEl) {
           cardEl.classList.toggle("active-clock", !gameOver && !eliminated4p[side] && turn === side);
@@ -466,12 +541,14 @@
 
     const side = turn;
     if (isThreePlayerMode() && eliminated3p[side]) {
-      turn = nextActiveSide3p(side);
+      const next = nextActiveSide3p(side);
+      if (next !== side) turn = next;
       paintClocks();
       return;
     }
     if (isFourPlayerMode() && eliminated4p[side] && !autoKing4p[side]) {
-      turn = nextActiveSide4p(side);
+      const next = nextActiveSide4p(side);
+      if (next !== side) turn = next;
       paintClocks();
       return;
     }
@@ -492,12 +569,12 @@
 
     if (!hasDom) return;
 
-    clock2pWhiteCol.hidden = true;
-    clock2pBlackCol.hidden = true;
+    if (clock2pWhiteCol) clock2pWhiteCol.hidden = true;
+    if (clock2pBlackCol) clock2pBlackCol.hidden = true;
     gameStage?.classList.remove("clocks-2p-active");
 
     for (const side of FOUR_ORDER) {
-      const el = document.getElementById(`cornerClock-${side}`);
+      const el = safeEl(`cornerClock-${side}`);
       if (el) {
         el.hidden = true;
         el.style.setProperty("--clock-rot", `${MULTI_CLOCK_ROTATIONS[side] ?? 0}deg`);
@@ -514,7 +591,7 @@
     } else if (isFourPlayerMode()) {
       for (const side of FOUR_ORDER) {
         clocks[side] = preset.baseMs;
-        const el = document.getElementById(`cornerClock-${side}`);
+        const el = safeEl(`cornerClock-${side}`);
         if (el) {
           el.hidden = false;
           el.classList.remove("eliminated", "active-clock");
@@ -524,8 +601,8 @@
     } else {
       clocks.w = preset.baseMs;
       clocks.b = preset.baseMs;
-      clock2pWhiteCol.hidden = false;
-      clock2pBlackCol.hidden = false;
+      if (clock2pWhiteCol) clock2pWhiteCol.hidden = false;
+      if (clock2pBlackCol) clock2pBlackCol.hidden = false;
       gameStage?.classList.add("clocks-2p-active");
       clockCardW?.classList.remove("active-clock");
       clockCardB?.classList.remove("active-clock");
@@ -544,7 +621,7 @@
       eliminatePlayer3p(flaggedSide, "timed out");
       const active = getActivePlayers3p();
       if (active.length === 1) {
-        conclude3pLastPlayerWin(active[0], "opponents eliminated/timed out");
+        conclude3pLastPlayerWin(active[0], null, "opponent timed out");
       } else if (turn === flaggedSide) {
         turn = nextActiveSide3p(flaggedSide);
         updateStatus(`${SEAT_NAMES[flaggedSide]} ran out of time. ${SEAT_NAMES[turn]} to move`);
@@ -574,83 +651,53 @@
     render();
   }
 
-  // =========================================================================
-  // THREE-PLAYER AXIAL HEX ENGINE (127 CELLS, GOLD -> AZURE -> CRIMSON)
-  // =========================================================================
+  const NEXT_SECTOR_CW = {
+    gold: "azure",
+    azure: "crimson",
+    crimson: "gold",
+  };
 
-  const HEX_RADIUS = 6; // 3 * 6 * (6 + 1) + 1 = 127 cells
+  const PREV_SECTOR_CCW = {
+    gold: "crimson",
+    azure: "gold",
+    crimson: "azure",
+  };
 
-  const HEX_ORTHO_DIRS = [
-    { q: 1, r: 0 },   // E
-    { q: 1, r: -1 },  // NE
-    { q: 0, r: -1 },  // NW
-    { q: -1, r: 0 },  // W
-    { q: -1, r: 1 },  // SW
-    { q: 0, r: 1 },   // SE
-  ];
-
-  const HEX_DIAG_DIRS = [
-    { q: 2, r: -1 },  // ENE
-    { q: 1, r: -2 },  // NNE
-    { q: -1, r: -1 }, // NNW
-    { q: -2, r: 1 },  // WSW
-    { q: -1, r: 2 },  // SSW
-    { q: 1, r: 1 },   // ESE
-  ];
-
-  const HEX_KNIGHT_JUMPS = [
-    { q: 2, r: 1 },
-    { q: 1, r: 2 },
-    { q: -1, r: 2 },
-    { q: -2, r: 1 },
-    { q: -2, r: -1 },
-    { q: -1, r: -2 },
-    { q: 1, r: -2 },
-    { q: 2, r: -1 },
-    { q: 3, r: -1 },
-    { q: 1, r: -3 },
-    { q: -2, r: -1 },
-    { q: -1, r: 3 },
-  ];
-
-  function hexKey(q, r) {
-    return `${q},${r}`;
+  function square3pKey(sector, row, col) {
+    return `${sector}:${row},${col}`;
   }
 
-  function isValidHexCoord(q, r) {
-    if (!Number.isInteger(q) || !Number.isInteger(r)) return false;
-    const s = -q - r;
-    return (
-      Math.abs(q) <= HEX_RADIUS &&
-      Math.abs(r) <= HEX_RADIUS &&
-      Math.abs(s) <= HEX_RADIUS
-    );
+  function sameCoord3p(a, b) {
+    return Boolean(a && b && a.sector === b.sector && a.row === b.row && a.col === b.col);
   }
 
-  function getAll127HexCoords() {
-    const coords = [];
-    for (let q = -HEX_RADIUS; q <= HEX_RADIUS; q++) {
-      const rMin = Math.max(-HEX_RADIUS, -q - HEX_RADIUS);
-      const rMax = Math.min(HEX_RADIUS, -q + HEX_RADIUS);
-      for (let r = rMin; r <= rMax; r++) {
-        coords.push({ q, r });
+  function isValid3pCoord(sector, row, col) {
+    if (!THREE_ORDER.includes(sector)) return false;
+    if (!Number.isInteger(row) || !Number.isInteger(col)) return false;
+    return row >= 0 && row < SECTOR_ROWS && col >= 0 && col < SECTOR_COLS;
+  }
+
+  function getAll3pSquares() {
+    const list = [];
+    for (const sector of THREE_ORDER) {
+      for (let row = 0; row < SECTOR_ROWS; row++) {
+        for (let col = 0; col < SECTOR_COLS; col++) {
+          list.push({ sector, row, col });
+        }
       }
     }
-    return coords;
+    return list;
   }
 
-  // 3-way hex cell color class (0, 1, 2) so bishops move strictly on matching color class
-  function getHexColorClass(q, r) {
-    const mod = ((q - r) % 3 + 3) % 3;
-    return mod;
+  function get3pSquareColorClass(row, col) {
+    return (row + col) % 2;
   }
 
-  // 120-degree clockwise axial rotation: (q, r) -> (r, -q - r)
-  function rotateHex120(q, r) {
-    return { q: r, r: -q - r };
+  function isCenterHub3p(sector, row, col) {
+    return row === 0 && (col === 3 || col === 4);
   }
 
-  function makeHexPiece(color, type, opts = {}) {
+  function make3pPiece(color, type, opts = {}) {
     return {
       color,
       type,
@@ -660,94 +707,186 @@
     };
   }
 
-  // Pawn specs for Gold (bottom, advancing toward -r), Azure (top-right), Crimson (top-left)
-  function getPawnSpec3p(color) {
-    if (color === "gold") {
-      return {
-        fwd: { q: 0, r: -1 },
-        startSet: new Set([
-          "0,5", "-1,5", "1,4", "-2,5", "2,3", "-3,5", "3,2", "-4,5", "4,1",
-        ]),
-        caps: [
-          { q: 1, r: -1 },
-          { q: -1, r: 0 },
-        ],
-        isPromoEdge: (q, r) => isValidHexCoord(q, r) && !isValidHexCoord(q, r - 1),
-      };
-    }
-    if (color === "azure") {
-      return {
-        fwd: { q: -1, r: 1 },
-        startSet: new Set([
-          "5,-5", "4,-4", "5,-4", "3,-3", "5,-3", "2,-2", "5,-2", "1,-1", "5,-1",
-        ]),
-        caps: [
-          { q: 0, r: 1 },
-          { q: -1, r: 0 },
-        ],
-        isPromoEdge: (q, r) => isValidHexCoord(q, r) && !isValidHexCoord(q - 1, r + 1),
-      };
-    }
-    return {
-      fwd: { q: 1, r: 0 },
-      startSet: new Set([
-        "-5,0", "-5,1", "-4,0", "-5,2", "-3,0", "-5,3", "-2,0", "-5,4", "-1,0",
-      ]),
-      caps: [
-        { q: 1, r: -1 },
-        { q: 0, r: 1 },
-      ],
-      isPromoEdge: (q, r) => isValidHexCoord(q, r) && !isValidHexCoord(q + 1, r),
-    };
+  function getPieceAssetPath3p(color, type) {
+    const safeColor = THREE_ORDER.includes(color) ? color : "gold";
+    const safeType = ["k", "q", "r", "b", "n", "p"].includes(type) ? type : "p";
+    return `assets/pieces/piece-${safeColor}-${safeType}.svg`;
   }
 
-  function init3pBoard() {
-    size = 127;
-    hexBoard = new Map();
-    for (const { q, r } of getAll127HexCoords()) {
-      hexBoard.set(hexKey(q, r), null);
+  function crossCenterRank3p(sector, col) {
+    const targetSector = col < 4 ? PREV_SECTOR_CCW[sector] : NEXT_SECTOR_CW[sector];
+    const targetCol = SECTOR_COLS - 1 - col;
+    if (isValid3pCoord(targetSector, 0, targetCol)) {
+      return { sector: targetSector, row: 0, col: targetCol };
+    }
+    return null;
+  }
+
+  function getOrthogonalSteps3p(sector, row, col, dRow, dCol) {
+    if (!isValid3pCoord(sector, row, col)) return [];
+
+    if (dRow === 0 && Math.abs(dCol) === 1) {
+      const nc = col + dCol;
+      if (nc >= 0 && nc < SECTOR_COLS) {
+        return [{ sector, row, col: nc, dir: { dRow, dCol } }];
+      }
+      return [];
     }
 
-    // Gold back rank & pawn rank (15 pieces)
-    const goldBack = [
-      { q: -4, r: 4, type: "r" },
-      { q: -3, r: 4, type: "n" },
-      { q: -2, r: 4, type: "b" },
-      { q: -1, r: 4, type: "q" },
-      { q: 0, r: 4, type: "k" },
-      { q: 1, r: 4, type: "b" },
-      { q: 2, r: 4, type: "n" },
-      { q: 3, r: 4, type: "r" },
-    ];
-    for (const item of goldBack) {
-      hexBoard.set(hexKey(item.q, item.r), makeHexPiece("gold", item.type));
+    if (Math.abs(dRow) === 1 && dCol === 0) {
+      const nr = row + dRow;
+      if (nr >= 0 && nr < SECTOR_ROWS) {
+        return [{ sector, row: nr, col, dir: { dRow, dCol } }];
+      }
+      if (nr < 0) {
+        const crossed = crossCenterRank3p(sector, col);
+        if (crossed) {
+          return [{ ...crossed, dir: { dRow: 1, dCol: 0 } }];
+        }
+      }
+      return [];
     }
-    const goldPawns = [
-      { q: -4, r: 5 },
-      { q: -3, r: 5 },
-      { q: -2, r: 5 },
-      { q: -1, r: 5 },
-      { q: 0, r: 5 },
-      { q: 1, r: 4 },
-      { q: 2, r: 3 },
-    ];
-    for (const gp of goldPawns) {
-      if (isValidHexCoord(gp.q, gp.r)) {
-        hexBoard.set(hexKey(gp.q, gp.r), makeHexPiece("gold", "p"));
+
+    return [];
+  }
+
+  function getDiagonalSteps3p(sector, row, col, dRow, dCol) {
+    if (!isValid3pCoord(sector, row, col)) return [];
+    const results = [];
+
+    const nr = row + dRow;
+    const nc = col + dCol;
+
+    if (nr >= 0 && nr < SECTOR_ROWS && nc >= 0 && nc < SECTOR_COLS) {
+      results.push({ sector, row: nr, col: nc, dir: { dRow, dCol } });
+    } else if (nr < 0 && nc >= 0 && nc < SECTOR_COLS) {
+      const crossed = crossCenterRank3p(sector, nc);
+      if (crossed) {
+        const outDirC = crossed.col > 3 ? 1 : -1;
+        results.push({ ...crossed, dir: { dRow: 1, dCol: outDirC } });
       }
     }
 
-    // Rotate Gold's 15 placements by 120 deg for Azure and another 120 deg for Crimson
-    const allGoldPlacements = [
-      ...goldBack.map((x) => ({ q: x.q, r: x.r, type: x.type })),
-      ...goldPawns.map((x) => ({ q: x.q, r: x.r, type: "p" })),
-    ].filter((x) => isValidHexCoord(x.q, x.r));
+    if (isCenterHub3p(sector, row, col)) {
+      const hubTargets = [];
+      for (const s of THREE_ORDER) {
+        if (s === sector) continue;
+        hubTargets.push({ sector: s, row: 0, col: 3, dir: { dRow: 1, dCol: 1 } });
+        hubTargets.push({ sector: s, row: 0, col: 4, dir: { dRow: 1, dCol: -1 } });
+      }
+      for (const ht of hubTargets) {
+        if (!results.some((r) => sameCoord3p(r, ht))) {
+          results.push(ht);
+        }
+      }
+    }
 
-    for (const p of allGoldPlacements) {
-      const az = rotateHex120(p.q, p.r);
-      hexBoard.set(hexKey(az.q, az.r), makeHexPiece("azure", p.type));
-      const cr = rotateHex120(az.q, az.r);
-      hexBoard.set(hexKey(cr.q, cr.r), makeHexPiece("crimson", p.type));
+    return results;
+  }
+
+  function stepSquare3p(sector, row, col, dRow, dCol) {
+    if (dRow !== 0 && dCol !== 0) {
+      const diags = getDiagonalSteps3p(sector, row, col, dRow, dCol);
+      return diags[0] ? { sector: diags[0].sector, row: diags[0].row, col: diags[0].col } : null;
+    }
+    const orthos = getOrthogonalSteps3p(sector, row, col, dRow, dCol);
+    return orthos[0] ? { sector: orthos[0].sector, row: orthos[0].row, col: orthos[0].col } : null;
+  }
+
+  function getKnightDestinations3p(sector, row, col) {
+    const orthoDirs = [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ];
+    const destMap = new Map();
+
+    const addDest = (pos) => {
+      if (!pos || !isValid3pCoord(pos.sector, pos.row, pos.col)) return;
+      if (sameCoord3p(pos, { sector, row, col })) return;
+      destMap.set(square3pKey(pos.sector, pos.row, pos.col), {
+        sector: pos.sector,
+        row: pos.row,
+        col: pos.col,
+      });
+    };
+
+    for (const [dr1, dc1] of orthoDirs) {
+      const step1List = getOrthogonalSteps3p(sector, row, col, dr1, dc1);
+      for (const s1 of step1List) {
+        const s1Dir = s1.dir || { dRow: dr1, dCol: dc1 };
+
+        const step2SameList = getOrthogonalSteps3p(
+          s1.sector,
+          s1.row,
+          s1.col,
+          s1Dir.dRow,
+          s1Dir.dCol
+        );
+        for (const s2 of step2SameList) {
+          const s2Dir = s2.dir || s1Dir;
+          const perpDirs =
+            s2Dir.dRow !== 0
+              ? [
+                  [0, -1],
+                  [0, 1],
+                ]
+              : [
+                  [-1, 0],
+                  [1, 0],
+                ];
+          for (const [pdr, pdc] of perpDirs) {
+            for (const endPos of getOrthogonalSteps3p(s2.sector, s2.row, s2.col, pdr, pdc)) {
+              addDest(endPos);
+            }
+          }
+        }
+
+        const perp1Dirs =
+          s1Dir.dRow !== 0
+            ? [
+                [0, -1],
+                [0, 1],
+              ]
+            : [
+                [-1, 0],
+                [1, 0],
+              ];
+        for (const [pdr, pdc] of perp1Dirs) {
+          for (const m1 of getOrthogonalSteps3p(s1.sector, s1.row, s1.col, pdr, pdc)) {
+            const m1Dir = m1.dir || { dRow: pdr, dCol: pdc };
+            for (const endPos of getOrthogonalSteps3p(
+              m1.sector,
+              m1.row,
+              m1.col,
+              m1Dir.dRow,
+              m1Dir.dCol
+            )) {
+              addDest(endPos);
+            }
+          }
+        }
+      }
+    }
+
+    return Array.from(destMap.values());
+  }
+
+  function init3pBoard() {
+    size = 96;
+    board = [];
+    sectorBoard = new Map();
+    for (const { sector, row, col } of getAll3pSquares()) {
+      sectorBoard.set(square3pKey(sector, row, col), null);
+    }
+
+    const backRank = ["r", "n", "b", "q", "k", "b", "n", "r"];
+    for (const side of THREE_ORDER) {
+      for (let col = 0; col < SECTOR_COLS; col++) {
+        sectorBoard.set(square3pKey(side, 3, col), make3pPiece(side, backRank[col]));
+        sectorBoard.set(square3pKey(side, 2, col), make3pPiece(side, "p"));
+      }
     }
 
     turn = "gold";
@@ -755,8 +894,13 @@
     eliminationReason3p = { gold: null, azure: null, crimson: null };
     eliminationOrder3p = [];
     resigned3p = { gold: false, azure: false, crimson: false };
+    castling3p = {
+      gold: { k: true, q: true },
+      azure: { k: true, q: true },
+      crimson: { k: true, q: true },
+    };
     ep3p = null;
-    noProgressMoves3p = { gold: 0, azure: 0, crimson: 0 };
+    halfmoveClock3p = 0;
     finalScores3p = { gold: 0, azure: 0, crimson: 0 };
     lastEndReason3p = null;
     lastEndSummary = null;
@@ -764,31 +908,34 @@
     recordPosition3p();
   }
 
-  function cloneHexBoard(hb = hexBoard) {
+  function cloneSectorBoard(sb = sectorBoard) {
     const copy = new Map();
-    for (const [k, v] of hb.entries()) {
+    for (const [k, v] of sb.entries()) {
       copy.set(k, v ? { ...v } : null);
     }
     return copy;
   }
 
-  function serialize3pKey(hb = hexBoard) {
-    const cells = getAll127HexCoords()
-      .map(({ q, r }) => {
-        const p = hb.get(hexKey(q, r));
-        if (!p) return `${q},${r}:.`;
-        return `${q},${r}:${p.color}${p.type}${p.neutral ? "N" : "A"}`;
+  function serialize3pKey(sb = sectorBoard) {
+    const cells = getAll3pSquares()
+      .map(({ sector, row, col }) => {
+        const p = sb.get(square3pKey(sector, row, col));
+        if (!p) return `${sector}:${row},${col}:.`;
+        return `${sector}:${row},${col}:${p.color}${p.type}${p.neutral ? "N" : "A"}`;
       })
       .join("|");
     const elim = THREE_ORDER.map((s) => (eliminated3p[s] ? "1" : "0")).join("");
+    const cr = THREE_ORDER.map(
+      (s) => `${castling3p[s].k ? "k" : "-"}${castling3p[s].q ? "q" : "-"}`
+    ).join("");
     const ep = ep3p
-      ? `${ep3p.capturer}:${ep3p.origin.q},${ep3p.origin.r}->${ep3p.landing.q},${ep3p.landing.r}`
+      ? `${ep3p.capturer}:${ep3p.origin.sector},${ep3p.origin.row},${ep3p.origin.col}->${ep3p.landing.sector},${ep3p.landing.row},${ep3p.landing.col}`
       : "-";
-    return `${turn}|${elim}|${ep}|${cells}`;
+    return `${turn}|${elim}|${cr}|${ep}|${cells}`;
   }
 
   function recordPosition3p() {
-    const key = serialize3pKey(hexBoard);
+    const key = serialize3pKey(sectorBoard);
     positionCounts3p.set(key, (positionCounts3p.get(key) || 0) + 1);
     return positionCounts3p.get(key);
   }
@@ -799,6 +946,7 @@
 
   function nextActiveSide3p(currentSide) {
     const idx = THREE_ORDER.indexOf(currentSide);
+    if (idx < 0) return "gold";
     for (let step = 1; step <= 3; step++) {
       const candidate = THREE_ORDER[(idx + step) % 3];
       if (!eliminated3p[candidate]) return candidate;
@@ -806,99 +954,156 @@
     return currentSide;
   }
 
-  function findKing3p(hb, color) {
-    for (const { q, r } of getAll127HexCoords()) {
-      const p = hb.get(hexKey(q, r));
+  function findKing3p(sb, color) {
+    for (const { sector, row, col } of getAll3pSquares()) {
+      const p = sb.get(square3pKey(sector, row, col));
       if (p && !p.neutral && p.color === color && p.type === "k") {
-        return { q, r };
+        return { sector, row, col };
       }
     }
     return null;
   }
 
-  function isSquareAttacked3p(hb, targetQ, targetR, attackerColor) {
-    if (eliminated3p[attackerColor]) return false;
+  function getPawnForwardDir3p(color, sector, row) {
+    if (sector === color) {
+      return { dRow: -1, dCol: 0 };
+    }
+    return { dRow: row < SECTOR_ROWS - 1 ? 1 : 0, dCol: 0 };
+  }
 
+  function isPawnPromotionSquare3p(color, sector, row) {
+    return sector !== color && row === SECTOR_ROWS - 1;
+  }
+
+  function isSquareAttacked3p(sb, targetSector, targetRow, targetCol, attackerColor) {
+    if (eliminated3p[attackerColor]) return false;
     const canAtt = (p) => p && !p.neutral && p.color === attackerColor;
 
-    // Knights
-    for (const jump of HEX_KNIGHT_JUMPS) {
-      const q = targetQ + jump.q;
-      const r = targetR + jump.r;
-      if (isValidHexCoord(q, r)) {
-        const p = hb.get(hexKey(q, r));
-        if (canAtt(p) && p.type === "n") return true;
+    for (const { sector, row, col } of getAll3pSquares()) {
+      const p = sb.get(square3pKey(sector, row, col));
+      if (!canAtt(p) || p.type !== "n") continue;
+      const dests = getKnightDestinations3p(sector, row, col);
+      if (dests.some((d) => d.sector === targetSector && d.row === targetRow && d.col === targetCol)) {
+        return true;
       }
     }
 
-    // Adjacent king
-    for (const d of HEX_ORTHO_DIRS) {
-      const q = targetQ + d.q;
-      const r = targetR + d.r;
-      if (isValidHexCoord(q, r)) {
-        const p = hb.get(hexKey(q, r));
-        if (canAtt(p) && p.type === "k") return true;
+    for (const { sector, row, col } of getAll3pSquares()) {
+      const p = sb.get(square3pKey(sector, row, col));
+      if (!canAtt(p) || p.type !== "k") continue;
+      for (const [dr, dc] of [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+      ]) {
+        for (const step of getOrthogonalSteps3p(sector, row, col, dr, dc)) {
+          if (step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
+            return true;
+          }
+        }
       }
-    }
-
-    // Pawns
-    for (const side of THREE_ORDER) {
-      if (side !== attackerColor) continue;
-      const spec = getPawnSpec3p(side);
-      for (const cap of spec.caps) {
-        const q = targetQ - cap.q;
-        const r = targetR - cap.r;
-        if (isValidHexCoord(q, r)) {
-          const p = hb.get(hexKey(q, r));
-          if (canAtt(p) && p.type === "p") return true;
+      for (const [dr, dc] of [
+        [-1, -1],
+        [-1, 1],
+        [1, -1],
+        [1, 1],
+      ]) {
+        for (const step of getDiagonalSteps3p(sector, row, col, dr, dc)) {
+          if (step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
+            return true;
+          }
         }
       }
     }
 
-    // Orthogonal rays (Rook / Queen)
-    for (const d of HEX_ORTHO_DIRS) {
-      let q = targetQ + d.q;
-      let r = targetR + d.r;
-      while (isValidHexCoord(q, r)) {
-        const p = hb.get(hexKey(q, r));
-        if (p) {
-          if (canAtt(p) && (p.type === "r" || p.type === "q")) return true;
-          break;
+    for (const { sector, row, col } of getAll3pSquares()) {
+      const p = sb.get(square3pKey(sector, row, col));
+      if (!canAtt(p) || p.type !== "p") continue;
+      const fwd = getPawnForwardDir3p(attackerColor, sector, row);
+      for (const capDc of [-1, 1]) {
+        for (const step of getDiagonalSteps3p(sector, row, col, fwd.dRow, capDc)) {
+          if (step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
+            return true;
+          }
         }
-        q += d.q;
-        r += d.r;
       }
     }
 
-    // Diagonal rays (Bishop / Queen)
-    for (const d of HEX_DIAG_DIRS) {
-      let q = targetQ + d.q;
-      let r = targetR + d.r;
-      while (isValidHexCoord(q, r)) {
-        const p = hb.get(hexKey(q, r));
-        if (p) {
-          if (canAtt(p) && (p.type === "b" || p.type === "q")) return true;
-          break;
+    for (const { sector, row, col } of getAll3pSquares()) {
+      const p = sb.get(square3pKey(sector, row, col));
+      if (!canAtt(p)) continue;
+
+      const traceFromPiece = (useDiag) => {
+        const dirs = useDiag
+          ? [
+              [-1, -1],
+              [-1, 1],
+              [1, -1],
+              [1, 1],
+            ]
+          : [
+              [-1, 0],
+              [1, 0],
+              [0, -1],
+              [0, 1],
+            ];
+        const stepFn = useDiag ? getDiagonalSteps3p : getOrthogonalSteps3p;
+
+        for (const [dr, dc] of dirs) {
+          const stack = [];
+          const visited = new Set([square3pKey(sector, row, col)]);
+          for (const first of stepFn(sector, row, col, dr, dc)) {
+            stack.push(first);
+          }
+
+          while (stack.length > 0) {
+            const cur = stack.pop();
+            const curKey = square3pKey(cur.sector, cur.row, cur.col);
+            if (visited.has(curKey)) continue;
+            visited.add(curKey);
+
+            if (cur.sector === targetSector && cur.row === targetRow && cur.col === targetCol) {
+              return true;
+            }
+
+            const occ = sb.get(curKey);
+            if (occ) {
+              continue;
+            }
+
+            const curDir = cur.dir || { dRow: dr, dCol: dc };
+            for (const nxt of stepFn(cur.sector, cur.row, cur.col, curDir.dRow, curDir.dCol)) {
+              if (!visited.has(square3pKey(nxt.sector, nxt.row, nxt.col))) {
+                stack.push(nxt);
+              }
+            }
+          }
         }
-        q += d.q;
-        r += d.r;
-      }
+        return false;
+      };
+
+      if ((p.type === "r" || p.type === "q") && traceFromPiece(false)) return true;
+      if ((p.type === "b" || p.type === "q") && traceFromPiece(true)) return true;
     }
 
     return false;
   }
 
-  function isKingInCheck3p(hb, color) {
+  function isKingInCheck3p(sb, color) {
     if (eliminated3p[color]) return false;
-    const kPos = findKing3p(hb, color);
+    const kPos = findKing3p(sb, color);
     if (!kPos) return false;
     return THREE_ORDER.some(
-      (att) => att !== color && !eliminated3p[att] && isSquareAttacked3p(hb, kPos.q, kPos.r, att)
+      (att) =>
+        att !== color &&
+        !eliminated3p[att] &&
+        isSquareAttacked3p(sb, kPos.sector, kPos.row, kPos.col, att)
     );
   }
 
-  function generatePseudoMoves3pForCoord(q, r, hb = hexBoard) {
-    const piece = hb.get(hexKey(q, r));
+  function generatePseudoMoves3pForCoord(sector, row, col, sb = sectorBoard) {
+    const piece = sb.get(square3pKey(sector, row, col));
     if (!piece || piece.neutral || eliminated3p[piece.color]) return [];
 
     const moves = [];
@@ -906,57 +1111,63 @@
     const isHostile = (target) => target && !target.neutral && target.color !== color;
 
     if (piece.type === "p") {
-      const spec = getPawnSpec3p(color);
-      const q1 = q + spec.fwd.q;
-      const r1 = r + spec.fwd.r;
-      if (isValidHexCoord(q1, r1) && !hb.get(hexKey(q1, r1))) {
-        moves.push({
-          from: { q, r },
-          to: { q: q1, r: r1 },
-          promotion: spec.isPromoEdge(q1, r1),
-        });
-        const q2 = q + spec.fwd.q * 2;
-        const r2 = r + spec.fwd.r * 2;
-        if (spec.startSet.has(hexKey(q, r)) && isValidHexCoord(q2, r2) && !hb.get(hexKey(q2, r2))) {
+      const fwd = getPawnForwardDir3p(color, sector, row);
+      const step1List = getOrthogonalSteps3p(sector, row, col, fwd.dRow, fwd.dCol);
+
+      for (const s1 of step1List) {
+        const occ1 = sb.get(square3pKey(s1.sector, s1.row, s1.col));
+        if (!occ1) {
           moves.push({
-            from: { q, r },
-            to: { q: q2, r: r2 },
-            doubleStep: true,
-            mid: { q: q1, r: r1 },
+            from: { sector, row, col },
+            to: { sector: s1.sector, row: s1.row, col: s1.col },
+            promotion: isPawnPromotionSquare3p(color, s1.sector, s1.row),
           });
+
+          if (row === 2 && sector === color && s1.row === 1 && s1.sector === color) {
+            const s2List = getOrthogonalSteps3p(s1.sector, s1.row, s1.col, -1, 0);
+            for (const s2 of s2List) {
+              if (!sb.get(square3pKey(s2.sector, s2.row, s2.col))) {
+                moves.push({
+                  from: { sector, row, col },
+                  to: { sector: s2.sector, row: s2.row, col: s2.col },
+                  doubleStep: true,
+                  mid: { sector: s1.sector, row: s1.row, col: s1.col },
+                });
+              }
+            }
+          }
         }
       }
 
-      for (const cap of spec.caps) {
-        const qc = q + cap.q;
-        const rc = r + cap.r;
-        if (!isValidHexCoord(qc, rc)) continue;
-        const target = hb.get(hexKey(qc, rc));
-        if (isHostile(target)) {
-          moves.push({
-            from: { q, r },
-            to: { q: qc, r: rc },
-            capture: { ...target },
-            promotion: spec.isPromoEdge(qc, rc),
-          });
-        } else if (
-          ep3p &&
-          ep3p.eligibleCapturers.includes(color) &&
-          ep3p.capturer !== color &&
-          !eliminated3p[ep3p.capturer]
-        ) {
-          const victim = hb.get(hexKey(ep3p.landing.q, ep3p.landing.r));
-          if (victim && !victim.neutral && victim.type === "p" && victim.color === ep3p.capturer) {
-            const epDestQ = ep3p.landing.q + spec.fwd.q;
-            const epDestR = ep3p.landing.r + spec.fwd.r;
-            if (qc === epDestQ && rc === epDestR && isValidHexCoord(epDestQ, epDestR) && !hb.get(hexKey(epDestQ, epDestR))) {
+      for (const capDc of [-1, 1]) {
+        const capTargets = getDiagonalSteps3p(sector, row, col, fwd.dRow, capDc);
+        for (const capSq of capTargets) {
+          const target = sb.get(square3pKey(capSq.sector, capSq.row, capSq.col));
+          if (isHostile(target)) {
+            moves.push({
+              from: { sector, row, col },
+              to: { sector: capSq.sector, row: capSq.row, col: capSq.col },
+              capture: { ...target },
+              promotion: isPawnPromotionSquare3p(color, capSq.sector, capSq.row),
+            });
+          } else if (
+            ep3p &&
+            ep3p.eligibleCapturers.includes(color) &&
+            ep3p.capturer !== color &&
+            !eliminated3p[ep3p.capturer] &&
+            sameCoord3p(ep3p.captureCell, capSq)
+          ) {
+            const victim = sb.get(
+              square3pKey(ep3p.landing.sector, ep3p.landing.row, ep3p.landing.col)
+            );
+            if (victim && !victim.neutral && victim.type === "p" && victim.color === ep3p.capturer) {
               moves.push({
-                from: { q, r },
-                to: { q: epDestQ, r: epDestR },
+                from: { sector, row, col },
+                to: { sector: capSq.sector, row: capSq.row, col: capSq.col },
                 enPassant: true,
-                epVictimCoord: { q: ep3p.landing.q, r: ep3p.landing.r },
+                epVictimCoord: { ...ep3p.landing },
                 capture: { ...victim },
-                promotion: spec.isPromoEdge(epDestQ, epDestR),
+                promotion: isPawnPromotionSquare3p(color, capSq.sector, capSq.row),
               });
             }
           }
@@ -966,71 +1177,206 @@
     }
 
     if (piece.type === "n") {
-      for (const jump of HEX_KNIGHT_JUMPS) {
-        const qq = q + jump.q;
-        const rr = r + jump.r;
-        if (!isValidHexCoord(qq, rr)) continue;
-        const target = hb.get(hexKey(qq, rr));
+      const dests = getKnightDestinations3p(sector, row, col);
+      for (const dest of dests) {
+        const target = sb.get(square3pKey(dest.sector, dest.row, dest.col));
         if (!target) {
-          moves.push({ from: { q, r }, to: { q: qq, r: rr } });
+          moves.push({ from: { sector, row, col }, to: dest });
         } else if (isHostile(target)) {
-          moves.push({ from: { q, r }, to: { q: qq, r: rr }, capture: { ...target } });
+          moves.push({ from: { sector, row, col }, to: dest, capture: { ...target } });
         }
       }
       return moves;
     }
 
     if (piece.type === "k") {
-      for (const d of HEX_ORTHO_DIRS) {
-        const qq = q + d.q;
-        const rr = r + d.r;
-        if (!isValidHexCoord(qq, rr)) continue;
-        const target = hb.get(hexKey(qq, rr));
-        if (!target) {
-          moves.push({ from: { q, r }, to: { q: qq, r: rr } });
-        } else if (isHostile(target)) {
-          moves.push({ from: { q, r }, to: { q: qq, r: rr }, capture: { ...target } });
+      for (const [dr, dc] of [
+        [-1, 0],
+        [1, 0],
+        [0, -1],
+        [0, 1],
+      ]) {
+        for (const step of getOrthogonalSteps3p(sector, row, col, dr, dc)) {
+          const target = sb.get(square3pKey(step.sector, step.row, step.col));
+          if (!target) {
+            moves.push({
+              from: { sector, row, col },
+              to: { sector: step.sector, row: step.row, col: step.col },
+            });
+          } else if (isHostile(target)) {
+            moves.push({
+              from: { sector, row, col },
+              to: { sector: step.sector, row: step.row, col: step.col },
+              capture: { ...target },
+            });
+          }
         }
       }
+
+      for (const [dr, dc] of [
+        [-1, -1],
+        [-1, 1],
+        [1, -1],
+        [1, 1],
+      ]) {
+        for (const step of getDiagonalSteps3p(sector, row, col, dr, dc)) {
+          const target = sb.get(square3pKey(step.sector, step.row, step.col));
+          if (!target) {
+            moves.push({
+              from: { sector, row, col },
+              to: { sector: step.sector, row: step.row, col: step.col },
+            });
+          } else if (isHostile(target)) {
+            moves.push({
+              from: { sector, row, col },
+              to: { sector: step.sector, row: step.row, col: step.col },
+              capture: { ...target },
+            });
+          }
+        }
+      }
+
+      if (!piece.moved && row === 3 && col === 4 && !isKingInCheck3p(sb, color)) {
+        const attackers = THREE_ORDER.filter((s) => s !== color && !eliminated3p[s]);
+        const safeEmpty = (c) =>
+          !sb.get(square3pKey(sector, 3, c)) &&
+          !attackers.some((att) => isSquareAttacked3p(sb, sector, 3, c, att));
+
+        const kRook = sb.get(square3pKey(sector, 3, 7));
+        if (
+          castling3p[color]?.k &&
+          kRook &&
+          !kRook.neutral &&
+          kRook.color === color &&
+          kRook.type === "r" &&
+          !kRook.moved &&
+          !sb.get(square3pKey(sector, 3, 5)) &&
+          !sb.get(square3pKey(sector, 3, 6)) &&
+          safeEmpty(5) &&
+          safeEmpty(6)
+        ) {
+          moves.push({
+            from: { sector, row: 3, col: 4 },
+            to: { sector, row: 3, col: 6 },
+            castle: "k",
+            rookFrom: { sector, row: 3, col: 7 },
+            rookTo: { sector, row: 3, col: 5 },
+          });
+        }
+
+        const qRook = sb.get(square3pKey(sector, 3, 0));
+        if (
+          castling3p[color]?.q &&
+          qRook &&
+          !qRook.neutral &&
+          qRook.color === color &&
+          qRook.type === "r" &&
+          !qRook.moved &&
+          !sb.get(square3pKey(sector, 3, 1)) &&
+          !sb.get(square3pKey(sector, 3, 2)) &&
+          !sb.get(square3pKey(sector, 3, 3)) &&
+          safeEmpty(3) &&
+          safeEmpty(2)
+        ) {
+          moves.push({
+            from: { sector, row: 3, col: 4 },
+            to: { sector, row: 3, col: 2 },
+            castle: "q",
+            rookFrom: { sector, row: 3, col: 0 },
+            rookTo: { sector, row: 3, col: 3 },
+          });
+        }
+      }
+
       return moves;
     }
 
-    const rays = [];
-    if (piece.type === "r" || piece.type === "q") rays.push(...HEX_ORTHO_DIRS);
-    if (piece.type === "b" || piece.type === "q") rays.push(...HEX_DIAG_DIRS);
+    const rayConfigs = [];
+    if (piece.type === "r" || piece.type === "q") {
+      rayConfigs.push({
+        dirs: [
+          [-1, 0],
+          [1, 0],
+          [0, -1],
+          [0, 1],
+        ],
+        stepFn: getOrthogonalSteps3p,
+      });
+    }
+    if (piece.type === "b" || piece.type === "q") {
+      rayConfigs.push({
+        dirs: [
+          [-1, -1],
+          [-1, 1],
+          [1, -1],
+          [1, 1],
+        ],
+        stepFn: getDiagonalSteps3p,
+      });
+    }
 
-    for (const d of rays) {
-      let qq = q + d.q;
-      let rr = r + d.r;
-      while (isValidHexCoord(qq, rr)) {
-        const target = hb.get(hexKey(qq, rr));
-        if (!target) {
-          moves.push({ from: { q, r }, to: { q: qq, r: rr } });
-        } else {
-          if (isHostile(target)) {
-            moves.push({ from: { q, r }, to: { q: qq, r: rr }, capture: { ...target } });
-          }
-          break;
+    const seenDestKeys = new Set();
+    for (const { dirs, stepFn } of rayConfigs) {
+      for (const [dr, dc] of dirs) {
+        const stack = [];
+        const visited = new Set([square3pKey(sector, row, col)]);
+        for (const first of stepFn(sector, row, col, dr, dc)) {
+          stack.push(first);
         }
-        qq += d.q;
-        rr += d.r;
+
+        while (stack.length > 0) {
+          const cur = stack.pop();
+          const curKey = square3pKey(cur.sector, cur.row, cur.col);
+          if (visited.has(curKey)) continue;
+          visited.add(curKey);
+
+          const target = sb.get(curKey);
+          if (!target) {
+            if (!seenDestKeys.has(curKey)) {
+              seenDestKeys.add(curKey);
+              moves.push({
+                from: { sector, row, col },
+                to: { sector: cur.sector, row: cur.row, col: cur.col },
+              });
+            }
+            const curDir = cur.dir || { dRow: dr, dCol: dc };
+            for (const nxt of stepFn(cur.sector, cur.row, cur.col, curDir.dRow, curDir.dCol)) {
+              if (!visited.has(square3pKey(nxt.sector, nxt.row, nxt.col))) {
+                stack.push(nxt);
+              }
+            }
+          } else {
+            if (isHostile(target) && !seenDestKeys.has(curKey)) {
+              seenDestKeys.add(curKey);
+              moves.push({
+                from: { sector, row, col },
+                to: { sector: cur.sector, row: cur.row, col: cur.col },
+                capture: { ...target },
+              });
+            }
+          }
+        }
       }
     }
 
     return moves;
   }
 
-  function simulateHexMove(hb, move, promoType = "q") {
-    const next = cloneHexBoard(hb);
-    const fromK = hexKey(move.from.q, move.from.r);
-    const toK = hexKey(move.to.q, move.to.r);
+  function simulate3pMove(sb, move, promoType = "q") {
+    const next = cloneSectorBoard(sb);
+    const fromK = square3pKey(move.from.sector, move.from.row, move.from.col);
+    const toK = square3pKey(move.to.sector, move.to.row, move.to.col);
     const moving = next.get(fromK);
     if (!moving) return next;
 
     next.set(fromK, null);
 
     if (move.enPassant && move.epVictimCoord) {
-      const vicK = hexKey(move.epVictimCoord.q, move.epVictimCoord.r);
+      const vicK = square3pKey(
+        move.epVictimCoord.sector,
+        move.epVictimCoord.row,
+        move.epVictimCoord.col
+      );
       next.set(vicK, null);
     }
 
@@ -1045,72 +1391,68 @@
       neutral: false,
     });
 
+    if (move.castle && move.rookFrom && move.rookTo) {
+      const rfKey = square3pKey(move.rookFrom.sector, move.rookFrom.row, move.rookFrom.col);
+      const rtKey = square3pKey(move.rookTo.sector, move.rookTo.row, move.rookTo.col);
+      const rook = next.get(rfKey);
+      next.set(rfKey, null);
+      if (rook) {
+        next.set(rtKey, { ...rook, moved: true, neutral: false });
+      }
+    }
+
     return next;
   }
 
-  function getLegalMoves3pForCoord(q, r, hb = hexBoard) {
-    const piece = hb.get(hexKey(q, r));
+  function getLegalMoves3pForCoord(sector, row, col, sb = sectorBoard) {
+    const piece = sb.get(square3pKey(sector, row, col));
     if (!piece || piece.neutral || eliminated3p[piece.color]) return [];
-    const pseudo = generatePseudoMoves3pForCoord(q, r, hb);
+    const pseudo = generatePseudoMoves3pForCoord(sector, row, col, sb);
     return pseudo.filter((mv) => {
-      const sim = simulateHexMove(hb, mv, "q");
+      const sim = simulate3pMove(sb, mv, "q");
       return !isKingInCheck3p(sim, piece.color);
     });
   }
 
-  function getAllLegalMoves3pForSide(side, hb = hexBoard) {
+  function getAllLegalMoves3pForSide(side, sb = sectorBoard) {
     if (eliminated3p[side]) return [];
     const all = [];
-    for (const { q, r } of getAll127HexCoords()) {
-      const p = hb.get(hexKey(q, r));
+    for (const { sector, row, col } of getAll3pSquares()) {
+      const p = sb.get(square3pKey(sector, row, col));
       if (p && !p.neutral && p.color === side) {
-        const mvs = getLegalMoves3pForCoord(q, r, hb);
+        const mvs = getLegalMoves3pForCoord(sector, row, col, sb);
         for (const mv of mvs) all.push(mv);
       }
     }
     return all;
   }
 
-  // 3Chess territory: empty cells exclusively attacked by `side` + surviving pieces.
-  // Contested empty cells (attacked by 2+ active players) do not count.
-  function computeTerritoryScore3p(side, hb = hexBoard) {
-    const survivingPieces = getSurvivingPieceCount3p(side, hb);
-    if (eliminated3p[side]) {
-      return survivingPieces;
-    }
-
-    const otherActive = THREE_ORDER.filter((s) => s !== side && !eliminated3p[s]);
-    let exclusiveEmptyCells = 0;
-
-    for (const { q, r } of getAll127HexCoords()) {
-      const occupant = hb.get(hexKey(q, r));
-      if (occupant) continue; // Only empty cells count toward attacked territory
-
-      const attackedBySide = isSquareAttacked3p(hb, q, r, side);
-      if (!attackedBySide) continue;
-
-      const contestedByOther = otherActive.some((other) =>
-        isSquareAttacked3p(hb, q, r, other)
-      );
-      if (!contestedByOther) {
-        exclusiveEmptyCells += 1;
-      }
-    }
-
-    return exclusiveEmptyCells + survivingPieces;
-  }
-
-  function getSurvivingPieceCount3p(side, hb = hexBoard) {
+  function getSurvivingPieceCount3p(side, sb = sectorBoard) {
     let count = 0;
-    for (const p of hb.values()) {
+    for (const p of sb.values()) {
       if (p && !p.neutral && p.color === side) count += 1;
     }
     return count;
   }
 
-  function hasInsufficientMaterial3p(hb = hexBoard) {
+  function getAllTerritoryScores3p(sb = sectorBoard) {
+    const scores = { gold: 0, azure: 0, crimson: 0 };
+    if (gameOver) {
+      return { ...finalScores3p };
+    }
+    for (const side of THREE_ORDER) {
+      scores[side] = getSurvivingPieceCount3p(side, sb);
+    }
+    return scores;
+  }
+
+  function computeTerritoryScore3p(side, sb = sectorBoard) {
+    return getAllTerritoryScores3p(sb)[side] ?? 0;
+  }
+
+  function hasInsufficientMaterial3p(sb = sectorBoard) {
     for (const side of getActivePlayers3p()) {
-      for (const p of hb.values()) {
+      for (const p of sb.values()) {
         if (p && !p.neutral && p.color === side && p.type !== "k") {
           return false;
         }
@@ -1119,10 +1461,10 @@
     return true;
   }
 
-  function turnPiecesToNeutral3p(side, hb = hexBoard) {
-    for (const [k, p] of hb.entries()) {
+  function turnPiecesToNeutral3p(side, sb = sectorBoard) {
+    for (const [k, p] of sb.entries()) {
       if (p && !p.neutral && p.color === side) {
-        hb.set(k, { ...p, neutral: true });
+        sb.set(k, { ...p, neutral: true });
       }
     }
   }
@@ -1132,49 +1474,46 @@
     eliminated3p[side] = true;
     eliminationReason3p[side] = reason;
     eliminationOrder3p.push(side);
-    turnPiecesToNeutral3p(side, hexBoard);
-    moveHistory.push(`${SEAT_NAMES[side]} eliminated (${reason})`);
+    turnPiecesToNeutral3p(side, sectorBoard);
   }
 
-  function format3pStandingsSummary(winnerName, reason) {
-    const scores = {};
-    const pieces = {};
-    for (const side of THREE_ORDER) {
-      scores[side] = computeTerritoryScore3p(side, hexBoard);
-      pieces[side] = getSurvivingPieceCount3p(side, hexBoard);
-    }
-    finalScores3p = scores;
-
+  function format3pStandingsSummary(reason) {
     const summaryParts = THREE_ORDER.map(
       (s) =>
-        `${SEAT_NAMES[s]}: Terr ${scores[s].toFixed(2)} (Pcs ${pieces[s]}${eliminated3p[s] ? `, elim: ${eliminationReason3p[s] || "out"}` : ""})`
+        `${SEAT_NAMES[s]}: ${finalScores3p[s] ?? 0} pt${(finalScores3p[s] ?? 0) === 1 ? "" : "s"} (${eliminated3p[s] ? eliminationReason3p[s] || "out" : "active"})`
     );
     const elimOrderText =
       eliminationOrder3p.length > 0
-        ? `Elimination order: ${eliminationOrder3p.map((s) => SEAT_NAMES[s]).join(" → ")}`
-        : "Elimination order: None";
+        ? `Eliminations: ${eliminationOrder3p.map((s) => SEAT_NAMES[s]).join(" → ")}`
+        : "Eliminations: None";
 
-    return `Winner: ${winnerName} | Reason: ${reason} | ${summaryParts.join(" | ")} | ${elimOrderText}`;
+    return `Reason: ${reason} | ${summaryParts.join(" | ")} | ${elimOrderText}`;
   }
 
-  function conclude3pByTerritory(reason) {
+  function conclude3pCheckmate(winner, loser, reason = "checkmate") {
     gameOver = true;
     stopClocks();
     lastEndReason3p = reason;
+    winnerSide = winner;
 
-    const scores = {};
+    const scores = { gold: 0, azure: 0, crimson: 0 };
+    if (winner) scores[winner] = THREE_PLAYER_SCORING.checkmateWinner;
+    if (loser) scores[loser] = THREE_PLAYER_SCORING.checkmateLoser;
     for (const side of THREE_ORDER) {
-      scores[side] = computeTerritoryScore3p(side, hexBoard);
+      if (side !== winner && side !== loser) {
+        scores[side] = THREE_PLAYER_SCORING.checkmateThird;
+      }
     }
+    finalScores3p = scores;
 
-    const active = getActivePlayers3p();
-    const pool = active.length > 0 ? active : THREE_ORDER;
-    const ranked = [...pool].sort((a, b) => (scores[b] ?? 0) - (scores[a] ?? 0));
-    winnerSide = ranked[0] || null;
-
-    const winnerLabel = winnerSide ? SEAT_NAMES[winnerSide] : "Draw";
-    lastEndSummary = format3pStandingsSummary(winnerLabel, reason);
-    updateStatus(`3Chess Ended (${reason}): ${winnerLabel} wins by territory!`);
+    lastEndSummary = format3pStandingsSummary(reason);
+    const thirdSide = THREE_ORDER.find((s) => s !== winner && s !== loser);
+    const thirdNote = thirdSide
+      ? `, ${SEAT_NAMES[thirdSide]} gets ${THREE_PLAYER_SCORING.checkmateThird}`
+      : "";
+    updateStatus(
+      `Checkmate! ${SEAT_NAMES[winner]} wins (${THREE_PLAYER_SCORING.checkmateWinner} pt), ${SEAT_NAMES[loser]} loses (${THREE_PLAYER_SCORING.checkmateLoser})${thirdNote}.`
+    );
 
     if (hasDom && standingsBanner) {
       standingsBanner.textContent = lastEndSummary;
@@ -1182,14 +1521,45 @@
     }
   }
 
-  function conclude3pLastPlayerWin(winner, reason) {
+  function conclude3pLastPlayerWin(winner, loser = null, reason = "last player standing") {
     gameOver = true;
     stopClocks();
     lastEndReason3p = reason;
     winnerSide = winner;
 
-    lastEndSummary = format3pStandingsSummary(SEAT_NAMES[winner], reason);
+    const scores = { gold: 0, azure: 0, crimson: 0 };
+    if (winner) scores[winner] = THREE_PLAYER_SCORING.checkmateWinner;
+    for (const side of THREE_ORDER) {
+      if (side !== winner) {
+        scores[side] =
+          side === loser
+            ? THREE_PLAYER_SCORING.checkmateLoser
+            : THREE_PLAYER_SCORING.checkmateThird;
+      }
+    }
+    finalScores3p = scores;
+    lastEndSummary = format3pStandingsSummary(reason);
     updateStatus(`${SEAT_NAMES[winner]} wins (${reason})!`);
+
+    if (hasDom && standingsBanner) {
+      standingsBanner.textContent = lastEndSummary;
+      standingsBanner.hidden = false;
+    }
+  }
+
+  function conclude3pDraw(reason) {
+    gameOver = true;
+    stopClocks();
+    lastEndReason3p = reason;
+    winnerSide = null;
+
+    finalScores3p = {
+      gold: THREE_PLAYER_SCORING.drawEach,
+      azure: THREE_PLAYER_SCORING.drawEach,
+      crimson: THREE_PLAYER_SCORING.drawEach,
+    };
+    lastEndSummary = format3pStandingsSummary(`Draw (${reason})`);
+    updateStatus(`3Chess Draw (${reason}) — ${THREE_PLAYER_SCORING.drawEach} pts each.`);
 
     if (hasDom && standingsBanner) {
       standingsBanner.textContent = lastEndSummary;
@@ -1199,24 +1569,35 @@
 
   function findMatchingLegalMove3p(candidateMove) {
     if (!candidateMove?.from || !candidateMove?.to) return null;
-    const mvs = getLegalMoves3pForCoord(candidateMove.from.q, candidateMove.from.r);
+    const mvs = getLegalMoves3pForCoord(
+      candidateMove.from.sector,
+      candidateMove.from.row,
+      candidateMove.from.col
+    );
     return (
       mvs.find(
         (m) =>
-          m.to.q === candidateMove.to.q &&
-          m.to.r === candidateMove.to.r &&
-          Boolean(m.enPassant) === Boolean(candidateMove.enPassant)
+          m.to.sector === candidateMove.to.sector &&
+          m.to.row === candidateMove.to.row &&
+          m.to.col === candidateMove.to.col &&
+          Boolean(m.enPassant) === Boolean(candidateMove.enPassant) &&
+          Boolean(m.castle) === Boolean(candidateMove.castle)
       ) || null
     );
   }
 
   function applyMove3p(move, promoChoice = "q", fromRemote = false) {
     if (gameOver || !move?.from || !move?.to) return;
-    if (!isValidHexCoord(move.from.q, move.from.r) || !isValidHexCoord(move.to.q, move.to.r)) {
+    if (
+      !isValid3pCoord(move.from.sector, move.from.row, move.from.col) ||
+      !isValid3pCoord(move.to.sector, move.to.row, move.to.col)
+    ) {
       return;
     }
 
-    const movingPiece = hexBoard.get(hexKey(move.from.q, move.from.r));
+    const movingPiece = sectorBoard.get(
+      square3pKey(move.from.sector, move.from.row, move.from.col)
+    );
     if (!movingPiece || movingPiece.neutral) return;
     const actor = movingPiece.color;
     if (eliminated3p[actor] || actor !== turn) return;
@@ -1227,22 +1608,37 @@
 
     if (fromRemote && isWifiMode() && mySeat && actor === mySeat) return;
 
+    if (movingPiece.type === "k") {
+      castling3p[actor].k = false;
+      castling3p[actor].q = false;
+    }
+    if (movingPiece.type === "r" && move.from.row === 3) {
+      if (move.from.col === 7) castling3p[actor].k = false;
+      if (move.from.col === 0) castling3p[actor].q = false;
+    }
+    if (move.capture?.type === "r" && move.to.row === 3) {
+      const capSector = move.to.sector;
+      if (move.to.col === 7) castling3p[capSector].k = false;
+      if (move.to.col === 0) castling3p[capSector].q = false;
+    }
+
     const validPromo = ["q", "r", "b", "n"].includes(promoChoice) ? promoChoice : "q";
     const captured = move.capture || null;
 
-    if (captured || movingPiece.type === "p") {
-      noProgressMoves3p = { gold: 0, azure: 0, crimson: 0 };
+    if (captured || movingPiece.type === "p" || move.castle) {
+      halfmoveClock3p = 0;
     } else {
-      noProgressMoves3p[actor] = (noProgressMoves3p[actor] || 0) + 1;
+      halfmoveClock3p += 1;
     }
 
-    hexBoard = simulateHexMove(hexBoard, move, validPromo);
+    sectorBoard = simulate3pMove(sectorBoard, move, validPromo);
 
-    if (move.doubleStep) {
+    if (move.doubleStep && move.mid) {
       ep3p = {
         capturer: actor,
         origin: { ...move.from },
         landing: { ...move.to },
+        captureCell: { ...move.mid },
         eligibleCapturers: THREE_ORDER.filter((s) => s !== actor && !eliminated3p[s]),
       };
     } else {
@@ -1253,17 +1649,18 @@
     selected = null;
     legalMovesForSelected = [];
 
+    const capTag = captured ? `x${captured.type.toUpperCase()}` : "";
+    const epTag = move.enPassant ? " e.p." : "";
+    const promoTag = move.promotion ? `=${validPromo.toUpperCase()}` : "";
+    const castleTag = move.castle === "k" ? " O-O" : move.castle === "q" ? " O-O-O" : "";
+    moveHistory.push(
+      `#${moveHistory.length + 1} ${SEAT_NAMES[actor]} ${movingPiece.type.toUpperCase()} ${formatCoord3p(move.from)}→${formatCoord3p(move.to)}${capTag}${epTag}${promoTag}${castleTag}`
+    );
+
     const preset = getActiveTimePreset();
     if (preset && typeof clocks[actor] === "number") {
       clocks[actor] += preset.incMs;
     }
-
-    const capTag = captured ? `x${captured.type.toUpperCase()}` : "";
-    const epTag = move.enPassant ? " e.p." : "";
-    const promoTag = move.promotion ? `=${validPromo.toUpperCase()}` : "";
-    moveHistory.push(
-      `#${moveHistory.length + 1} ${SEAT_NAMES[actor]} ${movingPiece.type.toUpperCase()} (${move.from.q},${move.from.r})→(${move.to.q},${move.to.r})${capTag}${epTag}${promoTag}`
-    );
 
     if (!fromRemote && isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
       ws.send(
@@ -1277,101 +1674,67 @@
     }
 
     const otherActive = THREE_ORDER.filter((s) => s !== actor && !eliminated3p[s]);
-    const checkmatedOpponents = [];
-    const stalematedThreeWayOpponents = [];
-
+    let checkmatedSide = null;
     for (const opp of otherActive) {
-      const oppLegal = getAllLegalMoves3pForSide(opp, hexBoard);
-      if (oppLegal.length === 0) {
-        if (isKingInCheck3p(hexBoard, opp)) {
-          checkmatedOpponents.push(opp);
-        } else if (getActivePlayers3p().length === 3) {
-          stalematedThreeWayOpponents.push(opp);
-        }
+      const oppLegal = getAllLegalMoves3pForSide(opp, sectorBoard);
+      if (oppLegal.length === 0 && isKingInCheck3p(sectorBoard, opp)) {
+        checkmatedSide = opp;
+        break;
       }
     }
 
-    if (otherActive.length === 2 && checkmatedOpponents.length === 2) {
-      for (const cmSide of checkmatedOpponents) {
-        eliminatePlayer3p(cmSide, "cascading checkmate");
-      }
-      conclude3pLastPlayerWin(actor, "cascading checkmate");
+    if (checkmatedSide) {
+      eliminatePlayer3p(checkmatedSide, "checkmated");
+      conclude3pCheckmate(actor, checkmatedSide, "checkmate");
       playSound("checkmate");
     } else {
-      for (const cmSide of checkmatedOpponents) {
-        eliminatePlayer3p(cmSide, "checkmated");
-      }
-
-      if (getActivePlayers3p().length === 1) {
-        const sole = getActivePlayers3p()[0];
-        conclude3pLastPlayerWin(sole, "all opponents eliminated");
-        playSound("checkmate");
+      const repCount = recordPosition3p();
+      if (repCount >= 3) {
+        conclude3pDraw("threefold repetition");
+        playSound("move");
+      } else if (halfmoveClock3p >= 150) {
+        conclude3pDraw("75-move rule");
+        playSound("move");
+      } else if (hasInsufficientMaterial3p(sectorBoard)) {
+        conclude3pDraw("insufficient material");
+        playSound("move");
       } else {
-        const activeNow = getActivePlayers3p();
-        if (activeNow.length === 2) {
-          for (const pl of activeNow) {
-            if (!isKingInCheck3p(hexBoard, pl) && getAllLegalMoves3pForSide(pl, hexBoard).length === 0) {
-              conclude3pByTerritory("stalemate (2 players)");
-              break;
-            }
+        let candidate = nextActiveSide3p(actor);
+        const skippedStalemated = [];
+        let guard = 0;
+
+        while (guard < 3) {
+          const canMove = getAllLegalMoves3pForSide(candidate, sectorBoard).length > 0;
+          const inCheck = isKingInCheck3p(sectorBoard, candidate);
+          if (!inCheck && !canMove) {
+            skippedStalemated.push(candidate);
+            const nextCand = nextActiveSide3p(candidate);
+            if (nextCand === candidate) break;
+            candidate = nextCand;
+            guard += 1;
+          } else {
+            break;
           }
         }
 
-        if (!gameOver) {
-          const repCount = recordPosition3p();
-          const twentyMovesEach = THREE_ORDER.every(
-            (s) => eliminated3p[s] || (noProgressMoves3p[s] || 0) >= 20
+        if (skippedStalemated.length === getActivePlayers3p().length) {
+          conclude3pDraw("stalemate");
+          playSound("move");
+        } else {
+          turn = candidate;
+          const nowChecked = isKingInCheck3p(sectorBoard, turn);
+          const skipNote =
+            skippedStalemated.length > 0
+              ? ` (${skippedStalemated.map((s) => SEAT_NAMES[s]).join(", ")} stalemated — turn passed)`
+              : "";
+          updateStatus(
+            nowChecked
+              ? `${SEAT_NAMES[turn]} is in CHECK!${skipNote}`
+              : `${SEAT_NAMES[turn]} to move${skipNote}`
           );
-
-          if (repCount >= 3) {
-            conclude3pByTerritory("threefold repetition");
-            playSound("move");
-          } else if (twentyMovesEach) {
-            conclude3pByTerritory("20-move rule");
-            playSound("move");
-          } else if (hasInsufficientMaterial3p(hexBoard)) {
-            conclude3pByTerritory("insufficient material");
-            playSound("move");
-          } else {
-            let candidate = nextActiveSide3p(actor);
-            let skips = 0;
-            while (skips < 3) {
-              if (
-                getActivePlayers3p().length === 3 &&
-                !isKingInCheck3p(hexBoard, candidate) &&
-                getAllLegalMoves3pForSide(candidate, hexBoard).length === 0
-              ) {
-                moveHistory.push(`${SEAT_NAMES[candidate]} stalemated (turn skipped)`);
-                candidate = nextActiveSide3p(candidate);
-                skips += 1;
-              } else {
-                break;
-              }
-            }
-
-            if (
-              getActivePlayers3p().length === 2 &&
-              !isKingInCheck3p(hexBoard, candidate) &&
-              getAllLegalMoves3pForSide(candidate, hexBoard).length === 0
-            ) {
-              conclude3pByTerritory("stalemate (2 players)");
-              playSound("move");
-            } else {
-              turn = candidate;
-              const nowChecked = isKingInCheck3p(hexBoard, turn);
-              const skipNote = stalematedThreeWayOpponents.length
-                ? ` (${stalematedThreeWayOpponents.map((s) => SEAT_NAMES[s]).join(", ")} skipped)`
-                : "";
-              updateStatus(
-                nowChecked
-                  ? `${SEAT_NAMES[turn]} is in CHECK!${skipNote}`
-                  : `${SEAT_NAMES[turn]} to move${skipNote}`
-              );
-              if (nowChecked) playSound("check");
-              else if (captured) playSound("capture");
-              else playSound("move");
-            }
-          }
+          if (nowChecked) playSound("check");
+          else if (captured) playSound("capture");
+          else playSound("move");
         }
       }
     }
@@ -1385,10 +1748,6 @@
     paintClocks();
     render();
   }
-
-  // =========================================================================
-  // TWO-PLAYER & FOUR-PLAYER SQUARE-BOARD ENGINES (8x8 AND 14x14)
-  // =========================================================================
 
   function isVoid4p(r, c) {
     const inTop = r < 3;
@@ -1536,7 +1895,7 @@
     pendingPromotion = null;
     lastEndSummary = null;
     if (hasDom) {
-      promoModal.hidden = true;
+      if (promoModal) promoModal.hidden = true;
       if (standingsBanner) standingsBanner.hidden = true;
     }
 
@@ -1565,6 +1924,7 @@
       }
     }
 
+    applyResponsiveViewportSizing();
     resetClocks();
     renderHistory();
     renderScores4p();
@@ -1599,6 +1959,11 @@
     return cells;
   }
 
+  function isEliminatedPiece4p(piece) {
+    if (!piece) return false;
+    return Boolean(eliminated4p[piece.color] && !autoKing4p[piece.color]);
+  }
+
   function isPieceActive4p(piece) {
     if (!piece) return false;
     if (piece.inactive) return false;
@@ -1609,8 +1974,7 @@
   }
 
   function isEnemyPiece4p(piece, actorColor) {
-    if (!piece || !isPieceActive4p(piece)) return false;
-    if (piece.color === actorColor) return false;
+    if (!piece || piece.color === actorColor) return false;
     if (isTeamsMode() && areTeammates(actorColor, piece.color)) return false;
     return true;
   }
@@ -1775,16 +2139,16 @@
 
   function isPromotionSquare4p(color, r, c) {
     if (isFfaMode()) {
-      if (color === "r") return r === 7;
-      if (color === "y") return r === 6;
-      if (color === "g") return c === 7;
-      if (color === "b") return c === 6;
+      if (color === "r") return r === 7 || r === 13;
+      if (color === "y") return r === 6 || r === 0;
+      if (color === "g") return c === 7 || c === 13;
+      if (color === "b") return c === 6 || c === 0;
     }
     if (isTeamsMode()) {
-      if (color === "r") return r === 10;
-      if (color === "y") return r === 3;
-      if (color === "g") return c === 10;
-      if (color === "b") return c === 3;
+      if (color === "r") return r === 10 || r === 13;
+      if (color === "y") return r === 3 || r === 0;
+      if (color === "g") return c === 10 || c === 13;
+      if (color === "b") return c === 3 || c === 0;
     }
     return false;
   }
@@ -1859,7 +2223,12 @@
           if (!inBounds(r1, cc)) continue;
           const target = board[r1][cc];
           if (target && isEnemyPiece(target, color)) {
-            moves.push({ from: { r, c }, to: { r: r1, c: cc }, capture: target, promotion: r1 === promoRow });
+            moves.push({
+              from: { r, c },
+              to: { r: r1, c: cc },
+              capture: target,
+              promotion: r1 === promoRow,
+            });
           } else if (
             enPassantTarget &&
             enPassantTarget.r === r1 &&
@@ -2000,47 +2369,186 @@
             });
           }
         }
-      } else if (size === 14 && !piece.moved && !eliminated4p[color] && !isKingInCheck(board, color)) {
+      } else if (
+        size === 14 &&
+        !piece.moved &&
+        !eliminated4p[color] &&
+        !isKingInCheck(board, color)
+      ) {
         const attackers = getActiveAttackersForKing(color);
         const safePath = (squares) =>
           squares.every(([sr, sc]) => inBounds(sr, sc) && !board[sr][sc]) &&
-          squares.every(([sr, sc]) => !attackers.some((att) => isSquareAttacked(board, sr, sc, att)));
+          squares.every(
+            ([sr, sc]) => !attackers.some((att) => isSquareAttacked(board, sr, sc, att))
+          );
 
         if (color === "r" && r === 0 && c === 7) {
           const rk = board[0][10];
-          if (castling4p.r.k && rk?.type === "r" && rk?.color === "r" && !rk?.moved && !rk?.inactive && safePath([[0, 8], [0, 9]])) {
-            moves.push({ from: { r, c }, to: { r: 0, c: 9 }, castle: "k", rookFrom: { r: 0, c: 10 }, rookTo: { r: 0, c: 8 } });
+          if (
+            castling4p.r.k &&
+            rk?.type === "r" &&
+            rk?.color === "r" &&
+            !rk?.moved &&
+            !rk?.inactive &&
+            safePath([
+              [0, 8],
+              [0, 9],
+            ])
+          ) {
+            moves.push({
+              from: { r, c },
+              to: { r: 0, c: 9 },
+              castle: "k",
+              rookFrom: { r: 0, c: 10 },
+              rookTo: { r: 0, c: 8 },
+            });
           }
           const rq = board[0][3];
-          if (castling4p.r.q && rq?.type === "r" && rq?.color === "r" && !rq?.moved && !rq?.inactive && safePath([[0, 6], [0, 5], [0, 4]])) {
-            moves.push({ from: { r, c }, to: { r: 0, c: 5 }, castle: "q", rookFrom: { r: 0, c: 3 }, rookTo: { r: 0, c: 6 } });
+          if (
+            castling4p.r.q &&
+            rq?.type === "r" &&
+            rq?.color === "r" &&
+            !rq?.moved &&
+            !rq?.inactive &&
+            safePath([
+              [0, 6],
+              [0, 5],
+              [0, 4],
+            ])
+          ) {
+            moves.push({
+              from: { r, c },
+              to: { r: 0, c: 5 },
+              castle: "q",
+              rookFrom: { r: 0, c: 3 },
+              rookTo: { r: 0, c: 6 },
+            });
           }
         } else if (color === "y" && r === 13 && c === 7) {
           const yk = board[13][10];
-          if (castling4p.y.k && yk?.type === "r" && yk?.color === "y" && !yk?.moved && !yk?.inactive && safePath([[13, 8], [13, 9]])) {
-            moves.push({ from: { r, c }, to: { r: 13, c: 9 }, castle: "k", rookFrom: { r: 13, c: 10 }, rookTo: { r: 13, c: 8 } });
+          if (
+            castling4p.y.k &&
+            yk?.type === "r" &&
+            yk?.color === "y" &&
+            !yk?.moved &&
+            !yk?.inactive &&
+            safePath([
+              [13, 8],
+              [13, 9],
+            ])
+          ) {
+            moves.push({
+              from: { r, c },
+              to: { r: 13, c: 9 },
+              castle: "k",
+              rookFrom: { r: 13, c: 10 },
+              rookTo: { r: 13, c: 8 },
+            });
           }
           const yq = board[13][3];
-          if (castling4p.y.q && yq?.type === "r" && yq?.color === "y" && !yq?.moved && !yq?.inactive && safePath([[13, 6], [13, 5], [13, 4]])) {
-            moves.push({ from: { r, c }, to: { r: 13, c: 5 }, castle: "q", rookFrom: { r: 13, c: 3 }, rookTo: { r: 13, c: 6 } });
+          if (
+            castling4p.y.q &&
+            yq?.type === "r" &&
+            yq?.color === "y" &&
+            !yq?.moved &&
+            !yq?.inactive &&
+            safePath([
+              [13, 6],
+              [13, 5],
+              [13, 4],
+            ])
+          ) {
+            moves.push({
+              from: { r, c },
+              to: { r: 13, c: 5 },
+              castle: "q",
+              rookFrom: { r: 13, c: 3 },
+              rookTo: { r: 13, c: 6 },
+            });
           }
         } else if (color === "g" && r === 7 && c === 0) {
           const gk = board[10][0];
-          if (castling4p.g.k && gk?.type === "r" && gk?.color === "g" && !gk?.moved && !gk?.inactive && safePath([[8, 0], [9, 0]])) {
-            moves.push({ from: { r, c }, to: { r: 9, c: 0 }, castle: "k", rookFrom: { r: 10, c: 0 }, rookTo: { r: 8, c: 0 } });
+          if (
+            castling4p.g.k &&
+            gk?.type === "r" &&
+            gk?.color === "g" &&
+            !gk?.moved &&
+            !gk?.inactive &&
+            safePath([
+              [8, 0],
+              [9, 0],
+            ])
+          ) {
+            moves.push({
+              from: { r, c },
+              to: { r: 9, c: 0 },
+              castle: "k",
+              rookFrom: { r: 10, c: 0 },
+              rookTo: { r: 8, c: 0 },
+            });
           }
           const gq = board[3][0];
-          if (castling4p.g.q && gq?.type === "r" && gq?.color === "g" && !gq?.moved && !gq?.inactive && safePath([[6, 0], [5, 0], [4, 0]])) {
-            moves.push({ from: { r, c }, to: { r: 5, c: 0 }, castle: "q", rookFrom: { r: 3, c: 0 }, rookTo: { r: 6, c: 0 } });
+          if (
+            castling4p.g.q &&
+            gq?.type === "r" &&
+            gq?.color === "g" &&
+            !gq?.moved &&
+            !gq?.inactive &&
+            safePath([
+              [6, 0],
+              [5, 0],
+              [4, 0],
+            ])
+          ) {
+            moves.push({
+              from: { r, c },
+              to: { r: 5, c: 0 },
+              castle: "q",
+              rookFrom: { r: 3, c: 0 },
+              rookTo: { r: 6, c: 0 },
+            });
           }
         } else if (color === "b" && r === 7 && c === 13) {
           const bk = board[10][13];
-          if (castling4p.b.k && bk?.type === "r" && bk?.color === "b" && !bk?.moved && !bk?.inactive && safePath([[8, 13], [9, 13]])) {
-            moves.push({ from: { r, c }, to: { r: 9, c: 13 }, castle: "k", rookFrom: { r: 10, c: 13 }, rookTo: { r: 8, c: 13 } });
+          if (
+            castling4p.b.k &&
+            bk?.type === "r" &&
+            bk?.color === "b" &&
+            !bk?.moved &&
+            !bk?.inactive &&
+            safePath([
+              [8, 13],
+              [9, 13],
+            ])
+          ) {
+            moves.push({
+              from: { r, c },
+              to: { r: 9, c: 13 },
+              castle: "k",
+              rookFrom: { r: 10, c: 13 },
+              rookTo: { r: 8, c: 13 },
+            });
           }
           const bq = board[3][13];
-          if (castling4p.b.q && bq?.type === "r" && bq?.color === "b" && !bq?.moved && !bq?.inactive && safePath([[6, 13], [5, 13], [4, 13]])) {
-            moves.push({ from: { r, c }, to: { r: 5, c: 13 }, castle: "q", rookFrom: { r: 3, c: 13 }, rookTo: { r: 6, c: 13 } });
+          if (
+            castling4p.b.q &&
+            bq?.type === "r" &&
+            bq?.color === "b" &&
+            !bq?.moved &&
+            !bq?.inactive &&
+            safePath([
+              [6, 13],
+              [5, 13],
+              [4, 13],
+            ])
+          ) {
+            moves.push({
+              from: { r, c },
+              to: { r: 5, c: 13 },
+              castle: "q",
+              rookFrom: { r: 3, c: 13 },
+              rookTo: { r: 6, c: 13 },
+            });
           }
         }
       }
@@ -2091,7 +2599,12 @@
     }
 
     const isPromo = Boolean(move.promotion);
-    const resolvedPromoType = isPromo && ["q", "r", "b", "n"].includes(promoType) ? promoType : isPromo ? "q" : moving.type;
+    const resolvedPromoType =
+      isPromo && ["q", "r", "b", "n"].includes(promoType)
+        ? promoType
+        : isPromo
+          ? "q"
+          : moving.type;
     const isPromoted1ptQueen = Boolean(
       isPromo && size === 14 && isFfaMode() && resolvedPromoType === "q"
     );
@@ -2131,7 +2644,7 @@
   }
 
   function getAllLegalMovesForSide(side) {
-    if (isThreePlayerMode()) return getAllLegalMoves3pForSide(side, hexBoard);
+    if (isThreePlayerMode()) return getAllLegalMoves3pForSide(side, sectorBoard);
     if (size === 14 && eliminated4p[side] && !autoKing4p[side]) return [];
     const all = [];
     for (let r = 0; r < size; r++) {
@@ -2149,7 +2662,9 @@
   }
 
   function getFfaCapturePoints(piece) {
-    if (!piece || !isPieceActive4p(piece)) return 0;
+    if (!piece || isEliminatedPiece4p(piece) || !isPieceActive4p(piece)) {
+      return 0;
+    }
     if (piece.type === "p") return FFA_SCORING.pawn;
     if (piece.type === "n") return FFA_SCORING.knight;
     if (piece.type === "b") return FFA_SCORING.bishop;
@@ -2172,18 +2687,18 @@
     return isQueen ? FFA_SCORING.queenCheckTwoKings : FFA_SCORING.otherCheckTwoKings;
   }
 
-  function markAllPiecesInactive4p(side) {
+  function markAllPiecesEliminated4p(side) {
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
         const p = board[r][c];
         if (p && p.color === side) {
-          board[r][c] = { ...p, inactive: true, autoKing: false };
+          board[r][c] = { ...p, inactive: false, autoKing: false };
         }
       }
     }
   }
 
-  function markNonKingsInactiveKeepKing4p(side) {
+  function markNonKingsKeepKing4p(side) {
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
         const p = board[r][c];
@@ -2191,7 +2706,7 @@
           if (p.type === "k" && !p.inactive) {
             board[r][c] = { ...p, inactive: false, autoKing: true };
           } else {
-            board[r][c] = { ...p, inactive: true, autoKing: false };
+            board[r][c] = { ...p, inactive: false, autoKing: false };
           }
         }
       }
@@ -2205,10 +2720,10 @@
 
     if (keepKingActive && findKing(board, side)) {
       autoKing4p[side] = true;
-      markNonKingsInactiveKeepKing4p(side);
+      markNonKingsKeepKing4p(side);
     } else {
       autoKing4p[side] = false;
-      markAllPiecesInactive4p(side);
+      markAllPiecesEliminated4p(side);
     }
 
     moveHistory.push(`${SEAT_NAMES[side]} eliminated (${reason})`);
@@ -2219,7 +2734,9 @@
   function buildFinalStandings4p(note = "") {
     if (isTeamsMode()) {
       const lines = ["RY", "BG"].map((teamCode) => {
-        const members = FOUR_ORDER.filter((s) => TEAMS_4P[s] === teamCode).map((s) => SEAT_NAMES[s]);
+        const members = FOUR_ORDER.filter((s) => TEAMS_4P[s] === teamCode).map(
+          (s) => SEAT_NAMES[s]
+        );
         const tag = winnerSide && TEAMS_4P[winnerSide] === teamCode ? "Winner" : "Runner-up";
         return `${TEAM_NAMES[teamCode]} (${members.join(" + ")}): ${tag}`;
       });
@@ -2227,7 +2744,8 @@
     } else {
       const ranked = [...FOUR_ORDER].sort((a, b) => (scores4p[b] || 0) - (scores4p[a] || 0));
       const lines = ranked.map(
-        (s, i) => `#${i + 1} ${SEAT_NAMES[s]}: ${scores4p[s] || 0} pts (${eliminated4p[s] ? eliminationReason4p[s] || "eliminated" : "active"})`
+        (s, i) =>
+          `#${i + 1} ${SEAT_NAMES[s]}: ${scores4p[s] || 0} pts (${eliminated4p[s] ? eliminationReason4p[s] || "eliminated" : "active"})`
       );
       lastEndSummary = note ? `${note} — ${lines.join(" | ")}` : lines.join(" | ");
     }
@@ -2251,11 +2769,13 @@
         for (const other of FOUR_ORDER) {
           if (other === lastPlayer) continue;
           const kPos = findKing(board, other);
-          if (kPos && autoKing4p[other]) {
+          if (kPos && autoKing4p[other] && !eliminated4p[other]) {
             scores4p[lastPlayer] = (scores4p[lastPlayer] || 0) + FFA_SCORING.king;
           }
         }
-        const sortedByScore = [...FOUR_ORDER].sort((a, b) => (scores4p[b] || 0) - (scores4p[a] || 0));
+        const sortedByScore = [...FOUR_ORDER].sort(
+          (a, b) => (scores4p[b] || 0) - (scores4p[a] || 0)
+        );
         const topPlayer = sortedByScore[0];
         winnerSide = topPlayer;
         updateStatus(
@@ -2281,7 +2801,9 @@
     }
     const sortedByScore = [...FOUR_ORDER].sort((a, b) => (scores4p[b] || 0) - (scores4p[a] || 0));
     winnerSide = sortedByScore[0];
-    updateStatus(`Draw by ${reason} (+${FFA_SCORING.drawEachBonus} pts to each remaining player).`);
+    updateStatus(
+      `Draw by ${reason} (+${FFA_SCORING.drawEachBonus} pts to each remaining player).`
+    );
     buildFinalStandings4p(`Draw (${reason})`);
   }
 
@@ -2322,10 +2844,16 @@
       return { eligible: false };
     }
 
-    if (scoreA - scoreB >= FFA_SCORING.victoryClaimMinLead && scoreA > scoreB + FFA_SCORING.victoryClaimOpponentPoints) {
+    if (
+      scoreA - scoreB >= FFA_SCORING.victoryClaimMinLead &&
+      scoreA > scoreB + FFA_SCORING.victoryClaimOpponentPoints
+    ) {
       return { eligible: true, claimant: a, opponent: b, lead: scoreA - scoreB };
     }
-    if (scoreB - scoreA >= FFA_SCORING.victoryClaimMinLead && scoreB > scoreA + FFA_SCORING.victoryClaimOpponentPoints) {
+    if (
+      scoreB - scoreA >= FFA_SCORING.victoryClaimMinLead &&
+      scoreB > scoreA + FFA_SCORING.victoryClaimOpponentPoints
+    ) {
       return { eligible: true, claimant: b, opponent: a, lead: scoreB - scoreA };
     }
     return { eligible: false };
@@ -2383,7 +2911,12 @@
     const chosen = kingMoves[Math.floor(Math.random() * kingMoves.length)];
     const capTarget = chosen.capture;
 
-    if (capTarget && isFfaMode() && isPieceActive4p(capTarget)) {
+    if (
+      capTarget &&
+      isFfaMode() &&
+      !isEliminatedPiece4p(capTarget) &&
+      isPieceActive4p(capTarget)
+    ) {
       scores4p[side] = (scores4p[side] || 0) + getFfaCapturePoints(capTarget);
     }
 
@@ -2393,7 +2926,7 @@
     }
     lastMove = { from: { ...chosen.from }, to: { ...chosen.to } };
     moveHistory.push(
-      `#${moveHistory.length + 1} Auto-King ${SEAT_NAMES[side]} (${chosen.from.r},${chosen.from.c})→(${chosen.to.r},${chosen.to.c})${capTarget ? `x${capTarget.type.toUpperCase()}` : ""}`
+      `#${moveHistory.length + 1} Auto-King ${SEAT_NAMES[side]} (${formatSquareCoord(chosen.from.r, chosen.from.c)})→(${formatSquareCoord(chosen.to.r, chosen.to.c)})${capTarget ? `x${capTarget.type.toUpperCase()}` : ""}`
     );
     return true;
   }
@@ -2423,7 +2956,9 @@
       while (!gameOver && autoKing4p[nextSide] && guard < 8) {
         performAutomaticKingMove4p(nextSide);
         if (concludeFfaGameByThreeEliminations()) return;
-        nextSide = nextActiveSide4p(nextSide);
+        const after = nextActiveSide4p(nextSide);
+        if (after === nextSide) break;
+        nextSide = after;
         guard += 1;
       }
       turn = nextSide;
@@ -2455,7 +2990,9 @@
       while (!gameOver && autoKing4p[nextSide] && guard < 8) {
         performAutomaticKingMove4p(nextSide);
         if (concludeFfaGameByThreeEliminations()) return;
-        nextSide = nextActiveSide4p(nextSide);
+        const after = nextActiveSide4p(nextSide);
+        if (after === nextSide) break;
+        nextSide = after;
         guard += 1;
       }
       turn = nextSide;
@@ -2465,6 +3002,7 @@
 
   function nextActiveSide4p(currentSide) {
     const idx = FOUR_ORDER.indexOf(currentSide);
+    if (idx < 0) return "r";
     for (let step = 1; step <= 4; step++) {
       const candidate = FOUR_ORDER[(idx + step) % 4];
       if (!eliminated4p[candidate]) return candidate;
@@ -2519,7 +3057,10 @@
 
   function findMatchingLegalMove(candidateMove) {
     if (!candidateMove?.from || !candidateMove?.to) return null;
-    if (!inBounds(candidateMove.from.r, candidateMove.from.c) || !inBounds(candidateMove.to.r, candidateMove.to.c)) {
+    if (
+      !inBounds(candidateMove.from.r, candidateMove.from.c) ||
+      !inBounds(candidateMove.to.r, candidateMove.to.c)
+    ) {
       return null;
     }
     const moves = getLegalMovesForSquare(candidateMove.from.r, candidateMove.from.c);
@@ -2585,7 +3126,7 @@
     if (move.enPassant) {
       if (size === 14) {
         const vPos = move.epVictimPos || activeEp4p?.victimPos;
-        if (vPos && board[vPos.r]?.[vPos.c] && isPieceActive4p(board[vPos.r][vPos.c])) {
+        if (vPos && board[vPos.r]?.[vPos.c]) {
           epCapturedPiece = { ...board[vPos.r][vPos.c] };
         }
       } else if (activeEp2p) {
@@ -2627,10 +3168,17 @@
 
     const capturedPiece = move.capture || epCapturedPiece || null;
     const sanitizedPromo = ["q", "r", "b", "n"].includes(promoChoice) ? promoChoice : "q";
-    const effectivePromo =
-      size === 14 && isFfaMode() && move.promotion ? "q" : sanitizedPromo;
+    const effectivePromo = sanitizedPromo;
+    const capturedWasEliminated4p =
+      size === 14 && capturedPiece && isEliminatedPiece4p(capturedPiece);
 
-    if (size === 14 && isFfaMode() && capturedPiece && isPieceActive4p(capturedPiece)) {
+    if (
+      size === 14 &&
+      isFfaMode() &&
+      capturedPiece &&
+      !capturedWasEliminated4p &&
+      isPieceActive4p(capturedPiece)
+    ) {
       scores4p[actor] = (scores4p[actor] || 0) + getFfaCapturePoints(capturedPiece);
     }
 
@@ -2645,17 +3193,17 @@
     }
 
     const sideLabel = SEAT_NAMES[actor];
-    const capTag = capturedPiece && (size !== 14 || isPieceActive4p(capturedPiece))
-      ? `x${capturedPiece.type.toUpperCase()}`
-      : capturedPiece
+    const capTag = capturedPiece
+      ? capturedWasEliminated4p
         ? `x(${capturedPiece.type.toUpperCase()})`
-        : "";
+        : `x${capturedPiece.type.toUpperCase()}`
+      : "";
     const epTag = move.enPassant ? " e.p." : "";
     const promoTag = move.promotion ? `=${effectivePromo.toUpperCase()}` : "";
     const castleTag = move.castle === "k" ? " O-O" : move.castle === "q" ? " O-O-O" : "";
     const moveNum = moveHistory.length + 1;
     moveHistory.push(
-      `#${moveNum} ${sideLabel} ${movingPiece.type.toUpperCase()} (${move.from.r},${move.from.c})→(${move.to.r},${move.to.c})${capTag}${epTag}${promoTag}${castleTag}`
+      `#${moveNum} ${sideLabel} ${movingPiece.type.toUpperCase()} ${formatSquareCoord(move.from.r, move.from.c)}→${formatSquareCoord(move.to.r, move.to.c)}${capTag}${epTag}${promoTag}${castleTag}`
     );
 
     if (!fromRemote && isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
@@ -2710,7 +3258,9 @@
         updateStatus("Draw by 75-move rule.");
         playSound("move");
       } else {
-        updateStatus(inCheck ? `${SEAT_NAMES[nextSide]} is in CHECK!` : `${SEAT_NAMES[nextSide]} to move`);
+        updateStatus(
+          inCheck ? `${SEAT_NAMES[nextSide]} is in CHECK!` : `${SEAT_NAMES[nextSide]} to move`
+        );
         if (inCheck) {
           playSound("check");
         } else if (capturedPiece) {
@@ -2733,7 +3283,12 @@
           }
         }
 
-        if (capturedPiece && capturedPiece.type === "k" && isPieceActive4p(capturedPiece)) {
+        if (
+          capturedPiece &&
+          capturedPiece.type === "k" &&
+          !capturedWasEliminated4p &&
+          isPieceActive4p(capturedPiece)
+        ) {
           scores4p[actor] = (scores4p[actor] || 0) + FFA_SCORING.king;
         }
       }
@@ -2769,7 +3324,9 @@
                 ended = true;
                 break;
               }
-              candidate = nextActiveSide4p(candidate);
+              const nextCand = nextActiveSide4p(candidate);
+              if (nextCand === candidate) break;
+              candidate = nextCand;
               guard += 1;
               continue;
             }
@@ -2785,7 +3342,9 @@
                   gameOver = true;
                   stopClocks();
                   winnerSide = FOUR_ORDER.find((s) => TEAMS_4P[s] === winningTeam) || actor;
-                  updateStatus(`Checkmate on ${SEAT_NAMES[candidate]}! ${TEAM_NAMES[winningTeam]} wins!`);
+                  updateStatus(
+                    `Checkmate on ${SEAT_NAMES[candidate]}! ${TEAM_NAMES[winningTeam]} wins!`
+                  );
                   buildFinalStandings4p(`Checkmate on ${SEAT_NAMES[candidate]}`);
                   ended = true;
                   break;
@@ -2818,7 +3377,9 @@
                   ended = true;
                   break;
                 }
-                candidate = nextActiveSide4p(candidate);
+                const nextCand = nextActiveSide4p(candidate);
+                if (nextCand === candidate) break;
+                candidate = nextCand;
               }
             } else {
               break;
@@ -2830,9 +3391,7 @@
             turn = candidate;
             const nowInCheck = isKingInCheck(board, turn);
             updateStatus(
-              nowInCheck
-                ? `${SEAT_NAMES[turn]} is in CHECK!`
-                : `${SEAT_NAMES[turn]} to move`
+              nowInCheck ? `${SEAT_NAMES[turn]} is in CHECK!` : `${SEAT_NAMES[turn]} to move`
             );
             if (nowInCheck) {
               playSound("check");
@@ -2869,7 +3428,7 @@
     const moves = getAllLegalMovesForSide(botSide);
     if (!moves.length) return;
 
-    const elo = Number(eloSlider.value);
+    const elo = eloSlider ? Number(eloSlider.value) : 1200;
     const randomness = Math.max(0.08, Math.min(0.85, (1900 - elo) / 1400));
 
     let chosen = moves[Math.floor(Math.random() * moves.length)];
@@ -2893,15 +3452,19 @@
   }
 
   function shouldPromptPromotion4p(move) {
-    if (!move.promotion) return false;
-    if (isFfaMode()) return false;
-    if (isTeamsMode()) return true;
-    return false;
+    if (!move || !move.promotion) return false;
+    return isFfaMode() || isTeamsMode();
   }
 
   function openPromotionModal(move) {
     pendingPromotion = move;
-    if (!hasDom) return;
+    if (!hasDom || !promoModal || !promoChoices) {
+      if (move) {
+        if (isThreePlayerMode()) applyMove3p(move, "q", false);
+        else applyMove(move, "q", false);
+      }
+      return;
+    }
     promoChoices.innerHTML = "";
     for (const pType of ["q", "r", "b", "n"]) {
       const btn = document.createElement("button");
@@ -2913,24 +3476,29 @@
         promoModal.hidden = true;
         const mv = pendingPromotion;
         pendingPromotion = null;
-        if (mv) applyMove(mv, pType, false);
+        if (mv) {
+          if (isThreePlayerMode()) applyMove3p(mv, pType, false);
+          else applyMove(mv, pType, false);
+        }
       });
       promoChoices.appendChild(btn);
     }
     promoModal.hidden = false;
   }
 
-  function onHexCellClick(q, r) {
+  function onSquare3pClick(sector, row, col) {
     getAudioContext();
     if (gameOver || Boolean(pendingPromotion) || !isThreePlayerMode()) return;
-    if (!isValidHexCoord(q, r)) return;
+    if (!isValid3pCoord(sector, row, col)) return;
     if (eliminated3p[turn]) return;
     if (isWifiMode() && mySeat && turn !== mySeat) return;
 
-    const clickedPiece = hexBoard.get(hexKey(q, r));
+    const clickedPiece = sectorBoard.get(square3pKey(sector, row, col));
 
-    if (selected && typeof selected.q === "number") {
-      const matched = legalMovesForSelected.find((m) => m.to.q === q && m.to.r === r);
+    if (selected && selected.sector) {
+      const matched = legalMovesForSelected.find(
+        (m) => m.to.sector === sector && m.to.row === row && m.to.col === col
+      );
       if (matched) {
         if (matched.promotion) {
           openPromotionModal(matched);
@@ -2941,8 +3509,8 @@
       }
 
       if (clickedPiece && !clickedPiece.neutral && clickedPiece.color === turn) {
-        selected = { q, r };
-        legalMovesForSelected = getLegalMoves3pForCoord(q, r);
+        selected = { sector, row, col };
+        legalMovesForSelected = getLegalMoves3pForCoord(sector, row, col);
         render();
         return;
       }
@@ -2955,8 +3523,8 @@
     }
 
     if (clickedPiece && !clickedPiece.neutral && clickedPiece.color === turn) {
-      selected = { q, r };
-      legalMovesForSelected = getLegalMoves3pForCoord(q, r);
+      selected = { sector, row, col };
+      legalMovesForSelected = getLegalMoves3pForCoord(sector, row, col);
       render();
     } else {
       playSound("invalid");
@@ -2988,7 +3556,11 @@
         return;
       }
 
-      if (clickedPiece && clickedPiece.color === turn && (size !== 14 || isPieceActive4p(clickedPiece))) {
+      if (
+        clickedPiece &&
+        clickedPiece.color === turn &&
+        (size !== 14 || isPieceActive4p(clickedPiece))
+      ) {
         selected = { r, c };
         legalMovesForSelected = getLegalMovesForSquare(r, c);
         render();
@@ -3002,7 +3574,11 @@
       return;
     }
 
-    if (clickedPiece && clickedPiece.color === turn && (size !== 14 || isPieceActive4p(clickedPiece))) {
+    if (
+      clickedPiece &&
+      clickedPiece.color === turn &&
+      (size !== 14 || isPieceActive4p(clickedPiece))
+    ) {
       selected = { r, c };
       legalMovesForSelected = getLegalMovesForSquare(r, c);
       render();
@@ -3013,7 +3589,7 @@
 
   function updateStatus(customText) {
     const inCheck = isThreePlayerMode()
-      ? !gameOver && isKingInCheck3p(hexBoard, turn)
+      ? !gameOver && isKingInCheck3p(sectorBoard, turn)
       : !gameOver && isKingInCheck(board, turn);
 
     if (hasDom && checkIndicator) {
@@ -3025,7 +3601,7 @@
       return;
     }
     if (isThreePlayerMode()) {
-      statusText.textContent = `${SEAT_NAMES[turn]} to move [3Chess]`;
+      statusText.textContent = `${SEAT_NAMES[turn]} to move [3Chess · 96 Hex Squares]`;
     } else if (isFourPlayerMode()) {
       const modeTag = isTeamsMode() ? `Teams (${TEAMS_4P[turn]})` : "FFA";
       statusText.textContent = `${SEAT_NAMES[turn]} to move [${modeTag}]`;
@@ -3037,21 +3613,26 @@
   function renderScores3p() {
     if (!hasDom || !isThreePlayerMode()) return;
     for (const side of THREE_ORDER) {
-      const pillEl = document.getElementById(`scorePill-${side}`);
-      const stateEl = document.getElementById(`state-${side}`);
-      const metaEl = document.getElementById(`terrMeta-${side}`);
+      const pillEl = safeEl(`scorePill-${side}`);
+      const stateEl = safeEl(`state-${side}`);
+      const metaEl = safeEl(`terrMeta-${side}`);
       const isElim = Boolean(eliminated3p[side]);
       if (pillEl) {
         pillEl.classList.toggle("eliminated", isElim);
         pillEl.classList.toggle("active-turn-pill", !gameOver && !isElim && turn === side);
       }
       if (stateEl) {
-        stateEl.textContent = isElim ? `(${eliminationReason3p[side] || "Eliminated"})` : "(Active)";
+        stateEl.textContent = isElim
+          ? `(${eliminationReason3p[side] || "Eliminated"})`
+          : "(Active)";
       }
       if (metaEl) {
-        const terr = gameOver ? finalScores3p[side] ?? 0 : computeTerritoryScore3p(side, hexBoard);
-        const pcs = getSurvivingPieceCount3p(side, hexBoard);
-        metaEl.textContent = `Terr: ${terr.toFixed(2)} | Pcs: ${pcs}`;
+        const pcs = getSurvivingPieceCount3p(side, sectorBoard);
+        if (gameOver) {
+          metaEl.textContent = `Score: ${finalScores3p[side] ?? 0} | Pcs: ${pcs}`;
+        } else {
+          metaEl.textContent = `Pcs: ${pcs}`;
+        }
       }
     }
   }
@@ -3062,9 +3643,9 @@
       scoresBar.classList.toggle("teams-mode", isTeamsMode());
     }
     for (const side of FOUR_ORDER) {
-      const scoreEl = document.getElementById(`score-${side}`);
-      const pillEl = document.getElementById(`scorePill-${side}`);
-      const stateEl = document.getElementById(`state-${side}`);
+      const scoreEl = safeEl(`score-${side}`);
+      const pillEl = safeEl(`scorePill-${side}`);
+      const stateEl = safeEl(`state-${side}`);
       if (scoreEl) scoreEl.textContent = String(scores4p[side] || 0);
       if (pillEl) {
         pillEl.classList.toggle("eliminated", Boolean(eliminated4p[side]));
@@ -3089,7 +3670,19 @@
 
   function renderHistory() {
     if (!hasDom) return;
-    moveCountLabel.textContent = `${moveHistory.length} ${moveHistory.length === 1 ? "move" : "moves"}`;
+    if (isThreePlayerMode()) {
+      if (historyCard) historyCard.hidden = true;
+      if (historyList) historyList.innerHTML = "";
+      if (moveCountLabel) moveCountLabel.textContent = "";
+      return;
+    }
+
+    if (historyCard) historyCard.hidden = false;
+    if (!historyList) return;
+
+    if (moveCountLabel) {
+      moveCountLabel.textContent = `${moveHistory.length} ${moveHistory.length === 1 ? "move" : "moves"}`;
+    }
     historyList.innerHTML = "";
     if (!moveHistory.length) {
       const li = document.createElement("li");
@@ -3129,97 +3722,288 @@
     return turn === "b" ? 180 : 0;
   }
 
-  // Dedicated SVG hexagonal renderer for 127-cell 3Chess
-  function axialToPixel(q, r, hexSize = 23) {
-    const x = hexSize * Math.sqrt(3) * (q + r / 2);
-    const y = hexSize * 1.5 * r;
-    return { x, y };
+  const HEX_OUTER_RADIUS = 228;
+
+  // Flat-top / flat-bottom regular hexagon:
+  // 0° = right corner, 60° = bottom-right, 120° = bottom-left,
+  // 180° = left corner, 240° = top-left, 300° = top-right.
+  function getHexVertex(idx, radiusPx = HEX_OUTER_RADIUS) {
+    const deg = idx * 60;
+    const rad = (deg * Math.PI) / 180;
+    return {
+      x: radiusPx * Math.cos(rad),
+      y: radiusPx * Math.sin(rad),
+    };
   }
 
-  function hexPolygonPoints(cx, cy, hexSize = 23) {
+  // Strictly constrains every quad inside the hexagon (rFracs end at 1.0)
+  // across 6 wedges (60° each) x (4 radial rings x 4 angular cols = 16 cells/wedge = 96 cells).
+  function getDekleWedgeQuad(wedgeIdx, localR, localC, radiusPx = HEX_OUTER_RADIUS) {
+    const aStart = (wedgeIdx * 60 * Math.PI) / 180;
+    const aEnd = ((wedgeIdx + 1) * 60 * Math.PI) / 180;
+
+    const rFracs = [0.0, 0.26, 0.52, 0.77, 1.0];
+    const r0 = radiusPx * rFracs[localR];
+    const r1 = radiusPx * rFracs[localR + 1];
+
+    const t0 = localC / WEDGE_DIVISIONS;
+    const t1 = (localC + 1) / WEDGE_DIVISIONS;
+
+    const rayAt = (t) => {
+      const ang = aStart + (aEnd - aStart) * t;
+      return { x: Math.cos(ang), y: Math.sin(ang) };
+    };
+
+    const d0 = rayAt(t0);
+    const d1 = rayAt(t1);
+
+    const bow = (u) => 1 + 0.04 * Math.sin(Math.PI * u);
+    const b0 = bow(t0);
+    const b1 = bow(t1);
+
+    const p00 = { x: d0.x * r0 * b0, y: d0.y * r0 * b0 };
+    const p10 = { x: d1.x * r0 * b1, y: d1.y * r0 * b1 };
+    const p11 = { x: d1.x * r1 * b1, y: d1.y * r1 * b1 };
+    const p01 = { x: d0.x * r1 * b0, y: d0.y * r1 * b0 };
+
+    return { p00, p10, p11, p01 };
+  }
+
+  function map3pCellToWedge(sector, row, col) {
+    const sectorBaseWedge = {
+      gold: 1,
+      azure: 3,
+      crimson: 5,
+    };
+    const baseW = sectorBaseWedge[sector] ?? 0;
+    const isSecondWedge = col >= 4;
+    const wedgeIdx = (baseW + (isSecondWedge ? 1 : 0)) % 6;
+    const localR = SECTOR_ROWS - 1 - row;
+    const localC = isSecondWedge ? col - 4 : col;
+    return { wedgeIdx, localR, localC };
+  }
+
+  function regularHexagonPoints(radiusPx = HEX_OUTER_RADIUS) {
     const pts = [];
     for (let i = 0; i < 6; i++) {
-      const angle = ((60 * i - 30) * Math.PI) / 180;
-      const px = cx + hexSize * Math.cos(angle);
-      const py = cy + hexSize * Math.sin(angle);
-      pts.push(`${px.toFixed(2)},${py.toFixed(2)}`);
+      const pt = getHexVertex(i, radiusPx);
+      pts.push(`${pt.x.toFixed(2)},${pt.y.toFixed(2)}`);
     }
     return pts.join(" ");
   }
 
-  function renderHexBoard3p() {
+  const SECTOR_PALETTE_3P = {
+    gold: {
+      light: "#f3dfb6",
+      dark: "#c99242",
+      tokenFill: "#e6b84c",
+      tokenStroke: "#4d3308",
+    },
+    azure: {
+      light: "#dceaf8",
+      dark: "#6b9ed4",
+      tokenFill: "#6ba4e8",
+      tokenStroke: "#10325e",
+    },
+    crimson: {
+      light: "#f4d8dc",
+      dark: "#c46b73",
+      tokenFill: "#e06c75",
+      tokenStroke: "#5c1117",
+    },
+  };
+
+  function renderSquareHexBoard3p() {
     if (!hasDom || !boardEl) return;
-    boardEl.className = "board hex-board";
+    boardEl.className = "board square-hex-board board-96-3p dekle-96-board";
     boardEl.innerHTML = "";
 
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "-215 -215 430 430");
-    svg.setAttribute("class", "hex-svg");
+    svg.setAttribute("viewBox", "-238 -238 476 476");
+    svg.setAttribute("class", "square-hex-svg");
+    svg.setAttribute("data-square-count", "96");
+    svg.setAttribute("data-wedge-count", "6");
+    svg.setAttribute("data-squares-per-wedge", "16");
+
+    const rotOffsetDeg = rotated ? 120 : 0;
+    const boardGroup = document.createElementNS(ns, "g");
+    boardGroup.setAttribute("transform", `rotate(${rotOffsetDeg})`);
 
     const checkedSides = new Set();
     for (const s of THREE_ORDER) {
-      if (!eliminated3p[s] && isKingInCheck3p(hexBoard, s)) {
+      if (!eliminated3p[s] && isKingInCheck3p(sectorBoard, s)) {
         checkedSides.add(s);
       }
     }
 
-    const hexSize = 23;
-    for (const { q, r } of getAll127HexCoords()) {
-      const disp = rotated ? rotateHex120(q, r) : { q, r };
-      const { x, y } = axialToPixel(disp.q, disp.r, hexSize);
+    let renderedQuadCount = 0;
 
-      const poly = document.createElementNS(ns, "polygon");
-      poly.setAttribute("points", hexPolygonPoints(x, y, hexSize - 0.8));
+    for (const sector of THREE_ORDER) {
+      const sectorGroup = document.createElementNS(ns, "g");
+      sectorGroup.setAttribute("class", `sector-square-grid sector-${sector}`);
+      sectorGroup.setAttribute("data-sector", sector);
+      const pal = SECTOR_PALETTE_3P[sector] || SECTOR_PALETTE_3P.gold;
 
-      const classes = ["hex-cell", `hex-c${getHexColorClass(q, r)}`];
-      if (
-        lastMove &&
-        ((lastMove.from.q === q && lastMove.from.r === r) ||
-          (lastMove.to.q === q && lastMove.to.r === r))
-      ) {
-        classes.push("hex-last-move");
+      for (let row = 0; row < SECTOR_ROWS; row++) {
+        for (let col = 0; col < SECTOR_COLS; col++) {
+          renderedQuadCount += 1;
+          const { wedgeIdx, localR, localC } = map3pCellToWedge(sector, row, col);
+          const { p00, p10, p11, p01 } = getDekleWedgeQuad(
+            wedgeIdx,
+            localR,
+            localC,
+            HEX_OUTER_RADIUS
+          );
+
+          const cx = (p00.x + p10.x + p11.x + p01.x) / 4;
+          const cy = (p00.y + p10.y + p11.y + p01.y) / 4;
+
+          const isLight = get3pSquareColorClass(row, col) === 0;
+          const isSelected =
+            selected &&
+            selected.sector === sector &&
+            selected.row === row &&
+            selected.col === col;
+          const isLast =
+            lastMove &&
+            ((lastMove.from.sector === sector &&
+              lastMove.from.row === row &&
+              lastMove.from.col === col) ||
+              (lastMove.to.sector === sector &&
+                lastMove.to.row === row &&
+                lastMove.to.col === col));
+
+          const piece = sectorBoard.get(square3pKey(sector, row, col));
+          const isCheckedKing = Boolean(
+            piece && !piece.neutral && piece.type === "k" && checkedSides.has(piece.color)
+          );
+
+          const poly = document.createElementNS(ns, "polygon");
+          poly.setAttribute(
+            "points",
+            `${p00.x.toFixed(1)},${p00.y.toFixed(1)} ${p10.x.toFixed(1)},${p10.y.toFixed(1)} ${p11.x.toFixed(1)},${p11.y.toFixed(1)} ${p01.x.toFixed(1)},${p01.y.toFixed(1)}`
+          );
+          poly.setAttribute("data-sq-3p", square3pKey(sector, row, col));
+          poly.setAttribute("data-wedge", String(wedgeIdx));
+          poly.setAttribute("fill", isSelected ? "#ffe066" : isLight ? pal.light : pal.dark);
+          poly.setAttribute("stroke", "#2a180d");
+          poly.setAttribute("stroke-width", isLast ? "1.6" : "1.05");
+
+          const classes = [
+            "sq-3p",
+            `sq-3p-${sector}`,
+            `wedge-${wedgeIdx}`,
+            isLight ? "light" : "dark",
+          ];
+          if (isLast) classes.push("last-move");
+          if (isSelected) classes.push("selected");
+          if (isCheckedKing) classes.push("in-check");
+
+          poly.setAttribute("class", classes.join(" "));
+          poly.addEventListener("click", () => onSquare3pClick(sector, row, col));
+          sectorGroup.appendChild(poly);
+
+          const isLegalDest = legalMovesForSelected.some(
+            (m) => m.to.sector === sector && m.to.row === row && m.to.col === col
+          );
+          if (isLegalDest) {
+            if (piece && !piece.neutral && piece.color !== turn) {
+              const ring = document.createElementNS(ns, "circle");
+              ring.setAttribute("cx", cx.toFixed(1));
+              ring.setAttribute("cy", cy.toFixed(1));
+              ring.setAttribute("r", "8.5");
+              ring.setAttribute("fill", "none");
+              ring.setAttribute("stroke", "#b91c1c");
+              ring.setAttribute("stroke-width", "2.4");
+              ring.setAttribute("class", "sq-3p-capture-ring");
+              ring.style.pointerEvents = "none";
+              sectorGroup.appendChild(ring);
+            } else {
+              const dot = document.createElementNS(ns, "circle");
+              dot.setAttribute("cx", cx.toFixed(1));
+              dot.setAttribute("cy", cy.toFixed(1));
+              dot.setAttribute("r", "4.8");
+              dot.setAttribute("fill", "#1f2937");
+              dot.setAttribute("fill-opacity", "0.75");
+              dot.setAttribute("class", "sq-3p-legal-dot");
+              dot.style.pointerEvents = "none";
+              sectorGroup.appendChild(dot);
+            }
+          }
+
+          if (piece) {
+            const wEdge = Math.hypot(p11.x - p01.x, p11.y - p01.y);
+            const hEdge = Math.hypot(p01.x - p00.x, p01.y - p00.y);
+            const cellSpan = Math.max(12, Math.min(24, Math.min(wEdge, hEdge) * 0.72));
+            const pPal = SECTOR_PALETTE_3P[piece.color] || SECTOR_PALETTE_3P.gold;
+            const glyph = PIECE_GLYPHS[piece.type] || piece.type.toUpperCase();
+
+            const imgEl = document.createElementNS(ns, "image");
+            const fallbackSvg = encodeURIComponent(
+              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="${piece.neutral ? "#cbd5e1" : pPal.tokenFill}" stroke="${piece.neutral ? "#475569" : pPal.tokenStroke}" stroke-width="4.5"/><text x="32" y="42" text-anchor="middle" font-size="26" font-weight="bold" font-family="sans-serif" fill="${piece.neutral ? "#334155" : pPal.tokenStroke}">${glyph}</text></svg>`
+            );
+            imgEl.setAttribute("href", getPieceAssetPath3p(piece.color, piece.type));
+            imgEl.addEventListener(
+              "error",
+              () => {
+                if (!imgEl.dataset.fallbackApplied) {
+                  imgEl.dataset.fallbackApplied = "1";
+                  imgEl.setAttribute("href", `data:image/svg+xml,${fallbackSvg}`);
+                }
+              },
+              { once: true }
+            );
+            imgEl.setAttribute("x", (cx - cellSpan / 2).toFixed(1));
+            imgEl.setAttribute("y", (cy - cellSpan / 2).toFixed(1));
+            imgEl.setAttribute("width", cellSpan.toFixed(1));
+            imgEl.setAttribute("height", cellSpan.toFixed(1));
+            imgEl.setAttribute(
+              "class",
+              piece.neutral ? "sq-3p-piece-img neutral-piece" : "sq-3p-piece-img"
+            );
+            imgEl.style.pointerEvents = "none";
+            sectorGroup.appendChild(imgEl);
+          }
+        }
       }
-      if (selected && selected.q === q && selected.r === r) {
-        classes.push("hex-selected");
-      }
 
-      const piece = hexBoard.get(hexKey(q, r));
-      if (piece && !piece.neutral && piece.type === "k" && checkedSides.has(piece.color)) {
-        classes.push("hex-in-check");
-      }
-
-      poly.setAttribute("class", classes.join(" "));
-      poly.addEventListener("click", () => onHexCellClick(q, r));
-      svg.appendChild(poly);
-
-      if (legalMovesForSelected.some((m) => m.to.q === q && m.to.r === r)) {
-        const dot = document.createElementNS(ns, "circle");
-        dot.setAttribute("cx", String(x));
-        dot.setAttribute("cy", String(y));
-        dot.setAttribute("r", "5.5");
-        dot.setAttribute("class", "hex-legal-dot");
-        svg.appendChild(dot);
-      }
-
-      if (piece) {
-        const text = document.createElementNS(ns, "text");
-        text.setAttribute("x", String(x));
-        text.setAttribute("y", String(y));
-        const pClass = piece.neutral ? "hex-piece-neutral" : `hex-piece-${piece.color}`;
-        text.setAttribute("class", `hex-piece-text ${pClass}`);
-        text.textContent = PIECE_GLYPHS[piece.type] || "";
-        svg.appendChild(text);
-      }
+      boardGroup.appendChild(sectorGroup);
     }
 
+    for (let w = 0; w < 6; w++) {
+      const vOuter = getHexVertex(w, HEX_OUTER_RADIUS);
+      const seam = document.createElementNS(ns, "line");
+      seam.setAttribute("x1", "0");
+      seam.setAttribute("y1", "0");
+      seam.setAttribute("x2", vOuter.x.toFixed(1));
+      seam.setAttribute("y2", vOuter.y.toFixed(1));
+      seam.setAttribute("stroke", "#2a180d");
+      seam.setAttribute("stroke-width", "1.6");
+      seam.setAttribute("class", "dekle-wedge-seam");
+      seam.style.pointerEvents = "none";
+      boardGroup.appendChild(seam);
+    }
+
+    const outerHex = document.createElementNS(ns, "polygon");
+    outerHex.setAttribute("points", regularHexagonPoints(HEX_OUTER_RADIUS));
+    outerHex.setAttribute("fill", "none");
+    outerHex.setAttribute("stroke", "#1e120a");
+    outerHex.setAttribute("stroke-width", "2.6");
+    outerHex.setAttribute("class", "hex-outer-boundary");
+    outerHex.style.pointerEvents = "none";
+    boardGroup.appendChild(outerHex);
+
+    svg.setAttribute("data-rendered-quads", String(renderedQuadCount));
+    svg.appendChild(boardGroup);
     boardEl.appendChild(svg);
   }
 
   function render() {
     if (!hasDom || !boardEl) return;
+    applyResponsiveViewportSizing();
     if (isThreePlayerMode()) {
-      renderHexBoard3p();
+      renderSquareHexBoard3p();
       return;
     }
 
@@ -3281,7 +4065,7 @@
         }
         const span = document.createElement("span");
         span.className = `piece ${getPieceColorClass(piece.color)}`;
-        if (size === 14 && !isPieceActive4p(piece)) {
+        if (size === 14 && eliminated4p[piece.color] && !isPieceActive4p(piece)) {
           span.classList.add("eliminated-piece");
         }
         const backlight = getPieceBacklightClass(piece.color);
@@ -3304,28 +4088,48 @@
     return false;
   }
 
+  function closeSocketSafely() {
+    wsSessionId += 1;
+    if (ws) {
+      const activeWs = ws;
+      ws = null;
+      try {
+        activeWs.close();
+      } catch {
+        // Ignore close errors on already closed sockets
+      }
+    }
+  }
+
   function connectWifiRoom() {
-    if (!hasDom) return;
-    const room = (roomInput.value || "").trim().toUpperCase();
+    if (!hasDom || typeof WebSocket === "undefined" || typeof location === "undefined") return;
+    const room = (roomInput?.value || "").trim().toUpperCase();
     if (!room) {
-      mpStatus.textContent = "Enter a room code first.";
+      if (mpStatus) mpStatus.textContent = "Enter a room code first.";
       return;
     }
-    const chosenSeat = seatSelect.value;
+    const chosenSeat = seatSelect?.value;
     if (!isSeatValidForCurrentMode(chosenSeat)) {
-      mpStatus.textContent = "Select a valid seat for this mode.";
+      if (mpStatus) mpStatus.textContent = "Select a valid seat for this mode.";
       return;
     }
+
+    closeSocketSafely();
+    const sessionId = wsSessionId;
     mySeat = chosenSeat;
     const proto = location.protocol === "https:" ? "wss:" : "ws:";
     const url = `${proto}//${location.host}`;
-    try {
-      if (ws) ws.close();
-      ws = new WebSocket(url);
-      mpStatus.textContent = `Connecting to ${room} as ${SEAT_NAMES[mySeat] || mySeat.toUpperCase()}...`;
 
-      ws.addEventListener("open", () => {
-        ws.send(
+    try {
+      const socket = new WebSocket(url);
+      ws = socket;
+      if (mpStatus) {
+        mpStatus.textContent = `Connecting to ${room} as ${SEAT_NAMES[mySeat] || mySeat.toUpperCase()}...`;
+      }
+
+      socket.addEventListener("open", () => {
+        if (sessionId !== wsSessionId || ws !== socket) return;
+        socket.send(
           JSON.stringify({
             type: "join",
             room,
@@ -3336,7 +4140,8 @@
         );
       });
 
-      ws.addEventListener("message", (ev) => {
+      socket.addEventListener("message", (ev) => {
+        if (sessionId !== wsSessionId || ws !== socket) return;
         let msg;
         try {
           msg = JSON.parse(ev.data);
@@ -3345,10 +4150,14 @@
         }
         if (msg.type === "joined") {
           mySeat = msg.seat || mySeat;
-          mpStatus.textContent = `Connected to ${room} (${SEAT_NAMES[mySeat] || mySeat.toUpperCase()})`;
+          if (mpStatus) {
+            mpStatus.textContent = `Connected to ${room} (${SEAT_NAMES[mySeat] || mySeat.toUpperCase()})`;
+          }
         } else if (msg.type === "seat_taken") {
           mySeat = null;
-          mpStatus.textContent = `Seat ${SEAT_NAMES[msg.seat] || msg.seat} is already taken in room ${room}.`;
+          if (mpStatus) {
+            mpStatus.textContent = `Seat ${SEAT_NAMES[msg.seat] || msg.seat} is already taken in room ${room}.`;
+          }
         } else if (msg.type === "move" && msg.move) {
           if (msg.seat && !isSeatValidForCurrentMode(msg.seat)) return;
           if (isThreePlayerMode()) {
@@ -3362,7 +4171,7 @@
               eliminatePlayer3p(msg.seat, "resigned");
               const remaining = getActivePlayers3p();
               if (remaining.length === 1) {
-                conclude3pLastPlayerWin(remaining[0], "opponents resigned/eliminated");
+                conclude3pLastPlayerWin(remaining[0], msg.seat, "opponent resigned");
               } else if (!gameOver && turn === msg.seat) {
                 turn = nextActiveSide3p(msg.seat);
                 updateStatus(`${SEAT_NAMES[turn]} to move`);
@@ -3402,39 +4211,48 @@
         }
       });
 
-      ws.addEventListener("close", () => {
-        mpStatus.textContent = "Disconnected from room.";
+      socket.addEventListener("close", () => {
+        if (sessionId !== wsSessionId || ws !== socket) return;
+        ws = null;
+        if (mpStatus) mpStatus.textContent = "Disconnected from room.";
       });
     } catch {
-      mpStatus.textContent = "Could not connect WebSocket.";
+      if (mpStatus) mpStatus.textContent = "Could not connect WebSocket.";
     }
   }
 
+  function destroy() {
+    stopClocks();
+    clearBotTimer();
+    closeSocketSafely();
+  }
+
   if (hasDom) {
-    modeSelect.addEventListener("change", syncConfigUI);
+    window?.addEventListener("resize", applyResponsiveViewportSizing);
+    modeSelect?.addEventListener("change", syncConfigUI);
     fourPlayerVariantSelect?.addEventListener("change", syncConfigUI);
     botSideSelect?.addEventListener("change", syncConfigUI);
-    eloSlider.addEventListener("input", () => {
-      eloValue.textContent = eloSlider.value;
-      eloTier.textContent = getEloTierLabel(Number(eloSlider.value));
+    eloSlider?.addEventListener("input", () => {
+      if (eloValue) eloValue.textContent = eloSlider.value;
+      if (eloTier) eloTier.textContent = getEloTierLabel(Number(eloSlider.value));
     });
 
-    joinBtn.addEventListener("click", connectWifiRoom);
+    joinBtn?.addEventListener("click", connectWifiRoom);
 
-    startMatchBtn.addEventListener("click", () => {
+    startMatchBtn?.addEventListener("click", () => {
       getAudioContext();
       syncConfigUI();
       showScreen("match");
       resetMatch();
     });
 
-    backToConfigBtn.addEventListener("click", () => {
+    backToConfigBtn?.addEventListener("click", () => {
       stopClocks();
       clearBotTimer();
       showScreen("config");
     });
 
-    flipBtn.addEventListener("click", () => {
+    flipBtn?.addEventListener("click", () => {
       rotated = !rotated;
       sync2pClockOrder();
       render();
@@ -3456,7 +4274,7 @@
         eliminatePlayer3p(targetSide, "resigned");
         const remaining = getActivePlayers3p();
         if (remaining.length === 1) {
-          conclude3pLastPlayerWin(remaining[0], "opponents resigned/eliminated");
+          conclude3pLastPlayerWin(remaining[0], targetSide, "opponent resigned");
         } else if (turn === targetSide) {
           turn = nextActiveSide3p(targetSide);
           updateStatus(`${SEAT_NAMES[turn]} to move`);
@@ -3488,7 +4306,7 @@
       }
     });
 
-    newGameBtn.addEventListener("click", () => {
+    newGameBtn?.addEventListener("click", () => {
       resetMatch();
       if (isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
         ws.send(JSON.stringify({ type: "restart", mode, ruleset: fourPlayerVariant }));
@@ -3510,9 +4328,9 @@
       resetMatch();
     },
     getState() {
-      const hexSnapshot = {};
-      for (const [k, v] of hexBoard.entries()) {
-        hexSnapshot[k] = v ? { ...v } : null;
+      const sectorSnapshot = {};
+      for (const [k, v] of sectorBoard.entries()) {
+        sectorSnapshot[k] = v ? { ...v } : null;
       }
       return {
         mode,
@@ -3522,7 +4340,7 @@
         gameOver,
         winnerSide,
         board: cloneBoard(board),
-        hexBoard: hexSnapshot,
+        sectorBoard: sectorSnapshot,
         scores4p: { ...scores4p },
         eliminated4p: { ...eliminated4p },
         resigned4p: { ...resigned4p },
@@ -3532,8 +4350,8 @@
         eliminated3p: { ...eliminated3p },
         eliminationOrder3p: [...eliminationOrder3p],
         resigned3p: { ...resigned3p },
+        castling3p: JSON.parse(JSON.stringify(castling3p)),
         ep3p: ep3p ? JSON.parse(JSON.stringify(ep3p)) : null,
-        noProgressMoves3p: { ...noProgressMoves3p },
         finalScores3p: { ...finalScores3p },
         lastEndReason3p,
         moveHistory: [...moveHistory],
@@ -3557,14 +4375,17 @@
       positionCounts4p = new Map();
       recordPosition4p();
     },
-    setHexBoard3p(entries = [], nextTurn = "gold", opts = {}) {
+    setSectorBoard3p(entries = [], nextTurn = "gold", opts = {}) {
       init3pBoard();
-      for (const { q, r } of getAll127HexCoords()) {
-        hexBoard.set(hexKey(q, r), null);
+      for (const { sector, row, col } of getAll3pSquares()) {
+        sectorBoard.set(square3pKey(sector, row, col), null);
       }
       for (const item of entries) {
-        if (isValidHexCoord(item.q, item.r)) {
-          hexBoard.set(hexKey(item.q, item.r), item.piece ? { ...item.piece } : null);
+        if (isValid3pCoord(item.sector, item.row, item.col)) {
+          sectorBoard.set(
+            square3pKey(item.sector, item.row, item.col),
+            item.piece ? { ...item.piece } : null
+          );
         }
       }
       turn = nextTurn;
@@ -3574,13 +4395,13 @@
       lastEndReason3p = null;
       if (opts.eliminated3p) eliminated3p = { ...opts.eliminated3p };
       if (opts.eliminationOrder3p) eliminationOrder3p = [...opts.eliminationOrder3p];
-      if (opts.ep3p !== undefined) ep3p = opts.ep3p ? JSON.parse(JSON.stringify(opts.ep3p)) : null;
-      if (opts.noProgressMoves3p) noProgressMoves3p = { ...opts.noProgressMoves3p };
+      if (opts.castling3p) castling3p = JSON.parse(JSON.stringify(opts.castling3p));
+      if (opts.ep3p !== undefined) ep3p = opts.ep3p ? JSON.parse(JSON.stringify(ep3p)) : null;
       positionCounts3p = new Map();
       recordPosition3p();
     },
     makePiece,
-    makeHexPiece,
+    make3pPiece,
     createEmptyBoard,
     inBounds,
     getBoardCells,
@@ -3596,11 +4417,15 @@
     getCheckedOpposingKings4p,
     nextActiveSide4p,
     resetMatch,
-    // 3Chess exports
-    isValidHexCoord,
-    getAll127HexCoords,
-    getHexColorClass,
-    rotateHex120,
+    destroy,
+    isValid3pCoord,
+    getAll3pSquares,
+    get3pSquareColorClass,
+    getPieceAssetPath3p,
+    stepSquare3p,
+    getOrthogonalSteps3p,
+    getDiagonalSteps3p,
+    getKnightDestinations3p,
     generatePseudoMoves3pForCoord,
     getLegalMoves3pForCoord,
     getAllLegalMoves3pForSide,
@@ -3609,5 +4434,8 @@
     computeTerritoryScore3p,
     getSurvivingPieceCount3p,
     nextActiveSide3p,
+    getHexVertex,
+    getDekleWedgeQuad,
+    map3pCellToWedge,
   };
 });
