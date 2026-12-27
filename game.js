@@ -89,17 +89,30 @@
     "15+10": { baseMs: 15 * 60 * 1000, incMs: 10 * 1000 },
   };
 
+  const THEME_STORAGE_KEY = "chesspot_theme";
+  const DOUBLE_TAP_STORAGE_KEY = "chesspot_double_tap_exit";
+
   const hasDom = typeof document !== "undefined";
 
   function safeEl(id) {
     return hasDom ? document.getElementById(id) : null;
   }
 
+  const appHeader = safeEl("appHeader");
   const configScreen = safeEl("configScreen");
   const matchScreen = safeEl("matchScreen");
   const matchHeaderActions = safeEl("matchHeaderActions");
   const backToConfigBtn = safeEl("backToConfigBtn");
+  const mobileSetupBtn = safeEl("mobileSetupBtn");
+  const statusOptionsBtn = safeEl("statusOptionsBtn");
+  const statusMovesBtn = safeEl("statusMovesBtn");
   const startMatchBtn = safeEl("startMatchBtn");
+
+  const themeLightBtn = safeEl("themeLightBtn");
+  const themeDarkBtn = safeEl("themeDarkBtn");
+  const themeSelect = safeEl("themeSelect");
+  const doubleTapExitToggle = safeEl("doubleTapExitToggle");
+  const backExitToast = safeEl("backExitToast");
 
   const modeSelect = safeEl("modeSelect");
   const fourPlayerVariantGroup = safeEl("fourPlayerVariantGroup");
@@ -132,6 +145,7 @@
   const gameStage = safeEl("gameStage");
   const boardEl = safeEl("board");
   const historyList = safeEl("historyList");
+  const modalHistoryList = safeEl("modalHistoryList");
   const historyCard =
     safeEl("historyCard") ||
     safeEl("historyPanel") ||
@@ -139,6 +153,22 @@
       ? historyList.closest(".history-card, .panel, aside, section")
       : null);
   const moveCountLabel = safeEl("moveCountLabel");
+
+  const dockOptionsBtn = safeEl("dockOptionsBtn");
+  const dockMovesBtn = safeEl("dockMovesBtn");
+  const dockFlipBtn = safeEl("dockFlipBtn");
+  const dockClaimBtn = safeEl("dockClaimBtn");
+  const dockResignBtn = safeEl("dockResignBtn");
+  const dockNewBtn = safeEl("dockNewBtn");
+
+  const optionsModal = safeEl("optionsModal");
+  const optionsModalBody = safeEl("optionsModalBody");
+  const closeOptionsModalBtn = safeEl("closeOptionsModalBtn");
+  const applyOptionsBtn = safeEl("applyOptionsBtn");
+  const fullSetupFromModalBtn = safeEl("fullSetupFromModalBtn");
+
+  const movesModal = safeEl("movesModal");
+  const closeMovesModalBtn = safeEl("closeMovesModalBtn");
 
   const clock2pWhiteCol = safeEl("clock2pWhiteCol");
   const clock2pBlackCol = safeEl("clock2pBlackCol");
@@ -194,7 +224,7 @@
 
   const SECTOR_ROWS = 4;
   const SECTOR_COLS = 8;
-  const WEDGE_DIVISIONS = 4;
+  const KITE_DIVS = 4;
   let sectorBoard = new Map();
   let eliminated3p = { gold: false, azure: false, crimson: false };
   let eliminationReason3p = { gold: null, azure: null, crimson: null };
@@ -216,6 +246,96 @@
   let lastTickTime = 0;
 
   let audioCtx = null;
+
+  let currentTheme = "dark";
+  let backGuardActive = false;
+  let lastBackPressAt = 0;
+  let backToastTimer = null;
+
+  function applyTheme(nextTheme, persist = true) {
+    const normalized = nextTheme === "light" ? "light" : "dark";
+    currentTheme = normalized;
+    if (hasDom && document.documentElement) {
+      document.documentElement.dataset.theme = normalized;
+    }
+    if (themeSelect && themeSelect.value !== normalized) {
+      themeSelect.value = normalized;
+    }
+    if (themeLightBtn) {
+      themeLightBtn.classList.toggle("active", normalized === "light");
+    }
+    if (themeDarkBtn) {
+      themeDarkBtn.classList.toggle("active", normalized === "dark");
+    }
+    if (persist && hasDom && typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, normalized);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }
+
+  function initThemeAndPreferences() {
+    if (!hasDom) return;
+    let savedTheme = document.documentElement?.dataset?.theme || "dark";
+    if (typeof localStorage !== "undefined") {
+      try {
+        const stored = localStorage.getItem(THEME_STORAGE_KEY);
+        if (stored === "light" || stored === "dark") {
+          savedTheme = stored;
+        }
+        const storedDoubleTap = localStorage.getItem(DOUBLE_TAP_STORAGE_KEY);
+        if (doubleTapExitToggle && storedDoubleTap !== null) {
+          doubleTapExitToggle.checked = storedDoubleTap === "true";
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    applyTheme(savedTheme, false);
+  }
+
+  function isDoubleTapExitEnabled() {
+    if (doubleTapExitToggle) return Boolean(doubleTapExitToggle.checked);
+    return true;
+  }
+
+  function showBackExitToast() {
+    if (!hasDom || !backExitToast) return;
+    backExitToast.hidden = false;
+    if (backToastTimer !== null) {
+      clearTimeout(backToastTimer);
+    }
+    backToastTimer = setTimeout(() => {
+      backExitToast.hidden = true;
+      backToastTimer = null;
+    }, 2000);
+  }
+
+  function hideBackExitToast() {
+    if (!hasDom || !backExitToast) return;
+    backExitToast.hidden = true;
+    if (backToastTimer !== null) {
+      clearTimeout(backToastTimer);
+      backToastTimer = null;
+    }
+  }
+
+  function armBackNavigationGuard() {
+    if (!hasDom || typeof window === "undefined" || !window.history || backGuardActive) return;
+    try {
+      window.history.pushState({ chesspotMatchGuard: true }, "", window.location.href);
+      backGuardActive = true;
+    } catch {
+      // Ignore history API restrictions
+    }
+  }
+
+  function getDisplaySideName(side) {
+    if (side === "b" && size === 14) return "Blue";
+    return SEAT_NAMES[side] || String(side).toUpperCase();
+  }
 
   function getAudioContext() {
     if (!hasDom || typeof window === "undefined") return null;
@@ -371,34 +491,59 @@
     }
   }
 
+  function syncGuidingHudVisibility() {
+    if (!hasDom) return;
+    const is3p = isThreePlayerMode();
+    const is4p = isFourPlayerMode();
+    const hasClock = Boolean(getActiveTimePreset());
+
+    if (scoresBar) scoresBar.hidden = !is4p;
+    if (scoresBar3p) scoresBar3p.hidden = !is3p;
+
+    for (const side of FOUR_ORDER) {
+      const cornerEl = safeEl(`cornerClock-${side}`);
+      if (cornerEl) {
+        cornerEl.hidden = !(is4p && hasClock);
+      }
+    }
+
+    const show2pClocks = !is3p && !is4p && hasClock;
+    if (clock2pWhiteCol) clock2pWhiteCol.hidden = !show2pClocks;
+    if (clock2pBlackCol) clock2pBlackCol.hidden = !show2pClocks;
+    gameStage?.classList.toggle("clocks-2p-active", show2pClocks);
+
+    if (flipBtn) flipBtn.hidden = is3p || is4p;
+    if (dockFlipBtn) dockFlipBtn.hidden = is3p || is4p;
+  }
+
   function applyResponsiveViewportSizing() {
     if (!hasDom || typeof window === "undefined") return;
     const vw = window.innerWidth || 1200;
     const vh = window.innerHeight || 800;
-    const isMobile = vw <= 768;
+    const isMobile = vw <= 820;
 
     if (gameStage) {
       gameStage.style.width = "100%";
-      gameStage.style.maxWidth = isMobile ? "100vw" : "1140px";
+      gameStage.style.maxWidth = isMobile ? "100vw" : "920px";
       gameStage.style.margin = "0 auto";
     }
 
     if (boardEl) {
-      if (isThreePlayerMode()) {
-        const dim = isMobile
-          ? Math.max(290, Math.min(vw - 16, vh * 0.62, 460))
-          : Math.max(420, Math.min(vh * 0.74, vw * 0.65, 640));
-        boardEl.style.width = `${Math.round(dim)}px`;
-        boardEl.style.height = `${Math.round(dim)}px`;
-        boardEl.style.aspectRatio = "1 / 1";
-      } else {
-        const dim = isMobile
-          ? Math.max(260, Math.min(vw - 24, vh * 0.6, 420))
-          : Math.max(360, Math.min(vh * 0.68, vw * 0.62, 560));
-        boardEl.style.width = `${Math.round(dim)}px`;
-        boardEl.style.height = `${Math.round(dim)}px`;
-        boardEl.style.aspectRatio = "1 / 1";
-      }
+      const reservedHeight = isMobile
+        ? Math.min(250, Math.max(150, vh * 0.25))
+        : Math.min(250, Math.max(160, vh * 0.25));
+      const availH = Math.max(240, vh - reservedHeight);
+      const availW = isMobile ? Math.max(260, vw - 16) : Math.max(320, vw - 360);
+      const maxCap = isThreePlayerMode() ? 720 : 660;
+      const dim = Math.floor(Math.max(240, Math.min(availW, availH, maxCap)));
+
+      boardEl.style.width = `${dim}px`;
+      boardEl.style.height = `${dim}px`;
+      boardEl.style.minWidth = `${dim}px`;
+      boardEl.style.minHeight = `${dim}px`;
+      boardEl.style.maxWidth = `${dim}px`;
+      boardEl.style.maxHeight = `${dim}px`;
+      boardEl.style.aspectRatio = "1 / 1";
     }
   }
 
@@ -466,6 +611,7 @@
       rulesetBadge.hidden = !isFourPlayerMode();
       rulesetBadge.textContent = isTeamsMode() ? "TEAMS (2v2)" : "FFA";
     }
+    syncGuidingHudVisibility();
     applyResponsiveViewportSizing();
   }
 
@@ -475,6 +621,20 @@
     if (configScreen) configScreen.hidden = isMatch;
     if (matchScreen) matchScreen.hidden = !isMatch;
     if (matchHeaderActions) matchHeaderActions.hidden = !isMatch;
+    if (appHeader) {
+      const isMobile = (window.innerWidth || 1200) <= 820;
+      appHeader.hidden = isMatch && isMobile;
+    }
+    hideBackExitToast();
+    lastBackPressAt = 0;
+    if (isMatch) {
+      syncGuidingHudVisibility();
+      armBackNavigationGuard();
+    } else {
+      stopClocks();
+      clearBotTimer();
+      backGuardActive = false;
+    }
     applyResponsiveViewportSizing();
   }
 
@@ -624,7 +784,7 @@
         conclude3pLastPlayerWin(active[0], null, "opponent timed out");
       } else if (turn === flaggedSide) {
         turn = nextActiveSide3p(flaggedSide);
-        updateStatus(`${SEAT_NAMES[flaggedSide]} ran out of time. ${SEAT_NAMES[turn]} to move`);
+        updateStatus(`${getDisplaySideName(flaggedSide)} ran out of time. ${getDisplaySideName(turn)} to move`);
       }
       renderHistory();
       renderScores3p();
@@ -641,7 +801,7 @@
       stopClocks();
       if (!hasInsufficientMaterial2p(opponent)) {
         winnerSide = opponent;
-        updateStatus(`${SEAT_NAMES[flaggedSide]} ran out of time. ${SEAT_NAMES[opponent]} wins!`);
+        updateStatus(`${getDisplaySideName(flaggedSide)} ran out of time. ${getDisplaySideName(opponent)} wins!`);
       } else {
         updateStatus("Draw by timeout with insufficient mating material.");
       }
@@ -651,6 +811,9 @@
     render();
   }
 
+  // =====================================================================
+  // 3-PLAYER 96-SQUARE STRAIGHT-EDGE KITE BOARD & STRICT 3P RULES
+  // =====================================================================
   const NEXT_SECTOR_CW = {
     gold: "azure",
     azure: "crimson",
@@ -694,7 +857,7 @@
   }
 
   function isCenterHub3p(sector, row, col) {
-    return row === 0 && (col === 3 || col === 4);
+    return isValid3pCoord(sector, row, col) && row === 0 && (col === 3 || col === 4);
   }
 
   function make3pPiece(color, type, opts = {}) {
@@ -997,10 +1160,9 @@
         [0, -1],
         [0, 1],
       ]) {
-        for (const step of getOrthogonalSteps3p(sector, row, col, dr, dc)) {
-          if (step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
-            return true;
-          }
+        const step = getOrthogonalSteps3p(sector, row, col, dr, dc)[0];
+        if (step && step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
+          return true;
         }
       }
       for (const [dr, dc] of [
@@ -1009,10 +1171,9 @@
         [1, -1],
         [1, 1],
       ]) {
-        for (const step of getDiagonalSteps3p(sector, row, col, dr, dc)) {
-          if (step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
-            return true;
-          }
+        const step = getDiagonalSteps3p(sector, row, col, dr, dc)[0];
+        if (step && step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
+          return true;
         }
       }
     }
@@ -1022,10 +1183,9 @@
       if (!canAtt(p) || p.type !== "p") continue;
       const fwd = getPawnForwardDir3p(attackerColor, sector, row);
       for (const capDc of [-1, 1]) {
-        for (const step of getDiagonalSteps3p(sector, row, col, fwd.dRow, capDc)) {
-          if (step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
-            return true;
-          }
+        const step = getDiagonalSteps3p(sector, row, col, fwd.dRow, capDc)[0];
+        if (step && step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
+          return true;
         }
       }
     }
@@ -1051,14 +1211,14 @@
         const stepFn = useDiag ? getDiagonalSteps3p : getOrthogonalSteps3p;
 
         for (const [dr, dc] of dirs) {
-          const stack = [];
+          const queue = [];
           const visited = new Set([square3pKey(sector, row, col)]);
           for (const first of stepFn(sector, row, col, dr, dc)) {
-            stack.push(first);
+            queue.push(first);
           }
 
-          while (stack.length > 0) {
-            const cur = stack.pop();
+          while (queue.length > 0) {
+            const cur = queue.shift();
             const curKey = square3pKey(cur.sector, cur.row, cur.col);
             if (visited.has(curKey)) continue;
             visited.add(curKey);
@@ -1075,7 +1235,7 @@
             const curDir = cur.dir || { dRow: dr, dCol: dc };
             for (const nxt of stepFn(cur.sector, cur.row, cur.col, curDir.dRow, curDir.dCol)) {
               if (!visited.has(square3pKey(nxt.sector, nxt.row, nxt.col))) {
-                stack.push(nxt);
+                queue.push(nxt);
               }
             }
           }
@@ -1090,16 +1250,33 @@
     return false;
   }
 
-  function isKingInCheck3p(sb, color) {
-    if (eliminated3p[color]) return false;
-    const kPos = findKing3p(sb, color);
-    if (!kPos) return false;
-    return THREE_ORDER.some(
+  function getCheckingOpponents3p(sb, kingColor) {
+    if (eliminated3p[kingColor]) return [];
+    const kPos = findKing3p(sb, kingColor);
+    if (!kPos) return [];
+    return THREE_ORDER.filter(
       (att) =>
-        att !== color &&
+        att !== kingColor &&
         !eliminated3p[att] &&
         isSquareAttacked3p(sb, kPos.sector, kPos.row, kPos.col, att)
     );
+  }
+
+  function isKingInCheck3p(sb, color) {
+    return getCheckingOpponents3p(sb, color).length > 0;
+  }
+
+  function resolveCheckmateWinner3p(checkingOpponents, victimSide) {
+    if (!checkingOpponents || checkingOpponents.length === 0) return null;
+    if (checkingOpponents.length === 1) return checkingOpponents[0];
+    const victimIdx = THREE_ORDER.indexOf(victimSide);
+    if (victimIdx >= 0) {
+      for (let step = 1; step <= 3; step++) {
+        const candidate = THREE_ORDER[(victimIdx + step) % 3];
+        if (checkingOpponents.includes(candidate)) return candidate;
+      }
+    }
+    return checkingOpponents[0];
   }
 
   function generatePseudoMoves3pForCoord(sector, row, col, sb = sectorBoard) {
@@ -1140,36 +1317,36 @@
       }
 
       for (const capDc of [-1, 1]) {
-        const capTargets = getDiagonalSteps3p(sector, row, col, fwd.dRow, capDc);
-        for (const capSq of capTargets) {
-          const target = sb.get(square3pKey(capSq.sector, capSq.row, capSq.col));
-          if (isHostile(target)) {
+        const capSq = getDiagonalSteps3p(sector, row, col, fwd.dRow, capDc)[0];
+        if (!capSq) continue;
+        const target = sb.get(square3pKey(capSq.sector, capSq.row, capSq.col));
+        if (isHostile(target)) {
+          moves.push({
+            from: { sector, row, col },
+            to: { sector: capSq.sector, row: capSq.row, col: capSq.col },
+            capture: { ...target },
+            promotion: isPawnPromotionSquare3p(color, capSq.sector, capSq.row),
+          });
+        } else if (
+          ep3p &&
+          !ep3p.expired &&
+          ep3p.eligibleCapturers.includes(color) &&
+          ep3p.capturer !== color &&
+          !eliminated3p[ep3p.capturer] &&
+          sameCoord3p(ep3p.captureCell, capSq)
+        ) {
+          const victim = sb.get(
+            square3pKey(ep3p.landing.sector, ep3p.landing.row, ep3p.landing.col)
+          );
+          if (victim && !victim.neutral && victim.type === "p" && victim.color === ep3p.capturer) {
             moves.push({
               from: { sector, row, col },
               to: { sector: capSq.sector, row: capSq.row, col: capSq.col },
-              capture: { ...target },
+              enPassant: true,
+              epVictimCoord: { ...ep3p.landing },
+              capture: { ...victim },
               promotion: isPawnPromotionSquare3p(color, capSq.sector, capSq.row),
             });
-          } else if (
-            ep3p &&
-            ep3p.eligibleCapturers.includes(color) &&
-            ep3p.capturer !== color &&
-            !eliminated3p[ep3p.capturer] &&
-            sameCoord3p(ep3p.captureCell, capSq)
-          ) {
-            const victim = sb.get(
-              square3pKey(ep3p.landing.sector, ep3p.landing.row, ep3p.landing.col)
-            );
-            if (victim && !victim.neutral && victim.type === "p" && victim.color === ep3p.capturer) {
-              moves.push({
-                from: { sector, row, col },
-                to: { sector: capSq.sector, row: capSq.row, col: capSq.col },
-                enPassant: true,
-                epVictimCoord: { ...ep3p.landing },
-                capture: { ...victim },
-                promotion: isPawnPromotionSquare3p(color, capSq.sector, capSq.row),
-              });
-            }
           }
         }
       }
@@ -1196,20 +1373,20 @@
         [0, -1],
         [0, 1],
       ]) {
-        for (const step of getOrthogonalSteps3p(sector, row, col, dr, dc)) {
-          const target = sb.get(square3pKey(step.sector, step.row, step.col));
-          if (!target) {
-            moves.push({
-              from: { sector, row, col },
-              to: { sector: step.sector, row: step.row, col: step.col },
-            });
-          } else if (isHostile(target)) {
-            moves.push({
-              from: { sector, row, col },
-              to: { sector: step.sector, row: step.row, col: step.col },
-              capture: { ...target },
-            });
-          }
+        const step = getOrthogonalSteps3p(sector, row, col, dr, dc)[0];
+        if (!step) continue;
+        const target = sb.get(square3pKey(step.sector, step.row, step.col));
+        if (!target) {
+          moves.push({
+            from: { sector, row, col },
+            to: { sector: step.sector, row: step.row, col: step.col },
+          });
+        } else if (isHostile(target)) {
+          moves.push({
+            from: { sector, row, col },
+            to: { sector: step.sector, row: step.row, col: step.col },
+            capture: { ...target },
+          });
         }
       }
 
@@ -1219,20 +1396,20 @@
         [1, -1],
         [1, 1],
       ]) {
-        for (const step of getDiagonalSteps3p(sector, row, col, dr, dc)) {
-          const target = sb.get(square3pKey(step.sector, step.row, step.col));
-          if (!target) {
-            moves.push({
-              from: { sector, row, col },
-              to: { sector: step.sector, row: step.row, col: step.col },
-            });
-          } else if (isHostile(target)) {
-            moves.push({
-              from: { sector, row, col },
-              to: { sector: step.sector, row: step.row, col: step.col },
-              capture: { ...target },
-            });
-          }
+        const step = getDiagonalSteps3p(sector, row, col, dr, dc)[0];
+        if (!step) continue;
+        const target = sb.get(square3pKey(step.sector, step.row, step.col));
+        if (!target) {
+          moves.push({
+            from: { sector, row, col },
+            to: { sector: step.sector, row: step.row, col: step.col },
+          });
+        } else if (isHostile(target)) {
+          moves.push({
+            from: { sector, row, col },
+            to: { sector: step.sector, row: step.row, col: step.col },
+            capture: { ...target },
+          });
         }
       }
 
@@ -1318,14 +1495,14 @@
     const seenDestKeys = new Set();
     for (const { dirs, stepFn } of rayConfigs) {
       for (const [dr, dc] of dirs) {
-        const stack = [];
+        const queue = [];
         const visited = new Set([square3pKey(sector, row, col)]);
         for (const first of stepFn(sector, row, col, dr, dc)) {
-          stack.push(first);
+          queue.push(first);
         }
 
-        while (stack.length > 0) {
-          const cur = stack.pop();
+        while (queue.length > 0) {
+          const cur = queue.shift();
           const curKey = square3pKey(cur.sector, cur.row, cur.col);
           if (visited.has(curKey)) continue;
           visited.add(curKey);
@@ -1342,7 +1519,7 @@
             const curDir = cur.dir || { dRow: dr, dCol: dc };
             for (const nxt of stepFn(cur.sector, cur.row, cur.col, curDir.dRow, curDir.dCol)) {
               if (!visited.has(square3pKey(nxt.sector, nxt.row, nxt.col))) {
-                stack.push(nxt);
+                queue.push(nxt);
               }
             }
           } else {
@@ -1480,11 +1657,11 @@
   function format3pStandingsSummary(reason) {
     const summaryParts = THREE_ORDER.map(
       (s) =>
-        `${SEAT_NAMES[s]}: ${finalScores3p[s] ?? 0} pt${(finalScores3p[s] ?? 0) === 1 ? "" : "s"} (${eliminated3p[s] ? eliminationReason3p[s] || "out" : "active"})`
+        `${getDisplaySideName(s)}: ${finalScores3p[s] ?? 0} pt${(finalScores3p[s] ?? 0) === 1 ? "" : "s"} (${eliminated3p[s] ? eliminationReason3p[s] || "out" : "active"})`
     );
     const elimOrderText =
       eliminationOrder3p.length > 0
-        ? `Eliminations: ${eliminationOrder3p.map((s) => SEAT_NAMES[s]).join(" → ")}`
+        ? `Eliminations: ${eliminationOrder3p.map((s) => getDisplaySideName(s)).join(" → ")}`
         : "Eliminations: None";
 
     return `Reason: ${reason} | ${summaryParts.join(" | ")} | ${elimOrderText}`;
@@ -1509,10 +1686,10 @@
     lastEndSummary = format3pStandingsSummary(reason);
     const thirdSide = THREE_ORDER.find((s) => s !== winner && s !== loser);
     const thirdNote = thirdSide
-      ? `, ${SEAT_NAMES[thirdSide]} gets ${THREE_PLAYER_SCORING.checkmateThird}`
+      ? `, ${getDisplaySideName(thirdSide)} gets ${THREE_PLAYER_SCORING.checkmateThird}`
       : "";
     updateStatus(
-      `Checkmate! ${SEAT_NAMES[winner]} wins (${THREE_PLAYER_SCORING.checkmateWinner} pt), ${SEAT_NAMES[loser]} loses (${THREE_PLAYER_SCORING.checkmateLoser})${thirdNote}.`
+      `Checkmate! ${getDisplaySideName(winner)} wins (${THREE_PLAYER_SCORING.checkmateWinner} pt), ${getDisplaySideName(loser)} loses (${THREE_PLAYER_SCORING.checkmateLoser})${thirdNote}.`
     );
 
     if (hasDom && standingsBanner) {
@@ -1539,7 +1716,7 @@
     }
     finalScores3p = scores;
     lastEndSummary = format3pStandingsSummary(reason);
-    updateStatus(`${SEAT_NAMES[winner]} wins (${reason})!`);
+    updateStatus(`${getDisplaySideName(winner)} wins (${reason})!`);
 
     if (hasDom && standingsBanner) {
       standingsBanner.textContent = lastEndSummary;
@@ -1640,6 +1817,7 @@
         landing: { ...move.to },
         captureCell: { ...move.mid },
         eligibleCapturers: THREE_ORDER.filter((s) => s !== actor && !eliminated3p[s]),
+        expired: false,
       };
     } else {
       ep3p = null;
@@ -1654,7 +1832,7 @@
     const promoTag = move.promotion ? `=${validPromo.toUpperCase()}` : "";
     const castleTag = move.castle === "k" ? " O-O" : move.castle === "q" ? " O-O-O" : "";
     moveHistory.push(
-      `#${moveHistory.length + 1} ${SEAT_NAMES[actor]} ${movingPiece.type.toUpperCase()} ${formatCoord3p(move.from)}→${formatCoord3p(move.to)}${capTag}${epTag}${promoTag}${castleTag}`
+      `#${moveHistory.length + 1} ${getDisplaySideName(actor)} ${movingPiece.type.toUpperCase()} ${formatCoord3p(move.from)}→${formatCoord3p(move.to)}${capTag}${epTag}${promoTag}${castleTag}`
     );
 
     const preset = getActiveTimePreset();
@@ -1666,6 +1844,7 @@
       ws.send(
         JSON.stringify({
           type: "move",
+          seat: actor,
           move,
           promoChoice: validPromo,
           mode,
@@ -1673,68 +1852,78 @@
       );
     }
 
-    const otherActive = THREE_ORDER.filter((s) => s !== actor && !eliminated3p[s]);
-    let checkmatedSide = null;
-    for (const opp of otherActive) {
-      const oppLegal = getAllLegalMoves3pForSide(opp, sectorBoard);
-      if (oppLegal.length === 0 && isKingInCheck3p(sectorBoard, opp)) {
-        checkmatedSide = opp;
-        break;
-      }
-    }
-
-    if (checkmatedSide) {
-      eliminatePlayer3p(checkmatedSide, "checkmated");
-      conclude3pCheckmate(actor, checkmatedSide, "checkmate");
+    const activePlayers = getActivePlayers3p();
+    if (activePlayers.length <= 1) {
+      conclude3pLastPlayerWin(activePlayers[0] || actor, null, "last player standing");
       playSound("checkmate");
     } else {
-      const repCount = recordPosition3p();
-      if (repCount >= 3) {
-        conclude3pDraw("threefold repetition");
-        playSound("move");
-      } else if (halfmoveClock3p >= 150) {
-        conclude3pDraw("75-move rule");
-        playSound("move");
-      } else if (hasInsufficientMaterial3p(sectorBoard)) {
-        conclude3pDraw("insufficient material");
-        playSound("move");
-      } else {
-        let candidate = nextActiveSide3p(actor);
-        const skippedStalemated = [];
-        let guard = 0;
+      let candidate = nextActiveSide3p(actor);
+      const skippedStalemated = [];
+      let checkmatedSide = null;
+      let checkmatedBy = null;
+      let guard = 0;
 
-        while (guard < 3) {
-          const canMove = getAllLegalMoves3pForSide(candidate, sectorBoard).length > 0;
-          const inCheck = isKingInCheck3p(sectorBoard, candidate);
-          if (!inCheck && !canMove) {
-            skippedStalemated.push(candidate);
-            const nextCand = nextActiveSide3p(candidate);
-            if (nextCand === candidate) break;
-            candidate = nextCand;
-            guard += 1;
-          } else {
-            break;
-          }
+      while (guard < 4) {
+        const canMove = getAllLegalMoves3pForSide(candidate, sectorBoard).length > 0;
+        const checkers = getCheckingOpponents3p(sectorBoard, candidate);
+
+        if (!canMove && checkers.length > 0) {
+          checkmatedSide = candidate;
+          checkmatedBy = resolveCheckmateWinner3p(checkers, candidate);
+          break;
         }
 
-        if (skippedStalemated.length === getActivePlayers3p().length) {
+        if (!canMove && checkers.length === 0) {
+          if (activePlayers.length <= 2) {
+            conclude3pDraw("stalemate in two-player endgame");
+            break;
+          }
+          skippedStalemated.push(candidate);
+          const nextCand = nextActiveSide3p(candidate);
+          if (nextCand === candidate) break;
+          candidate = nextCand;
+          guard += 1;
+          continue;
+        }
+
+        break;
+      }
+
+      if (checkmatedSide) {
+        eliminatePlayer3p(checkmatedSide, "checkmated");
+        conclude3pCheckmate(checkmatedBy || actor, checkmatedSide, "checkmate");
+        playSound("checkmate");
+      } else if (!gameOver) {
+        if (skippedStalemated.length >= getActivePlayers3p().length) {
           conclude3pDraw("stalemate");
           playSound("move");
         } else {
-          turn = candidate;
-          const nowChecked = isKingInCheck3p(sectorBoard, turn);
-          const skipNote =
-            skippedStalemated.length > 0
-              ? ` (${skippedStalemated.map((s) => SEAT_NAMES[s]).join(", ")} stalemated — turn passed)`
-              : "";
-          updateStatus(
-            nowChecked
-              ? `${SEAT_NAMES[turn]} is in CHECK!${skipNote}`
-              : `${SEAT_NAMES[turn]} to move${skipNote}`
-          );
-          if (nowChecked) playSound("check");
-          else if (captured) playSound("capture");
-          else playSound("move");
+          const repCount = recordPosition3p();
+          if (repCount >= 3) {
+            conclude3pDraw("threefold repetition");
+            playSound("move");
+          } else if (halfmoveClock3p >= 150) {
+            conclude3pDraw("50-round rule");
+            playSound("move");
+          } else if (hasInsufficientMaterial3p(sectorBoard)) {
+            conclude3pDraw("insufficient material");
+            playSound("move");
+          } else {
+            turn = candidate;
+            const nowChecked = isKingInCheck3p(sectorBoard, turn);
+            const skipNote =
+              skippedStalemated.length > 0
+                ? ` (${skippedStalemated.map((s) => getDisplaySideName(s)).join(", ")} stalemated — turn skipped)`
+                : "";
+            updateStatus(
+              nowChecked
+                ? `${getDisplaySideName(turn)} is in CHECK!${skipNote}`
+                : `${getDisplaySideName(turn)} to move${skipNote}`
+            );
+            if (nowChecked) playSound("check");
+            else if (captured) playSound("capture");
+            else playSound("move");
+          }
         }
       }
     }
@@ -1749,6 +1938,9 @@
     render();
   }
 
+  // =====================================================================
+  // 2-PLAYER (8x8) & 4-PLAYER (14x14) ENGINE
+  // =====================================================================
   function isVoid4p(r, c) {
     const inTop = r < 3;
     const inBot = r > 10;
@@ -1902,28 +2094,17 @@
     if (isThreePlayerMode()) {
       rotated = false;
       init3pBoard();
-      if (hasDom) {
-        if (scoresBar) scoresBar.hidden = true;
-        if (scoresBar3p) scoresBar3p.hidden = false;
-      }
     } else if (isFourPlayerMode()) {
       rotated = false;
       init4pBoard();
-      if (hasDom) {
-        if (scoresBar) scoresBar.hidden = false;
-        if (scoresBar3p) scoresBar3p.hidden = true;
-      }
     } else {
       init2pBoard();
-      if (hasDom) {
-        if (scoresBar) scoresBar.hidden = true;
-        if (scoresBar3p) scoresBar3p.hidden = true;
-      }
       if (mode === "1vbot") {
         rotated = playerSide === "b";
       }
     }
 
+    syncGuidingHudVisibility();
     applyResponsiveViewportSizing();
     resetClocks();
     renderHistory();
@@ -2726,7 +2907,7 @@
       markAllPiecesEliminated4p(side);
     }
 
-    moveHistory.push(`${SEAT_NAMES[side]} eliminated (${reason})`);
+    moveHistory.push(`${getDisplaySideName(side)} eliminated (${reason})`);
     renderHistory();
     renderScores4p();
   }
@@ -2735,7 +2916,7 @@
     if (isTeamsMode()) {
       const lines = ["RY", "BG"].map((teamCode) => {
         const members = FOUR_ORDER.filter((s) => TEAMS_4P[s] === teamCode).map(
-          (s) => SEAT_NAMES[s]
+          (s) => getDisplaySideName(s)
         );
         const tag = winnerSide && TEAMS_4P[winnerSide] === teamCode ? "Winner" : "Runner-up";
         return `${TEAM_NAMES[teamCode]} (${members.join(" + ")}): ${tag}`;
@@ -2745,7 +2926,7 @@
       const ranked = [...FOUR_ORDER].sort((a, b) => (scores4p[b] || 0) - (scores4p[a] || 0));
       const lines = ranked.map(
         (s, i) =>
-          `#${i + 1} ${SEAT_NAMES[s]}: ${scores4p[s] || 0} pts (${eliminated4p[s] ? eliminationReason4p[s] || "eliminated" : "active"})`
+          `#${i + 1} ${getDisplaySideName(s)}: ${scores4p[s] || 0} pts (${eliminated4p[s] ? eliminationReason4p[s] || "eliminated" : "active"})`
       );
       lastEndSummary = note ? `${note} — ${lines.join(" | ")}` : lines.join(" | ");
     }
@@ -2779,7 +2960,7 @@
         const topPlayer = sortedByScore[0];
         winnerSide = topPlayer;
         updateStatus(
-          `FFA Complete! ${SEAT_NAMES[topPlayer]} leads with ${scores4p[topPlayer]} pts (${SEAT_NAMES[lastPlayer]} last remaining).`
+          `FFA Complete! ${getDisplaySideName(topPlayer)} leads with ${scores4p[topPlayer]} pts (${getDisplaySideName(lastPlayer)} last remaining).`
         );
       } else {
         updateStatus("FFA Complete!");
@@ -2871,7 +3052,7 @@
     stopClocks();
     winnerSide = claimant;
     updateStatus(
-      `${SEAT_NAMES[claimant]} claimed victory (+${FFA_SCORING.victoryClaimOpponentPoints} pts to ${SEAT_NAMES[opponent]}; ${SEAT_NAMES[claimant]} wins at ${scores4p[claimant]} pts)!`
+      `${getDisplaySideName(claimant)} claimed victory (+${FFA_SCORING.victoryClaimOpponentPoints} pts to ${getDisplaySideName(opponent)}; ${getDisplaySideName(claimant)} wins at ${scores4p[claimant]} pts)!`
     );
     buildFinalStandings4p("Two-player +21pt victory claim");
     renderHistory();
@@ -2926,7 +3107,7 @@
     }
     lastMove = { from: { ...chosen.from }, to: { ...chosen.to } };
     moveHistory.push(
-      `#${moveHistory.length + 1} Auto-King ${SEAT_NAMES[side]} (${formatSquareCoord(chosen.from.r, chosen.from.c)})→(${formatSquareCoord(chosen.to.r, chosen.to.c)})${capTarget ? `x${capTarget.type.toUpperCase()}` : ""}`
+      `#${moveHistory.length + 1} Auto-King ${getDisplaySideName(side)} (${formatSquareCoord(chosen.from.r, chosen.from.c)})→(${formatSquareCoord(chosen.to.r, chosen.to.c)})${capTarget ? `x${capTarget.type.toUpperCase()}` : ""}`
     );
     return true;
   }
@@ -2942,8 +3123,8 @@
       gameOver = true;
       stopClocks();
       winnerSide = FOUR_ORDER.find((s) => TEAMS_4P[s] === winningTeam) || null;
-      updateStatus(`${SEAT_NAMES[side]} resigned. ${TEAM_NAMES[winningTeam]} wins!`);
-      buildFinalStandings4p(`${SEAT_NAMES[side]} resigned`);
+      updateStatus(`${getDisplaySideName(side)} resigned. ${TEAM_NAMES[winningTeam]} wins!`);
+      buildFinalStandings4p(`${getDisplaySideName(side)} resigned`);
       return;
     }
 
@@ -2962,7 +3143,7 @@
         guard += 1;
       }
       turn = nextSide;
-      updateStatus(`${SEAT_NAMES[turn]} to move`);
+      updateStatus(`${getDisplaySideName(turn)} to move`);
     }
   }
 
@@ -2976,8 +3157,8 @@
       gameOver = true;
       stopClocks();
       winnerSide = FOUR_ORDER.find((s) => TEAMS_4P[s] === winningTeam) || null;
-      updateStatus(`${SEAT_NAMES[flaggedSide]} ran out of time. ${TEAM_NAMES[winningTeam]} wins!`);
-      buildFinalStandings4p(`${SEAT_NAMES[flaggedSide]} timed out`);
+      updateStatus(`${getDisplaySideName(flaggedSide)} ran out of time. ${TEAM_NAMES[winningTeam]} wins!`);
+      buildFinalStandings4p(`${getDisplaySideName(flaggedSide)} timed out`);
       return;
     }
 
@@ -2996,7 +3177,7 @@
         guard += 1;
       }
       turn = nextSide;
-      updateStatus(`${SEAT_NAMES[turn]} to move`);
+      updateStatus(`${getDisplaySideName(turn)} to move`);
     }
   }
 
@@ -3192,7 +3373,7 @@
       clocks[actor] += preset.incMs;
     }
 
-    const sideLabel = SEAT_NAMES[actor];
+    const sideLabel = getDisplaySideName(actor);
     const capTag = capturedPiece
       ? capturedWasEliminated4p
         ? `x(${capturedPiece.type.toUpperCase()})`
@@ -3210,6 +3391,7 @@
       ws.send(
         JSON.stringify({
           type: "move",
+          seat: actor,
           move,
           promoChoice: effectivePromo,
           ruleset: fourPlayerVariant,
@@ -3236,7 +3418,7 @@
         stopClocks();
         if (inCheck) {
           winnerSide = actor;
-          updateStatus(`Checkmate! ${SEAT_NAMES[actor]} wins!`);
+          updateStatus(`Checkmate! ${getDisplaySideName(actor)} wins!`);
           playSound("checkmate");
         } else {
           updateStatus("Draw by stalemate.");
@@ -3259,7 +3441,7 @@
         playSound("move");
       } else {
         updateStatus(
-          inCheck ? `${SEAT_NAMES[nextSide]} is in CHECK!` : `${SEAT_NAMES[nextSide]} to move`
+          inCheck ? `${getDisplaySideName(nextSide)} is in CHECK!` : `${getDisplaySideName(nextSide)} to move`
         );
         if (inCheck) {
           playSound("check");
@@ -3343,15 +3525,15 @@
                   stopClocks();
                   winnerSide = FOUR_ORDER.find((s) => TEAMS_4P[s] === winningTeam) || actor;
                   updateStatus(
-                    `Checkmate on ${SEAT_NAMES[candidate]}! ${TEAM_NAMES[winningTeam]} wins!`
+                    `Checkmate on ${getDisplaySideName(candidate)}! ${TEAM_NAMES[winningTeam]} wins!`
                   );
-                  buildFinalStandings4p(`Checkmate on ${SEAT_NAMES[candidate]}`);
+                  buildFinalStandings4p(`Checkmate on ${getDisplaySideName(candidate)}`);
                   ended = true;
                   break;
                 } else {
                   gameOver = true;
                   stopClocks();
-                  updateStatus(`Draw by stalemate on ${SEAT_NAMES[candidate]} in Teams mode.`);
+                  updateStatus(`Draw by stalemate on ${getDisplaySideName(candidate)} in Teams mode.`);
                   buildFinalStandings4p("Draw by stalemate");
                   ended = true;
                   break;
@@ -3391,7 +3573,7 @@
             turn = candidate;
             const nowInCheck = isKingInCheck(board, turn);
             updateStatus(
-              nowInCheck ? `${SEAT_NAMES[turn]} is in CHECK!` : `${SEAT_NAMES[turn]} to move`
+              nowInCheck ? `${getDisplaySideName(turn)} is in CHECK!` : `${getDisplaySideName(turn)} to move`
             );
             if (nowInCheck) {
               playSound("check");
@@ -3601,12 +3783,12 @@
       return;
     }
     if (isThreePlayerMode()) {
-      statusText.textContent = `${SEAT_NAMES[turn]} to move [3Chess · 96 Hex Squares]`;
+      statusText.textContent = `${getDisplaySideName(turn)} to move [3Chess · 96 Hex Squares]`;
     } else if (isFourPlayerMode()) {
       const modeTag = isTeamsMode() ? `Teams (${TEAMS_4P[turn]})` : "FFA";
-      statusText.textContent = `${SEAT_NAMES[turn]} to move [${modeTag}]`;
+      statusText.textContent = `${getDisplaySideName(turn)} to move [${modeTag}]`;
     } else {
-      statusText.textContent = `${SEAT_NAMES[turn]} to move`;
+      statusText.textContent = `${getDisplaySideName(turn)} to move`;
     }
   }
 
@@ -3649,6 +3831,10 @@
       if (scoreEl) scoreEl.textContent = String(scores4p[side] || 0);
       if (pillEl) {
         pillEl.classList.toggle("eliminated", Boolean(eliminated4p[side]));
+        pillEl.classList.toggle(
+          "active-turn-pill",
+          !gameOver && !eliminated4p[side] && turn === side
+        );
       }
       if (stateEl) {
         if (eliminated4p[side] && autoKing4p[side]) {
@@ -3662,42 +3848,181 @@
         }
       }
     }
+    const claimInfo = canClaimVictory4pFfa(isWifiMode() && mySeat ? mySeat : null);
     if (claimWinBtn) {
-      const claimInfo = canClaimVictory4pFfa(isWifiMode() && mySeat ? mySeat : null);
       claimWinBtn.hidden = !claimInfo.eligible;
+    }
+    if (dockClaimBtn) {
+      dockClaimBtn.hidden = !claimInfo.eligible;
     }
   }
 
-  function renderHistory() {
-    if (!hasDom) return;
-    if (isThreePlayerMode()) {
-      if (historyCard) historyCard.hidden = true;
-      if (historyList) historyList.innerHTML = "";
-      if (moveCountLabel) moveCountLabel.textContent = "";
-      return;
-    }
-
-    if (historyCard) historyCard.hidden = false;
-    if (!historyList) return;
-
-    if (moveCountLabel) {
-      moveCountLabel.textContent = `${moveHistory.length} ${moveHistory.length === 1 ? "move" : "moves"}`;
-    }
-    historyList.innerHTML = "";
+  function populateHistoryTarget(targetList) {
+    if (!targetList) return;
+    targetList.innerHTML = "";
     if (!moveHistory.length) {
       const li = document.createElement("li");
       li.className = "history-empty";
       li.textContent = "No moves yet.";
-      historyList.appendChild(li);
+      targetList.appendChild(li);
       return;
     }
     for (const entry of moveHistory) {
       const li = document.createElement("li");
       li.className = "history-item";
       li.textContent = entry;
-      historyList.appendChild(li);
+      targetList.appendChild(li);
     }
-    historyList.scrollTop = historyList.scrollHeight;
+    targetList.scrollTop = targetList.scrollHeight;
+  }
+
+  function renderHistory() {
+    if (!hasDom) return;
+    if (moveCountLabel) {
+      moveCountLabel.textContent = `${moveHistory.length} ${moveHistory.length === 1 ? "move" : "moves"}`;
+    }
+
+    if (isThreePlayerMode()) {
+      if (historyCard) historyCard.hidden = true;
+      if (historyList) historyList.innerHTML = "";
+    } else {
+      if (historyCard) historyCard.hidden = false;
+      populateHistoryTarget(historyList);
+    }
+
+    populateHistoryTarget(modalHistoryList);
+  }
+
+  function openOptionsModal() {
+    if (!hasDom || !optionsModal || !optionsModalBody) return;
+    optionsModalBody.innerHTML = "";
+
+    const makeRow = (labelText, controlEl) => {
+      const wrap = document.createElement("div");
+      wrap.className = "form-group";
+      const lbl = document.createElement("label");
+      lbl.textContent = labelText;
+      wrap.appendChild(lbl);
+      wrap.appendChild(controlEl);
+      return wrap;
+    };
+
+    const grid = document.createElement("div");
+    grid.className = "form-grid";
+
+    const mSel = document.createElement("select");
+    for (const opt of Array.from(modeSelect?.options || [])) {
+      const o = document.createElement("option");
+      o.value = opt.value;
+      o.textContent = opt.textContent;
+      o.selected = opt.value === (modeSelect?.value || mode);
+      mSel.appendChild(o);
+    }
+    grid.appendChild(makeRow("Game Mode", mSel));
+
+    const vSel = document.createElement("select");
+    for (const opt of Array.from(fourPlayerVariantSelect?.options || [])) {
+      const o = document.createElement("option");
+      o.value = opt.value;
+      o.textContent = opt.textContent;
+      o.selected = opt.value === (fourPlayerVariantSelect?.value || fourPlayerVariant);
+      vSel.appendChild(o);
+    }
+    const vWrap = makeRow("4-Player Ruleset", vSel);
+    vWrap.hidden = !(mSel.value === "4p" || mSel.value === "wifi4");
+    grid.appendChild(vWrap);
+
+    const tSel = document.createElement("select");
+    for (const opt of Array.from(timeControlSelect?.options || [])) {
+      const o = document.createElement("option");
+      o.value = opt.value;
+      o.textContent = opt.textContent;
+      o.selected = opt.value === (timeControlSelect?.value || "none");
+      tSel.appendChild(o);
+    }
+    const tWrap = makeRow("Time Control", tSel);
+    tWrap.hidden = mSel.value === "1vbot";
+    grid.appendChild(tWrap);
+
+    const thSel = document.createElement("select");
+    for (const [val, txt] of [
+      ["dark", "Dark Theme"],
+      ["light", "Light Theme"],
+    ]) {
+      const o = document.createElement("option");
+      o.value = val;
+      o.textContent = txt;
+      o.selected = val === currentTheme;
+      thSel.appendChild(o);
+    }
+    grid.appendChild(makeRow("Theme", thSel));
+
+    optionsModalBody.appendChild(grid);
+
+    const botPanel = document.createElement("div");
+    botPanel.className = "sub-panel";
+    botPanel.hidden = mSel.value !== "1vbot";
+    const botGrid = document.createElement("div");
+    botGrid.className = "form-grid";
+
+    const sideSel = document.createElement("select");
+    for (const [val, txt] of [
+      ["w", "White"],
+      ["b", "Black"],
+    ]) {
+      const o = document.createElement("option");
+      o.value = val;
+      o.textContent = txt;
+      o.selected = val === (botSideSelect?.value || playerSide);
+      sideSel.appendChild(o);
+    }
+    botGrid.appendChild(makeRow("Play As", sideSel));
+
+    const eloInp = document.createElement("input");
+    eloInp.type = "range";
+    eloInp.min = "600";
+    eloInp.max = "1900";
+    eloInp.step = "50";
+    eloInp.value = eloSlider?.value || "1100";
+    const eloLblWrap = document.createElement("div");
+    eloLblWrap.className = "form-group";
+    const eloLbl = document.createElement("label");
+    const updateEloLbl = () => {
+      eloLbl.textContent = `Bot Strength: ${eloInp.value} ${getEloTierLabel(Number(eloInp.value))}`;
+    };
+    updateEloLbl();
+    eloInp.addEventListener("input", updateEloLbl);
+    eloLblWrap.appendChild(eloLbl);
+    eloLblWrap.appendChild(eloInp);
+    botGrid.appendChild(eloLblWrap);
+
+    botPanel.appendChild(botGrid);
+    optionsModalBody.appendChild(botPanel);
+
+    mSel.addEventListener("change", () => {
+      const val = mSel.value;
+      vWrap.hidden = !(val === "4p" || val === "wifi4");
+      tWrap.hidden = val === "1vbot";
+      botPanel.hidden = val !== "1vbot";
+    });
+
+    optionsModal._readDraft = () => {
+      if (modeSelect) modeSelect.value = mSel.value;
+      if (fourPlayerVariantSelect) fourPlayerVariantSelect.value = vSel.value;
+      if (timeControlSelect && mSel.value !== "1vbot") timeControlSelect.value = tSel.value;
+      if (botSideSelect) botSideSelect.value = sideSel.value;
+      if (eloSlider) eloSlider.value = eloInp.value;
+      applyTheme(thSel.value, true);
+      syncConfigUI();
+    };
+
+    optionsModal.hidden = false;
+  }
+
+  function openMovesModal() {
+    if (!hasDom || !movesModal) return;
+    populateHistoryTarget(modalHistoryList);
+    movesModal.hidden = false;
   }
 
   function getPieceBacklightClass(pieceColor) {
@@ -3722,65 +4047,93 @@
     return turn === "b" ? 180 : 0;
   }
 
-  const HEX_OUTER_RADIUS = 228;
+  const HEX_OUTER_RADIUS = 222;
 
-  // Flat-top / flat-bottom regular hexagon:
-  // 0° = right corner, 60° = bottom-right, 120° = bottom-left,
-  // 180° = left corner, 240° = top-left, 300° = top-right.
   function getHexVertex(idx, radiusPx = HEX_OUTER_RADIUS) {
-    const deg = idx * 60;
-    const rad = (deg * Math.PI) / 180;
+    const rad = (((idx % 6) + 6) % 6) * (Math.PI / 3);
     return {
       x: radiusPx * Math.cos(rad),
       y: radiusPx * Math.sin(rad),
     };
   }
 
-  // Strictly constrains every quad inside the hexagon (rFracs end at 1.0)
-  // across 6 wedges (60° each) x (4 radial rings x 4 angular cols = 16 cells/wedge = 96 cells).
-  function getDekleWedgeQuad(wedgeIdx, localR, localC, radiusPx = HEX_OUTER_RADIUS) {
-    const aStart = (wedgeIdx * 60 * Math.PI) / 180;
-    const aEnd = ((wedgeIdx + 1) * 60 * Math.PI) / 180;
-
-    const rFracs = [0.0, 0.26, 0.52, 0.77, 1.0];
-    const r0 = radiusPx * rFracs[localR];
-    const r1 = radiusPx * rFracs[localR + 1];
-
-    const t0 = localC / WEDGE_DIVISIONS;
-    const t1 = (localC + 1) / WEDGE_DIVISIONS;
-
-    const rayAt = (t) => {
-      const ang = aStart + (aEnd - aStart) * t;
-      return { x: Math.cos(ang), y: Math.sin(ang) };
+  function getEdgeMidpoint(idx, radiusPx = HEX_OUTER_RADIUS) {
+    const a = getHexVertex(idx, radiusPx);
+    const b = getHexVertex(idx + 1, radiusPx);
+    return {
+      x: (a.x + b.x) / 2,
+      y: (a.y + b.y) / 2,
     };
+  }
 
-    const d0 = rayAt(t0);
-    const d1 = rayAt(t1);
+  function getKiteQuad(kiteIdx, uIdx, vIdx, radiusPx = HEX_OUTER_RADIUS) {
+    const C = { x: 0, y: 0 };
+    const M1 = getEdgeMidpoint(kiteIdx - 1, radiusPx);
+    const V = getHexVertex(kiteIdx, radiusPx);
+    const M2 = getEdgeMidpoint(kiteIdx, radiusPx);
 
-    const bow = (u) => 1 + 0.04 * Math.sin(Math.PI * u);
-    const b0 = bow(t0);
-    const b1 = bow(t1);
+    const bilerp = (u, v) => ({
+      x:
+        (1 - u) * (1 - v) * C.x +
+        u * (1 - v) * M1.x +
+        u * v * V.x +
+        (1 - u) * v * M2.x,
+      y:
+        (1 - u) * (1 - v) * C.y +
+        u * (1 - v) * M1.y +
+        u * v * V.y +
+        (1 - u) * v * M2.y,
+    });
 
-    const p00 = { x: d0.x * r0 * b0, y: d0.y * r0 * b0 };
-    const p10 = { x: d1.x * r0 * b1, y: d1.y * r0 * b1 };
-    const p11 = { x: d1.x * r1 * b1, y: d1.y * r1 * b1 };
-    const p01 = { x: d0.x * r1 * b0, y: d0.y * r1 * b0 };
+    const u0 = uIdx / KITE_DIVS;
+    const u1 = (uIdx + 1) / KITE_DIVS;
+    const v0 = vIdx / KITE_DIVS;
+    const v1 = (vIdx + 1) / KITE_DIVS;
 
-    return { p00, p10, p11, p01 };
+    const p00 = bilerp(u0, v0);
+    const p10 = bilerp(u1, v0);
+    const p11 = bilerp(u1, v1);
+    const p01 = bilerp(u0, v1);
+    const cx = (p00.x + p10.x + p11.x + p01.x) / 4;
+    const cy = (p00.y + p10.y + p11.y + p01.y) / 4;
+
+    return { p00, p10, p11, p01, pts: [p00, p10, p11, p01], cx, cy };
+  }
+
+  const SECTOR_BASE_KITE = {
+    gold: 1,
+    azure: 3,
+    crimson: 5,
+  };
+
+  function mapCellToKite(sector, row, col) {
+    const baseKite = SECTOR_BASE_KITE[sector] ?? 1;
+    const depth = SECTOR_ROWS - 1 - row;
+    if (col < 4) {
+      return {
+        kiteIdx: baseKite,
+        uIdx: 3 - col,
+        vIdx: 3 - depth,
+      };
+    }
+    return {
+      kiteIdx: (baseKite + 1) % 6,
+      uIdx: 3 - depth,
+      vIdx: col - 4,
+    };
+  }
+
+  function getDekleWedgeQuad(wedgeIdx, localR, localC, radiusPx = HEX_OUTER_RADIUS) {
+    return getKiteQuad(wedgeIdx, localR, localC, radiusPx);
   }
 
   function map3pCellToWedge(sector, row, col) {
-    const sectorBaseWedge = {
-      gold: 1,
-      azure: 3,
-      crimson: 5,
+    const mapped = mapCellToKite(sector, row, col);
+    return {
+      wedgeIdx: mapped.kiteIdx,
+      localR: mapped.uIdx,
+      localC: mapped.vIdx,
     };
-    const baseW = sectorBaseWedge[sector] ?? 0;
-    const isSecondWedge = col >= 4;
-    const wedgeIdx = (baseW + (isSecondWedge ? 1 : 0)) % 6;
-    const localR = SECTOR_ROWS - 1 - row;
-    const localC = isSecondWedge ? col - 4 : col;
-    return { wedgeIdx, localR, localC };
   }
 
   function regularHexagonPoints(radiusPx = HEX_OUTER_RADIUS) {
@@ -3820,7 +4173,7 @@
 
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "-238 -238 476 476");
+    svg.setAttribute("viewBox", "-248 -248 496 496");
     svg.setAttribute("class", "square-hex-svg");
     svg.setAttribute("data-square-count", "96");
     svg.setAttribute("data-wedge-count", "6");
@@ -3848,16 +4201,13 @@
       for (let row = 0; row < SECTOR_ROWS; row++) {
         for (let col = 0; col < SECTOR_COLS; col++) {
           renderedQuadCount += 1;
-          const { wedgeIdx, localR, localC } = map3pCellToWedge(sector, row, col);
-          const { p00, p10, p11, p01 } = getDekleWedgeQuad(
-            wedgeIdx,
-            localR,
-            localC,
+          const { kiteIdx, uIdx, vIdx } = mapCellToKite(sector, row, col);
+          const { p00, p10, p11, p01, cx, cy } = getKiteQuad(
+            kiteIdx,
+            uIdx,
+            vIdx,
             HEX_OUTER_RADIUS
           );
-
-          const cx = (p00.x + p10.x + p11.x + p01.x) / 4;
-          const cy = (p00.y + p10.y + p11.y + p01.y) / 4;
 
           const isLight = get3pSquareColorClass(row, col) === 0;
           const isSelected =
@@ -3882,24 +4232,23 @@
           const poly = document.createElementNS(ns, "polygon");
           poly.setAttribute(
             "points",
-            `${p00.x.toFixed(1)},${p00.y.toFixed(1)} ${p10.x.toFixed(1)},${p10.y.toFixed(1)} ${p11.x.toFixed(1)},${p11.y.toFixed(1)} ${p01.x.toFixed(1)},${p01.y.toFixed(1)}`
+            `${p00.x.toFixed(2)},${p00.y.toFixed(2)} ${p10.x.toFixed(2)},${p10.y.toFixed(2)} ${p11.x.toFixed(2)},${p11.y.toFixed(2)} ${p01.x.toFixed(2)},${p01.y.toFixed(2)}`
           );
           poly.setAttribute("data-sq-3p", square3pKey(sector, row, col));
-          poly.setAttribute("data-wedge", String(wedgeIdx));
+          poly.setAttribute("data-wedge", String(kiteIdx));
           poly.setAttribute("fill", isSelected ? "#ffe066" : isLight ? pal.light : pal.dark);
           poly.setAttribute("stroke", "#2a180d");
-          poly.setAttribute("stroke-width", isLast ? "1.6" : "1.05");
+          poly.setAttribute("stroke-width", isLast ? "1.7" : "1.05");
 
           const classes = [
             "sq-3p",
             `sq-3p-${sector}`,
-            `wedge-${wedgeIdx}`,
+            `wedge-${kiteIdx}`,
             isLight ? "light" : "dark",
           ];
           if (isLast) classes.push("last-move");
           if (isSelected) classes.push("selected");
           if (isCheckedKing) classes.push("in-check");
-
           poly.setAttribute("class", classes.join(" "));
           poly.addEventListener("click", () => onSquare3pClick(sector, row, col));
           sectorGroup.appendChild(poly);
@@ -3910,22 +4259,22 @@
           if (isLegalDest) {
             if (piece && !piece.neutral && piece.color !== turn) {
               const ring = document.createElementNS(ns, "circle");
-              ring.setAttribute("cx", cx.toFixed(1));
-              ring.setAttribute("cy", cy.toFixed(1));
-              ring.setAttribute("r", "8.5");
+              ring.setAttribute("cx", cx.toFixed(2));
+              ring.setAttribute("cy", cy.toFixed(2));
+              ring.setAttribute("r", "9");
               ring.setAttribute("fill", "none");
               ring.setAttribute("stroke", "#b91c1c");
-              ring.setAttribute("stroke-width", "2.4");
+              ring.setAttribute("stroke-width", "2.5");
               ring.setAttribute("class", "sq-3p-capture-ring");
               ring.style.pointerEvents = "none";
               sectorGroup.appendChild(ring);
             } else {
               const dot = document.createElementNS(ns, "circle");
-              dot.setAttribute("cx", cx.toFixed(1));
-              dot.setAttribute("cy", cy.toFixed(1));
-              dot.setAttribute("r", "4.8");
+              dot.setAttribute("cx", cx.toFixed(2));
+              dot.setAttribute("cy", cy.toFixed(2));
+              dot.setAttribute("r", "5.2");
               dot.setAttribute("fill", "#1f2937");
-              dot.setAttribute("fill-opacity", "0.75");
+              dot.setAttribute("fill-opacity", "0.78");
               dot.setAttribute("class", "sq-3p-legal-dot");
               dot.style.pointerEvents = "none";
               sectorGroup.appendChild(dot);
@@ -3935,13 +4284,17 @@
           if (piece) {
             const wEdge = Math.hypot(p11.x - p01.x, p11.y - p01.y);
             const hEdge = Math.hypot(p01.x - p00.x, p01.y - p00.y);
-            const cellSpan = Math.max(12, Math.min(24, Math.min(wEdge, hEdge) * 0.72));
+            const cellSpan = Math.max(14, Math.min(26, Math.min(wEdge, hEdge) * 0.78));
             const pPal = SECTOR_PALETTE_3P[piece.color] || SECTOR_PALETTE_3P.gold;
             const glyph = PIECE_GLYPHS[piece.type] || piece.type.toUpperCase();
 
             const imgEl = document.createElementNS(ns, "image");
             const fallbackSvg = encodeURIComponent(
-              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="${piece.neutral ? "#cbd5e1" : pPal.tokenFill}" stroke="${piece.neutral ? "#475569" : pPal.tokenStroke}" stroke-width="4.5"/><text x="32" y="42" text-anchor="middle" font-size="26" font-weight="bold" font-family="sans-serif" fill="${piece.neutral ? "#334155" : pPal.tokenStroke}">${glyph}</text></svg>`
+              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
+                `<circle cx="32" cy="32" r="24" fill="${piece.neutral ? "#cbd5e1" : pPal.tokenFill}" ` +
+                `stroke="${piece.neutral ? "#475569" : pPal.tokenStroke}" stroke-width="4.5"/>` +
+                `<text x="32" y="42" text-anchor="middle" font-size="36" font-weight="bold" ` +
+                `font-family="sans-serif" fill="${piece.neutral ? "#334155" : pPal.tokenStroke}">${glyph}</text></svg>`
             );
             imgEl.setAttribute("href", getPieceAssetPath3p(piece.color, piece.type));
             imgEl.addEventListener(
@@ -3954,10 +4307,10 @@
               },
               { once: true }
             );
-            imgEl.setAttribute("x", (cx - cellSpan / 2).toFixed(1));
-            imgEl.setAttribute("y", (cy - cellSpan / 2).toFixed(1));
-            imgEl.setAttribute("width", cellSpan.toFixed(1));
-            imgEl.setAttribute("height", cellSpan.toFixed(1));
+            imgEl.setAttribute("x", (cx - cellSpan / 2).toFixed(2));
+            imgEl.setAttribute("y", (cy - cellSpan / 2).toFixed(2));
+            imgEl.setAttribute("width", cellSpan.toFixed(2));
+            imgEl.setAttribute("height", cellSpan.toFixed(2));
             imgEl.setAttribute(
               "class",
               piece.neutral ? "sq-3p-piece-img neutral-piece" : "sq-3p-piece-img"
@@ -3971,15 +4324,15 @@
       boardGroup.appendChild(sectorGroup);
     }
 
-    for (let w = 0; w < 6; w++) {
-      const vOuter = getHexVertex(w, HEX_OUTER_RADIUS);
+    for (let k = 0; k < 6; k++) {
+      const mid = getEdgeMidpoint(k, HEX_OUTER_RADIUS);
       const seam = document.createElementNS(ns, "line");
       seam.setAttribute("x1", "0");
       seam.setAttribute("y1", "0");
-      seam.setAttribute("x2", vOuter.x.toFixed(1));
-      seam.setAttribute("y2", vOuter.y.toFixed(1));
+      seam.setAttribute("x2", mid.x.toFixed(2));
+      seam.setAttribute("y2", mid.y.toFixed(2));
       seam.setAttribute("stroke", "#2a180d");
-      seam.setAttribute("stroke-width", "1.6");
+      seam.setAttribute("stroke-width", "1.7");
       seam.setAttribute("class", "dekle-wedge-seam");
       seam.style.pointerEvents = "none";
       boardGroup.appendChild(seam);
@@ -3989,7 +4342,7 @@
     outerHex.setAttribute("points", regularHexagonPoints(HEX_OUTER_RADIUS));
     outerHex.setAttribute("fill", "none");
     outerHex.setAttribute("stroke", "#1e120a");
-    outerHex.setAttribute("stroke-width", "2.6");
+    outerHex.setAttribute("stroke-width", "2.8");
     outerHex.setAttribute("class", "hex-outer-boundary");
     outerHex.style.pointerEvents = "none";
     boardGroup.appendChild(outerHex);
@@ -4124,7 +4477,7 @@
       const socket = new WebSocket(url);
       ws = socket;
       if (mpStatus) {
-        mpStatus.textContent = `Connecting to ${room} as ${SEAT_NAMES[mySeat] || mySeat.toUpperCase()}...`;
+        mpStatus.textContent = `Connecting to ${room} as ${getDisplaySideName(mySeat)}...`;
       }
 
       socket.addEventListener("open", () => {
@@ -4151,12 +4504,20 @@
         if (msg.type === "joined") {
           mySeat = msg.seat || mySeat;
           if (mpStatus) {
-            mpStatus.textContent = `Connected to ${room} (${SEAT_NAMES[mySeat] || mySeat.toUpperCase()})`;
+            const countText =
+              typeof msg.players === "number" ? ` · ${msg.players} connected` : "";
+            mpStatus.textContent = `Connected to ${room} (${getDisplaySideName(mySeat)})${countText}`;
+          }
+        } else if (msg.type === "peer_joined") {
+          if (mpStatus && mySeat) {
+            const countText =
+              typeof msg.players === "number" ? ` · ${msg.players} connected` : "";
+            mpStatus.textContent = `Connected to ${room} (${getDisplaySideName(mySeat)})${countText}`;
           }
         } else if (msg.type === "seat_taken") {
           mySeat = null;
           if (mpStatus) {
-            mpStatus.textContent = `Seat ${SEAT_NAMES[msg.seat] || msg.seat} is already taken in room ${room}.`;
+            mpStatus.textContent = `Seat ${getDisplaySideName(msg.seat)} is already taken in room ${room}.`;
           }
         } else if (msg.type === "move" && msg.move) {
           if (msg.seat && !isSeatValidForCurrentMode(msg.seat)) return;
@@ -4174,7 +4535,7 @@
                 conclude3pLastPlayerWin(remaining[0], msg.seat, "opponent resigned");
               } else if (!gameOver && turn === msg.seat) {
                 turn = nextActiveSide3p(msg.seat);
-                updateStatus(`${SEAT_NAMES[turn]} to move`);
+                updateStatus(`${getDisplaySideName(turn)} to move`);
               }
             }
             renderHistory();
@@ -4192,8 +4553,8 @@
             gameOver = true;
             winnerSide = winner;
             stopClocks();
-            moveHistory.push(`${SEAT_NAMES[msg.seat]} resigned`);
-            updateStatus(`${SEAT_NAMES[msg.seat]} resigned. ${SEAT_NAMES[winner]} wins!`);
+            moveHistory.push(`${getDisplaySideName(msg.seat)} resigned`);
+            updateStatus(`${getDisplaySideName(msg.seat)} resigned. ${getDisplaySideName(winner)} wins!`);
             playSound("checkmate");
             renderHistory();
             paintClocks();
@@ -4221,16 +4582,133 @@
     }
   }
 
+  function triggerResignAction() {
+    if (gameOver) return;
+    const targetSide = isWifiMode() && mySeat ? mySeat : turn;
+    if (isThreePlayerMode()) {
+      if (eliminated3p[targetSide]) return;
+      eliminatePlayer3p(targetSide, "resigned");
+      const remaining = getActivePlayers3p();
+      if (remaining.length === 1) {
+        conclude3pLastPlayerWin(remaining[0], targetSide, "opponent resigned");
+      } else if (turn === targetSide) {
+        turn = nextActiveSide3p(targetSide);
+        updateStatus(`${getDisplaySideName(turn)} to move`);
+      }
+      renderHistory();
+      renderScores3p();
+      paintClocks();
+      render();
+    } else if (isFourPlayerMode()) {
+      handleResignation4p(targetSide);
+      renderHistory();
+      renderScores4p();
+      paintClocks();
+      render();
+    } else {
+      const winner = targetSide === "w" ? "b" : "w";
+      gameOver = true;
+      winnerSide = winner;
+      stopClocks();
+      moveHistory.push(`${getDisplaySideName(targetSide)} resigned`);
+      updateStatus(`${getDisplaySideName(targetSide)} resigned. ${getDisplaySideName(winner)} wins!`);
+      playSound("checkmate");
+      renderHistory();
+      paintClocks();
+      render();
+    }
+    if (isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: "resign", seat: targetSide }));
+    }
+  }
+
+  function triggerFlipAction() {
+    rotated = !rotated;
+    sync2pClockOrder();
+    render();
+  }
+
+  function triggerClaimAction() {
+    const claimant = isWifiMode() && mySeat ? mySeat : null;
+    const ok = claimVictory4pFfa(claimant);
+    if (ok && isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: "claim_victory", seat: claimant }));
+    }
+  }
+
+  function triggerNewGameAction() {
+    resetMatch();
+    if (isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
+      ws.send(JSON.stringify({ type: "restart", mode, ruleset: fourPlayerVariant }));
+    }
+  }
+
   function destroy() {
     stopClocks();
     clearBotTimer();
     closeSocketSafely();
+    hideBackExitToast();
   }
 
   if (hasDom) {
-    window?.addEventListener("resize", applyResponsiveViewportSizing);
+    initThemeAndPreferences();
+
+    themeLightBtn?.addEventListener("click", () => applyTheme("light", true));
+    themeDarkBtn?.addEventListener("click", () => applyTheme("dark", true));
+    themeSelect?.addEventListener("change", () => applyTheme(themeSelect.value, true));
+
+    doubleTapExitToggle?.addEventListener("change", () => {
+      if (typeof localStorage !== "undefined") {
+        try {
+          localStorage.setItem(DOUBLE_TAP_STORAGE_KEY, String(Boolean(doubleTapExitToggle.checked)));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      if (!doubleTapExitToggle.checked) {
+        hideBackExitToast();
+        lastBackPressAt = 0;
+      }
+    });
+
+    window?.addEventListener("popstate", () => {
+      const inMatch = Boolean(matchScreen && !matchScreen.hidden);
+      backGuardActive = false;
+
+      if (inMatch && isDoubleTapExitEnabled()) {
+        const now = Date.now();
+        if (now - lastBackPressAt <= 2000) {
+          lastBackPressAt = 0;
+          hideBackExitToast();
+          stopClocks();
+          clearBotTimer();
+          if (optionsModal) optionsModal.hidden = true;
+          if (movesModal) movesModal.hidden = true;
+          showScreen("config");
+        } else {
+          lastBackPressAt = now;
+          armBackNavigationGuard();
+          showBackExitToast();
+        }
+      } else if (inMatch) {
+        stopClocks();
+        clearBotTimer();
+        if (optionsModal) optionsModal.hidden = true;
+        if (movesModal) movesModal.hidden = true;
+        showScreen("config");
+      }
+    });
+
+    window?.addEventListener("resize", () => {
+      applyResponsiveViewportSizing();
+      if (matchScreen && !matchScreen.hidden) {
+        const isMobile = (window.innerWidth || 1200) <= 820;
+        if (appHeader) appHeader.hidden = isMobile;
+      }
+    });
     modeSelect?.addEventListener("change", syncConfigUI);
     fourPlayerVariantSelect?.addEventListener("change", syncConfigUI);
+    timeControlSelect?.addEventListener("change", syncGuidingHudVisibility);
     botSideSelect?.addEventListener("change", syncConfigUI);
     eloSlider?.addEventListener("input", () => {
       if (eloValue) eloValue.textContent = eloSlider.value;
@@ -4246,71 +4724,45 @@
       resetMatch();
     });
 
-    backToConfigBtn?.addEventListener("click", () => {
+    const goToSetup = () => {
       stopClocks();
       clearBotTimer();
+      if (optionsModal) optionsModal.hidden = true;
+      if (movesModal) movesModal.hidden = true;
       showScreen("config");
-    });
+    };
 
-    flipBtn?.addEventListener("click", () => {
-      rotated = !rotated;
-      sync2pClockOrder();
-      render();
-    });
+    backToConfigBtn?.addEventListener("click", goToSetup);
+    mobileSetupBtn?.addEventListener("click", goToSetup);
 
-    claimWinBtn?.addEventListener("click", () => {
-      const claimant = isWifiMode() && mySeat ? mySeat : null;
-      const ok = claimVictory4pFfa(claimant);
-      if (ok && isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: "claim_victory", seat: claimant }));
-      }
-    });
+    flipBtn?.addEventListener("click", triggerFlipAction);
+    dockFlipBtn?.addEventListener("click", triggerFlipAction);
 
-    resignBtn?.addEventListener("click", () => {
-      if (gameOver) return;
-      const targetSide = isWifiMode() && mySeat ? mySeat : turn;
-      if (isThreePlayerMode()) {
-        if (eliminated3p[targetSide]) return;
-        eliminatePlayer3p(targetSide, "resigned");
-        const remaining = getActivePlayers3p();
-        if (remaining.length === 1) {
-          conclude3pLastPlayerWin(remaining[0], targetSide, "opponent resigned");
-        } else if (turn === targetSide) {
-          turn = nextActiveSide3p(targetSide);
-          updateStatus(`${SEAT_NAMES[turn]} to move`);
-        }
-        renderHistory();
-        renderScores3p();
-        paintClocks();
-        render();
-      } else if (isFourPlayerMode()) {
-        handleResignation4p(targetSide);
-        renderHistory();
-        renderScores4p();
-        paintClocks();
-        render();
-      } else {
-        const winner = targetSide === "w" ? "b" : "w";
-        gameOver = true;
-        winnerSide = winner;
-        stopClocks();
-        moveHistory.push(`${SEAT_NAMES[targetSide]} resigned`);
-        updateStatus(`${SEAT_NAMES[targetSide]} resigned. ${SEAT_NAMES[winner]} wins!`);
-        playSound("checkmate");
-        renderHistory();
-        paintClocks();
-        render();
-      }
-      if (isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: "resign", seat: targetSide }));
-      }
-    });
+    claimWinBtn?.addEventListener("click", triggerClaimAction);
+    dockClaimBtn?.addEventListener("click", triggerClaimAction);
 
-    newGameBtn?.addEventListener("click", () => {
+    resignBtn?.addEventListener("click", triggerResignAction);
+    dockResignBtn?.addEventListener("click", triggerResignAction);
+
+    newGameBtn?.addEventListener("click", triggerNewGameAction);
+    dockNewBtn?.addEventListener("click", triggerNewGameAction);
+
+    statusOptionsBtn?.addEventListener("click", openOptionsModal);
+    dockOptionsBtn?.addEventListener("click", openOptionsModal);
+    closeOptionsModalBtn?.addEventListener("click", () => {
+      if (optionsModal) optionsModal.hidden = true;
+    });
+    applyOptionsBtn?.addEventListener("click", () => {
+      if (optionsModal?._readDraft) optionsModal._readDraft();
+      if (optionsModal) optionsModal.hidden = true;
       resetMatch();
-      if (isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: "restart", mode, ruleset: fourPlayerVariant }));
-      }
+    });
+    fullSetupFromModalBtn?.addEventListener("click", goToSetup);
+
+    statusMovesBtn?.addEventListener("click", openMovesModal);
+    dockMovesBtn?.addEventListener("click", openMovesModal);
+    closeMovesModalBtn?.addEventListener("click", () => {
+      if (movesModal) movesModal.hidden = true;
     });
 
     syncConfigUI();
@@ -4327,6 +4779,7 @@
       }
       resetMatch();
     },
+    setTheme: applyTheme,
     getState() {
       const sectorSnapshot = {};
       for (const [k, v] of sectorBoard.entries()) {
@@ -4335,6 +4788,7 @@
       return {
         mode,
         fourPlayerVariant,
+        theme: currentTheme,
         size,
         turn,
         gameOver,
@@ -4435,6 +4889,9 @@
     getSurvivingPieceCount3p,
     nextActiveSide3p,
     getHexVertex,
+    getEdgeMidpoint,
+    getKiteQuad,
+    mapCellToKite,
     getDekleWedgeQuad,
     map3pCellToWedge,
   };
