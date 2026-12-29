@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Chesspot — 1P, 2P, 3P &amp; 4P Chess</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header id="appHeader" class="app-header">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">♞</span>
+        <span class="brand-name">Chesspot</span>
+        <span id="netBadge" class="badge">2P</span>
+        <span id="rulesetBadge" class="badge badge-secondary" hidden>FFA</span>
+      </div>
+      <div id="matchHeaderActions" class="header-actions" hidden>
+        <button id="flipBtn" type="button" class="btn btn-secondary">Rotate Board</button>
+        <button id="claimWinBtn" type="button" class="btn btn-warning" hidden>Claim Victory (+21)</button>
+        <button id="resignBtn" type="button" class="btn btn-danger">Resign</button>
+        <button id="newGameBtn" type="button" class="btn btn-primary">New Game</button>
+        <button id="backToConfigBtn" type="button" class="btn btn-ghost">Home</button>
+      </div>
+    </header>
+
+    <!-- PHASE 1: HOME / CONFIG SCREEN -->
+    <main id="configScreen" class="config-screen">
+      <section class="config-card">
+        <div class="config-top-row">
+          <div>
+            <h1>Start a Match</h1>
+            <p class="config-subtitle">
+              Configure your mode and rules, then click Start Match to enter the board.
+            </p>
+          </div>
+          <div class="theme-switch-inline" role="group" aria-label="Color Theme">
+            <button id="themeLightBtn" type="button" class="btn btn-ghost btn-xs" data-theme-choice="light">
+              ☀ Light
+            </button>
+            <button id="themeDarkBtn" type="button" class="btn btn-ghost btn-xs active" data-theme-choice="dark">
+              ☾ Dark
+            </button>
+          </div>
+        </div>
+
+        <fieldset id="settingsPanel" class="settings-panel" aria-label="Game Settings">
+          <legend class="settings-legend">Match Setup</legend>
+
+          <div class="settings-section">
+            <h2 class="settings-heading">Match Configuration</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="modeSelect">Game Mode</label>
+                <select id="modeSelect">
+                  <option value="2p">2 Players (Local 8×8)</option>
+                  <option value="1vbot">1 vs Bot (8×8)</option>
+                  <option value="3p">3 Players (Local 3-Man Chess)</option>
+                  <option value="4p">4 Players (Local 14×14)</option>
+                  <option value="wifi2">2 Players (Wi-Fi Room)</option>
+                  <option value="wifi3">3 Players (Wi-Fi Room)</option>
+                  <option value="wifi4">4 Players (Wi-Fi Room)</option>
+                </select>
+              </div>
+
+              <div id="fourPlayerVariantGroup" class="form-group" hidden>
+                <label for="fourPlayerVariantSelect">4-Player Ruleset</label>
+                <select id="fourPlayerVariantSelect">
+                  <option value="ffa">Free-For-All (FFA Scoring)</option>
+                  <option value="teams">Teams (2v2: Red+Yellow vs Blue+Green)</option>
+                </select>
+              </div>
+
+              <div id="timeControlGroup" class="form-group">
+                <label for="timeControlSelect">Time Control</label>
+                <select id="timeControlSelect">
+                  <option value="none">Unlimited</option>
+                  <option value="3+2">3 + 2 (Blitz)</option>
+                  <option value="5+5">5 + 5 (Blitz)</option>
+                  <option value="10+15">10 + 15 (Rapid)</option>
+                  <option value="15+10">15 + 10 (Rapid)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="eloBox" class="sub-panel" hidden>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="botSideSelect">Play As</label>
+                <select id="botSideSelect">
+                  <option value="w">White</option>
+                  <option value="b">Black</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="eloSlider">
+                  Bot Strength: <strong id="eloValue">1100</strong>
+                  <span id="eloTier" class="muted">(Casual)</span>
+                </label>
+                <input id="eloSlider" type="range" min="600" max="1900" step="50" value="1100" />
+              </div>
+            </div>
+          </div>
+
+          <div id="mpBox" class="sub-panel" hidden>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="roomInput">Room Code</label>
+                <input id="roomInput" type="text" placeholder="e.g. CHESS1" maxlength="12" />
+              </div>
+              <div class="form-group">
+                <label for="seatSelect">Seat</label>
+                <select id="seatSelect">
+                  <option value="w">White</option>
+                  <option value="b">Black</option>
+                </select>
+              </div>
+            </div>
+            <div class="mp-actions">
+              <button id="joinBtn" type="button" class="btn btn-secondary">Join Room</button>
+              <span id="mpStatus" class="mp-status">Not connected.</span>
+            </div>
+          </div>
+
+          <div class="settings-section settings-preferences">
+            <h2 class="settings-heading">Appearance &amp; Controls</h2>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="themeSelect">Theme</label>
+                <select id="themeSelect">
+                  <option value="dark">Dark Theme</option>
+                  <option value="light">Light Theme</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="checkbox-label" for="doubleTapExitToggle">
+                  <input id="doubleTapExitToggle" type="checkbox" checked />
+                  <span>Require double-tap back button to exit on mobile</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="config-footer">
+          <button id="startMatchBtn" type="button" class="btn btn-primary btn-lg">Start Match</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- PHASE 2: GAME / MATCH SCREEN -->
+    <main id="matchScreen" class="match-screen" hidden>
+      <div class="top-hud">
+        <div class="status-bar">
+          <div class="status-left">
+            <span id="statusText" class="status-text">White to move</span>
+            <span id="checkIndicator" class="check-badge" hidden>CHECK!</span>
+          </div>
+          <div class="status-actions">
+            <button id="statusOptionsBtn" type="button" class="btn btn-ghost btn-xs">Settings</button>
+            <button id="statusMovesBtn" type="button" class="btn btn-ghost btn-xs">Moves</button>
+            <button id="mobileSetupBtn" type="button" class="btn btn-ghost btn-xs mobile-only-btn">
+              Home
+            </button>
+          </div>
+        </div>
+
+        <div id="standingsBanner" class="standings-banner" hidden></div>
+
+        <!-- 3-Player Territory & Clock Bar -->
+        <div id="scoresBar3p" class="scores-bar scores-bar-3p" hidden>
+          <div id="scorePill-gold" class="score-pill pill-gold">
+            <span class="swatch swatch-gold"></span>
+            <span class="pill-name">Gold</span>
+            <span id="state-gold" class="pill-state">(Active)</span>
+            <span id="terrMeta-gold" class="pill-meta">Pcs: 16</span>
+            <span id="clockTime-gold" class="pill-clock">--:--</span>
+          </div>
+          <div id="scorePill-azure" class="score-pill pill-azure">
+            <span class="swatch swatch-azure"></span>
+            <span class="pill-name">Azure</span>
+            <span id="state-azure" class="pill-state">(Active)</span>
+            <span id="terrMeta-azure" class="pill-meta">Pcs: 16</span>
+            <span id="clockTime-azure" class="pill-clock">--:--</span>
+          </div>
+          <div id="scorePill-crimson" class="score-pill pill-crimson">
+            <span class="swatch swatch-crimson"></span>
+            <span class="pill-name">Crimson</span>
+            <span id="state-crimson" class="pill-state">(Active)</span>
+            <span id="terrMeta-crimson" class="pill-meta">Pcs: 16</span>
+            <span id="clockTime-crimson" class="pill-clock">--:--</span>
+          </div>
+        </div>
+
+        <!-- 4-Player Scores Bar -->
+        <div id="scoresBar" class="scores-bar scores-bar-4p" hidden>
+          <div id="scorePill-r" class="score-pill pill-r">
+            <span class="swatch swatch-r"></span>
+            <span class="pill-name">Red</span>
+            <strong id="score-r">0</strong>
+            <span id="state-r" class="pill-state">(Active)</span>
+          </div>
+          <div id="scorePill-b" class="score-pill pill-b">
+            <span class="swatch swatch-b"></span>
+            <span class="pill-name">Blue</span>
+            <strong id="score-b">0</strong>
+            <span id="state-b" class="pill-state">(Active)</span>
+          </div>
+          <div id="scorePill-y" class="score-pill pill-y">
+            <span class="swatch swatch-y"></span>
+            <span class="pill-name">Yellow</span>
+            <strong id="score-y">0</strong>
+            <span id="state-y" class="pill-state">(Active)</span>
+          </div>
+          <div id="scorePill-g" class="score-pill pill-g">
+            <span class="swatch swatch-g"></span>
+            <span class="pill-name">Green</span>
+            <strong id="score-g">0</strong>
+            <span id="state-g" class="pill-state">(Active)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="match-layout">
+        <div id="gameStage" class="game-stage">
+          <!-- 2P Clocks -->
+          <div id="clock2pBlackCol" class="clock-2p-col clock-top" hidden>
+            <div id="clockCard-b" class="clock-card">
+              <span class="clock-label">Black</span>
+              <span id="clockTime-2p-b" class="clock-time">00:00</span>
+            </div>
+          </div>
+
+          <div class="board-wrap">
+            <!-- 4P Corner Clocks -->
+            <div id="cornerClock-r" class="corner-clock corner-top-left" hidden>
+              <span class="clock-label">Red</span>
+              <span id="clockTime-r" class="clock-time">00:00</span>
+            </div>
+            <div id="cornerClock-b" class="corner-clock corner-top-right" hidden>
+              <span class="clock-label">Blue</span>
+              <span id="clockTime-b" class="clock-time">00:00</span>
+            </div>
+            <div id="cornerClock-g" class="corner-clock corner-bottom-left" hidden>
+              <span class="clock-label">Green</span>
+              <span id="clockTime-g" class="clock-time">00:00</span>
+            </div>
+            <div id="cornerClock-y" class="corner-clock corner-bottom-right" hidden>
+              <span class="clock-label">Yellow</span>
+              <span id="clockTime-y" class="clock-time">00:00</span>
+            </div>
+
+            <div id="board" class="board size-8" role="application" aria-label="Chessboard"></div>
+          </div>
+
+          <div id="clock2pWhiteCol" class="clock-2p-col clock-bottom" hidden>
+            <div id="clockCard-w" class="clock-card">
+              <span class="clock-label">White</span>
+              <span id="clockTime-2p-w" class="clock-time">00:00</span>
+            </div>
+          </div>
+        </div>
+
+        <aside id="historyCard" class="history-panel">
+          <div class="history-header">
+            <h2>Move History</h2>
+            <span id="moveCountLabel" class="muted">0 moves</span>
+          </div>
+          <ol id="historyList" class="history-list">
+            <li class="history-empty">No moves yet.</li>
+          </ol>
+        </aside>
+      </div>
+
+      <!-- Bottom Action Dock -->
+      <nav id="bottomDock" class="bottom-dock" aria-label="Match Controls">
+        <button id="dockOptionsBtn" type="button" class="dock-btn" aria-label="Settings">
+          <span class="dock-icon" aria-hidden="true">⚙</span>
+          <span class="dock-label">Settings</span>
+        </button>
+        <button id="dockMovesBtn" type="button" class="dock-btn" aria-label="Moves">
+          <span class="dock-icon" aria-hidden="true">↺</span>
+          <span class="dock-label">Moves</span>
+        </button>
+        <button id="dockFlipBtn" type="button" class="dock-btn" aria-label="Flip">
+          <span class="dock-icon" aria-hidden="true">⟳</span>
+          <span class="dock-label">Flip</span>
+        </button>
+        <button id="dockClaimBtn" type="button" class="dock-btn dock-btn-warn" aria-label="Claim" hidden>
+          <span class="dock-icon" aria-hidden="true">★</span>
+          <span class="dock-label">Claim</span>
+        </button>
+        <button id="dockResignBtn" type="button" class="dock-btn dock-btn-danger" aria-label="Resign">
+          <span class="dock-icon" aria-hidden="true">⚑</span>
+          <span class="dock-label">Resign</span>
+        </button>
+        <button id="dockNewBtn" type="button" class="dock-btn dock-btn-primary" aria-label="New Game">
+          <span class="dock-icon" aria-hidden="true">+</span>
+          <span class="dock-label">New</span>
+        </button>
+      </nav>
+    </main>
+  </div>
+
+  <!-- Double-Tap Back Toast -->
+  <div id="backExitToast" class="back-exit-toast" role="status" aria-live="polite" hidden>
+    Press back again to exit
+  </div>
+
+  <!-- Settings / Game Config Drawer Modal -->
+  <div id="optionsModal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h3>Game Settings</h3>
+        <button id="closeOptionsModalBtn" type="button" class="btn btn-ghost btn-xs">✕</button>
+      </div>
+      <div id="optionsModalBody" class="options-modal-body"></div>
+      <div class="modal-footer-actions">
+        <button id="applyOptionsBtn" type="button" class="btn btn-primary">Apply &amp; Restart Match</button>
+        <button id="fullSetupFromModalBtn" type="button" class="btn btn-secondary">Home Screen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Previous Moves Drawer Modal -->
+  <div id="movesModal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-wide">
+      <div class="modal-head">
+        <h3>Previous Moves</h3>
+        <button id="closeMovesModalBtn" type="button" class="btn btn-ghost btn-xs">✕</button>
+      </div>
+      <ol id="modalHistoryList" class="history-list modal-history-list">
+        <li class="history-empty">No moves yet.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Promotion Modal -->
+  <div id="promoModal" class="modal-backdrop" hidden>
+    <div class="modal-card">
+      <h3>Promote Pawn</h3>
+      <div id="promoChoices" class="promo-choices"></div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
