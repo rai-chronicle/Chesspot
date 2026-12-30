@@ -58,6 +58,10 @@
         <div class="landing-intro">
           <h1 id="landingHeading" class="landing-title">Select a time control</h1>
           <p id="landingSummary" class="landing-subtitle">Two Players &middot; Local</p>
+          <button id="hotspotLandingBanner" type="button" class="hotspot-landing-banner" hidden aria-haspopup="dialog" aria-controls="configModal">
+            <span id="hotspotBannerDot" class="mp-dot" aria-hidden="true"></span>
+            <span id="hotspotBannerText">Tap to host or join a hotspot match</span>
+          </button>
         </div>
 
         <!-- 8-Tile Even Timer Grid (Hidden in Solo vs. Engine) -->
@@ -380,9 +384,9 @@
                 <option value="1vbot">Solo vs. Engine</option>
                 <option value="3p">Three Players &middot; Local</option>
                 <option value="4p">Four Players &middot; Local</option>
-                <option value="wifi2">Online Room &middot; Two Players</option>
-                <option value="wifi3">Online Room &middot; Three Players</option>
-                <option value="wifi4">Online Room &middot; Four Players</option>
+                <option value="wifi2">Hotspot / LAN &middot; Two Players</option>
+                <option value="wifi3">Hotspot / LAN &middot; Three Players</option>
+                <option value="wifi4">Hotspot / LAN &middot; Four Players</option>
               </select>
             </div>
 
@@ -424,10 +428,40 @@
         </div>
 
         <div id="mpBox" class="sub-panel" hidden>
+          <div class="mp-role-switch" role="tablist" aria-label="Hotspot role">
+            <button id="mpRoleHostBtn" type="button" class="mp-role-btn is-active" role="tab" aria-selected="true">Host Game</button>
+            <button id="mpRoleJoinBtn" type="button" class="mp-role-btn" role="tab" aria-selected="false">Join Game</button>
+          </div>
+
+          <div id="mpHostPanel" class="hotspot-host-panel">
+            <div class="hotspot-host-actions">
+              <button id="hostServerBtn" type="button" class="btn btn-primary btn-xs">Start Hotspot Server</button>
+              <span id="hostServerStateBadge" class="mp-status">Stopped</span>
+            </div>
+            <div id="hostInfoCard" class="hotspot-host-card" hidden>
+              <div class="hotspot-host-row">
+                <div>
+                  <div class="hotspot-ip-label">Host IP (give to players)</div>
+                  <div id="hostAddressDisplay" class="hotspot-ip-value">192.168.43.1:3000</div>
+                </div>
+                <button id="copyHostIpBtn" type="button" class="btn btn-surface btn-xs">Copy</button>
+              </div>
+              <p id="hostBrowserUrlHint" class="hotspot-hint">No app on a friend's phone? Open http://192.168.43.1:3000 in their browser.</p>
+            </div>
+            <p id="mpHostNote" class="hotspot-hint" hidden>Turn on Mobile Hotspot first (data can be off). In-app hosting runs inside the Android APK; on a browser/PC, run <code>node server.js</code>.</p>
+          </div>
+
+          <div id="mpJoinPanel" class="hotspot-join-panel" hidden>
+            <div class="form-group">
+              <label for="hostAddressInput">Host IP / Server Address</label>
+              <input id="hostAddressInput" type="text" placeholder="e.g. 192.168.43.1" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" />
+            </div>
+          </div>
+
           <div class="form-grid">
             <div class="form-group">
               <label for="roomInput">Room Code</label>
-              <input id="roomInput" type="text" placeholder="e.g. CHESS1" maxlength="12" />
+              <input id="roomInput" type="text" placeholder="e.g. K4P9" maxlength="12" autocapitalize="characters" />
             </div>
             <div class="form-group">
               <label for="seatSelect">Seat</label>
@@ -437,9 +471,13 @@
               </select>
             </div>
           </div>
+
           <div class="mp-actions">
             <button id="joinBtn" type="button" class="btn btn-secondary">Connect to Room</button>
-            <span id="mpStatus" class="mp-status">Ready to connect</span>
+            <span class="mp-status-row">
+              <span id="mpStatusDot" class="mp-dot" aria-hidden="true"></span>
+              <span id="mpStatus" class="mp-status">Ready</span>
+            </span>
           </div>
         </div>
       </fieldset>

@@ -96,9 +96,9 @@
     "1vbot": "Solo vs. Engine",
     "3p": "Three Players · Local",
     "4p": "Four Players · Local",
-    wifi2: "Online Room · Two Players",
-    wifi3: "Online Room · Three Players",
-    wifi4: "Online Room · Four Players",
+    wifi2: "Hotspot / LAN · Two Players",
+    wifi3: "Hotspot / LAN · Three Players",
+    wifi4: "Hotspot / LAN · Four Players",
   };
 
   const MODE_BADGES = {
@@ -106,9 +106,9 @@
     "1vbot": "Solo",
     "3p": "Triad",
     "4p": "Quartet",
-    wifi2: "Online",
-    wifi3: "Online",
-    wifi4: "Online",
+    wifi2: "Hotspot",
+    wifi3: "Hotspot",
+    wifi4: "Hotspot",
   };
 
   const TIMER_LABELS = {
@@ -218,9 +218,25 @@
   const timeControlSelect = safeEl("timeControlSelect");
 
   const mpBox = safeEl("mpBox");
+  const hotspotLandingBanner = safeEl("hotspotLandingBanner");
+  const hotspotBannerDot = safeEl("hotspotBannerDot");
+  const hotspotBannerText = safeEl("hotspotBannerText");
+  const mpRoleHostBtn = safeEl("mpRoleHostBtn");
+  const mpRoleJoinBtn = safeEl("mpRoleJoinBtn");
+  const mpHostPanel = safeEl("mpHostPanel");
+  const mpJoinPanel = safeEl("mpJoinPanel");
+  const hostServerBtn = safeEl("hostServerBtn");
+  const hostServerStateBadge = safeEl("hostServerStateBadge");
+  const hostInfoCard = safeEl("hostInfoCard");
+  const hostAddressDisplay = safeEl("hostAddressDisplay");
+  const copyHostIpBtn = safeEl("copyHostIpBtn");
+  const hostBrowserUrlHint = safeEl("hostBrowserUrlHint");
+  const mpHostNote = safeEl("mpHostNote");
+  const hostAddressInput = safeEl("hostAddressInput");
   const roomInput = safeEl("roomInput");
   const seatSelect = safeEl("seatSelect");
   const joinBtn = safeEl("joinBtn");
+  const mpStatusDot = safeEl("mpStatusDot");
   const mpStatus = safeEl("mpStatus");
 
   const netBadge = safeEl("netBadge");
@@ -977,6 +993,20 @@
   let ws = null;
   let wsSessionId = 0;
   let mySeat = null;
+  const HOTSPOT_HOST_KEY = "chesspot_hotspot_host";
+  const HOTSPOT_ROLE_KEY = "chesspot_hotspot_role";
+  const HOTSPOT_DEFAULT_PORT = 3000;
+  let mpRole = "host"; // "host" | "join"
+  let hotspotServerRunning = false;
+  let hotspotHostInfo = null; // { primaryIp, port, wsUrl, httpUrl, ips }
+  let roomPlayersCount = 0;
+  let roomTakenSeats = [];
+  let currentRoomCode = "";
+  let mpConnectionState = "idle"; // "idle" | "connecting" | "connected" | "error"
+  let mpStatusMessage = "Ready";
+  const DISCONNECT_FORFEIT_MS = 60 * 1000;
+  const disconnectGrace = new Map(); // seat -> expiresAt timestamp (ms)
+  let disconnectTickId = null;
 
   function formatSquareCoord(r, c) {
     if (size === 8) {
@@ -1438,7 +1468,8 @@
       for (const [val, label] of seats) {
         const opt = document.createElement("option");
         opt.value = val;
-        opt.textContent = label;
+        const takenByOther = roomTakenSeats.includes(val) && val !== mySeat;
+        opt.textContent = takenByOther ? `${label} (taken)` : label;
         seatSelect.appendChild(opt);
       }
       if (seats.some(([v]) => v === prevSeat)) {
@@ -1451,6 +1482,7 @@
       rulesetBadge.hidden = !isFourPlayerMode();
       rulesetBadge.textContent = isTeamsMode() ? "Teams" : "Free-for-All";
     }
+    syncHotspotUI();
     syncCustomTimeOption();
     syncTimerGridUI();
     syncGuidingHudVisibility();
@@ -1517,6 +1549,12 @@
       clockIntervalId = null;
     }
     lastTickTime = 0;
+  }
+
+  function resumeClocks() {
+    if (gameOver || !getActiveTimePreset() || clockIntervalId !== null) return;
+    lastTickTime = Date.now();
+    clockIntervalId = setInterval(stepClocks, 100);
   }
 
   function paintClocks() {
@@ -2990,6 +3028,7 @@
 
   function resetMatch() {
     clearBotTimer();
+    clearAllDisconnectGrace();
     selected = null;
     legalMovesForSelected = [];
     lastMove = null;
@@ -3026,6 +3065,8 @@
         }
         botSide = playerSide === "w" ? "b" : "w";
         rotated = playerSide === "b";
+      } else if (isWifiMode()) {
+        rotated = false;
       }
     }
 
@@ -5921,7 +5962,14 @@
       statusText.textContent = customText;
       return;
     }
-    if (isThreePlayerMode() || isFourPlayerMode()) {
+    if (isWifiMode() && !gameOver && disconnectGrace.size > 0) {
+      statusText.textContent = getDisconnectCountdownText();
+      return;
+    }
+    if (isWifiMode() && ws && ws.readyState === WebSocket.OPEN && mySeat && !gameOver) {
+      const turnHint = turn === mySeat ? "Your turn" : "Waiting";
+      statusText.textContent = `${getDisplaySideName(turn)} to move · ${turnHint}`;
+    } else if (isThreePlayerMode() || isFourPlayerMode()) {
       statusText.textContent = `${getDisplaySideName(turn)} to move`;
     } else {
       statusText.textContent = `${getDisplaySideName(turn)} to move`;
@@ -6836,8 +6884,416 @@
     return false;
   }
 
+  function getHotspotPlugin() {
+    if (typeof window === "undefined") return null;
+    return window.Capacitor?.Plugins?.ChesspotHotspot || null;
+  }
+
+  function generateRoomCode() {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 4; i++) {
+      code += alphabet[Math.floor(Math.random() * alphabet.length)];
+    }
+    return code;
+  }
+
+  function ensureRoomCode() {
+    const existing = (roomInput?.value || "").trim().toUpperCase();
+    if (existing) return existing;
+    const generated = generateRoomCode();
+    if (roomInput) roomInput.value = generated;
+    return generated;
+  }
+
+  function getSavedHotspotHost() {
+    if (typeof localStorage === "undefined") return "";
+    try {
+      return (localStorage.getItem(HOTSPOT_HOST_KEY) || "").trim();
+    } catch {
+      return "";
+    }
+  }
+
+  function saveHotspotHost(val) {
+    if (typeof localStorage === "undefined") return;
+    try {
+      localStorage.setItem(HOTSPOT_HOST_KEY, String(val || "").trim());
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function normalizeWsUrl(rawInput) {
+    const trimmed = String(rawInput || "").trim();
+    if (!trimmed) {
+      if (typeof location !== "undefined" && /^https?:$/.test(location.protocol)) {
+        const isLocalBundled =
+          location.hostname === "localhost" ||
+          location.hostname === "127.0.0.1" ||
+          location.hostname === "";
+        if (!isLocalBundled || !getHotspotPlugin()) {
+          const proto = location.protocol === "https:" ? "wss:" : "ws:";
+          return `${proto}//${location.host}`;
+        }
+      }
+      return `ws://192.168.43.1:${HOTSPOT_DEFAULT_PORT}`;
+    }
+
+    if (/^wss?:\/\//i.test(trimmed)) {
+      return trimmed.replace(/\/+$/, "");
+    }
+    if (/^https?:\/\//i.test(trimmed)) {
+      return trimmed.replace(/^http/i, "ws").replace(/\/+$/, "");
+    }
+    // Strip accidental path/trailing slash and append default port if omitted.
+    const hostPart = trimmed.split("/")[0].trim();
+    if (!hostPart) return `ws://192.168.43.1:${HOTSPOT_DEFAULT_PORT}`;
+    const hasPort = /:\d+$/.test(hostPart);
+    return `ws://${hasPort ? hostPart : `${hostPart}:${HOTSPOT_DEFAULT_PORT}`}`;
+  }
+
+  function setMpStatus(text, kind = "idle") {
+    mpStatusMessage = text;
+    mpConnectionState = kind;
+    if (mpStatus) mpStatus.textContent = text;
+    const applyDot = (dot) => {
+      if (!dot) return;
+      dot.classList.toggle("is-connecting", kind === "connecting");
+      dot.classList.toggle("is-connected", kind === "connected");
+      dot.classList.toggle("is-error", kind === "error");
+    };
+    applyDot(mpStatusDot);
+    applyDot(hotspotBannerDot);
+    syncHotspotLandingBanner();
+  }
+
+  function syncHotspotLandingBanner() {
+    if (!hasDom || !hotspotLandingBanner) return;
+    const show = isWifiMode();
+    hotspotLandingBanner.hidden = !show;
+    if (!show) return;
+
+    const isConnected = Boolean(ws && ws.readyState === WebSocket.OPEN);
+    let label = "Tap to host or join a hotspot match";
+    if (hotspotServerRunning && hotspotHostInfo) {
+      const count = roomPlayersCount || (isConnected ? 1 : 0);
+      const roomTag = currentRoomCode ? ` · Room ${currentRoomCode}` : "";
+      label = `Hosting ${hotspotHostInfo.primaryIp}:${hotspotHostInfo.port}${roomTag} · ${count} connected`;
+    } else if (isConnected) {
+      const seatName = mySeat ? getDisplaySideName(mySeat) : "Joined";
+      const roomTag = currentRoomCode ? `Room ${currentRoomCode}` : "Connected";
+      label = `${roomTag} · ${seatName} · ${roomPlayersCount || 1} connected`;
+    } else if (mpConnectionState === "connecting") {
+      label = mpStatusMessage || "Connecting to hotspot room...";
+    } else if (mpConnectionState === "error") {
+      label = mpStatusMessage || "Hotspot disconnected · Tap to reconnect";
+    }
+    if (hotspotBannerText) hotspotBannerText.textContent = label;
+  }
+
+  function syncHotspotUI() {
+    if (!hasDom) return;
+    const isHost = mpRole === "host";
+    const plugin = getHotspotPlugin();
+    const isConnected = Boolean(ws && ws.readyState === WebSocket.OPEN);
+
+    if (mpRoleHostBtn) {
+      mpRoleHostBtn.classList.toggle("is-active", isHost);
+      mpRoleHostBtn.setAttribute("aria-selected", String(isHost));
+    }
+    if (mpRoleJoinBtn) {
+      mpRoleJoinBtn.classList.toggle("is-active", !isHost);
+      mpRoleJoinBtn.setAttribute("aria-selected", String(!isHost));
+    }
+    if (mpHostPanel) mpHostPanel.hidden = !isHost;
+    if (mpJoinPanel) mpJoinPanel.hidden = isHost;
+
+    if (hostServerBtn) {
+      if (hotspotServerRunning) {
+        hostServerBtn.textContent = "Stop Hotspot Server";
+        hostServerBtn.classList.remove("btn-primary");
+        hostServerBtn.classList.add("btn-secondary");
+      } else {
+        hostServerBtn.textContent = "Start Hotspot Server";
+        hostServerBtn.classList.add("btn-primary");
+        hostServerBtn.classList.remove("btn-secondary");
+      }
+    }
+
+    if (hostServerStateBadge) {
+      hostServerStateBadge.textContent = hotspotServerRunning
+        ? `Running · ${roomPlayersCount || 0} connected`
+        : "Stopped";
+    }
+
+    if (hostInfoCard) {
+      const showCard = Boolean(hotspotServerRunning && hotspotHostInfo);
+      hostInfoCard.hidden = !showCard;
+      if (showCard && hotspotHostInfo) {
+        if (hostAddressDisplay) {
+          hostAddressDisplay.textContent = `${hotspotHostInfo.primaryIp}:${hotspotHostInfo.port}`;
+        }
+        if (hostBrowserUrlHint) {
+          hostBrowserUrlHint.textContent = `No app on a friend's phone? Open ${hotspotHostInfo.httpUrl} in their browser.`;
+        }
+      }
+    }
+
+    if (mpHostNote) {
+      mpHostNote.hidden = !isHost || Boolean(plugin && hotspotServerRunning);
+      if (isHost) {
+        mpHostNote.textContent = plugin
+          ? "Turn on Mobile Hotspot first (mobile data can be off), then tap Start Hotspot Server."
+          : "Turn on Mobile Hotspot first. In-app hosting runs inside the Android APK; on a browser/PC, run node server.js and use Connect to Room.";
+      }
+    }
+
+    if (joinBtn) {
+      if (isConnected) {
+        joinBtn.textContent = "Disconnect";
+      } else if (isHost && hotspotServerRunning) {
+        joinBtn.textContent = "Reconnect as Host";
+      } else {
+        joinBtn.textContent = "Connect to Room";
+      }
+    }
+
+    if (mpStatus) mpStatus.textContent = mpStatusMessage;
+    syncHotspotLandingBanner();
+  }
+
+  function setMpRole(nextRole) {
+    mpRole = nextRole === "join" ? "join" : "host";
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(HOTSPOT_ROLE_KEY, mpRole);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    if (mpRole === "host") {
+      ensureRoomCode();
+    } else if (hostAddressInput && !hostAddressInput.value.trim()) {
+      const saved = getSavedHotspotHost();
+      if (saved) hostAddressInput.value = saved;
+    }
+    syncHotspotUI();
+  }
+
+  function applyRemoteTimePreset(timeKey, remoteCustom) {
+    if (
+      remoteCustom &&
+      Number.isInteger(remoteCustom.minutes) &&
+      remoteCustom.minutes >= 1 &&
+      remoteCustom.minutes <= 180 &&
+      Number.isInteger(remoteCustom.incSec) &&
+      remoteCustom.incSec >= 0 &&
+      remoteCustom.incSec <= 60
+    ) {
+      customTimeConfig = { minutes: remoteCustom.minutes, incSec: remoteCustom.incSec };
+      syncCustomTimeOption();
+    }
+    if (typeof timeKey === "string" && timeKey) {
+      activeTimeKey = timeKey;
+      if (timeControlSelect) timeControlSelect.value = timeKey;
+    }
+  }
+
+  function broadcastStartMatch() {
+    if (!isWifiMode() || !ws || ws.readyState !== WebSocket.OPEN) return;
+    ws.send(
+      JSON.stringify({
+        type: "start_match",
+        mode,
+        ruleset: fourPlayerVariant,
+        timeKey: timeControlSelect?.value || activeTimeKey,
+        customTime: activeTimeKey === "custom" ? { ...customTimeConfig } : null,
+      })
+    );
+  }
+
+  async function startHotspotServer() {
+    const plugin = getHotspotPlugin();
+    const room = ensureRoomCode();
+    if (!plugin) {
+      // Browser/desktop fallback: connect directly to the serving Node server.
+      connectWifiRoom(`ws://${location.host}`);
+      return;
+    }
+
+    setMpStatus("Starting hotspot server...", "connecting");
+    try {
+      const status = await plugin.startServer({ port: HOTSPOT_DEFAULT_PORT });
+      hotspotServerRunning = Boolean(status?.running);
+      hotspotHostInfo = status || {
+        primaryIp: "192.168.43.1",
+        port: HOTSPOT_DEFAULT_PORT,
+        wsUrl: `ws://192.168.43.1:${HOTSPOT_DEFAULT_PORT}`,
+        httpUrl: `http://192.168.43.1:${HOTSPOT_DEFAULT_PORT}`,
+        ips: [],
+      };
+      syncHotspotUI();
+      // Host connects over loopback so it never depends on hotspot hairpin routing.
+      connectWifiRoom(`ws://127.0.0.1:${hotspotHostInfo.port}`);
+      if (roomInput) roomInput.value = room;
+    } catch (err) {
+      hotspotServerRunning = false;
+      hotspotHostInfo = null;
+      const msg = err?.message || "Could not start hotspot server.";
+      setMpStatus(msg, "error");
+      syncHotspotUI();
+    }
+  }
+
+  async function stopHotspotServer() {
+    closeSocketSafely();
+    const plugin = getHotspotPlugin();
+    if (plugin) {
+      try {
+        await plugin.stopServer();
+      } catch {
+        // Ignore stop errors
+      }
+    }
+    hotspotServerRunning = false;
+    hotspotHostInfo = null;
+    roomPlayersCount = 0;
+    roomTakenSeats = [];
+    currentRoomCode = "";
+    mySeat = null;
+    setMpStatus("Hotspot server stopped", "idle");
+    syncConfigUI();
+  }
+
+  function isInActiveMatchScreen() {
+    return Boolean(hasDom && matchScreen && matchScreen.classList.contains("is-active"));
+  }
+
+  function clearDisconnectGrace(seat) {
+    if (!seat || !disconnectGrace.has(seat)) return false;
+    disconnectGrace.delete(seat);
+    if (disconnectGrace.size === 0 && disconnectTickId !== null) {
+      clearInterval(disconnectTickId);
+      disconnectTickId = null;
+    }
+    return true;
+  }
+
+  function clearAllDisconnectGrace() {
+    disconnectGrace.clear();
+    if (disconnectTickId !== null) {
+      clearInterval(disconnectTickId);
+      disconnectTickId = null;
+    }
+  }
+
+  function getDisconnectCountdownText() {
+    const now = Date.now();
+    const parts = [];
+    for (const [seat, expiresAt] of disconnectGrace.entries()) {
+      const remMs = Math.max(0, expiresAt - now);
+      parts.push(`${getDisplaySideName(seat)} left · Auto-win in ${formatDuration(remMs)}`);
+    }
+    return parts.join(" | ");
+  }
+
+  function forfeitDisconnectedSeat(seat) {
+    clearDisconnectGrace(seat);
+    if (gameOver || !isWifiMode() || !isInActiveMatchScreen()) return;
+    if (!isSeatValidForCurrentMode(seat) || seat === mySeat) return;
+
+    if (isThreePlayerMode()) {
+      if (eliminated3p[seat]) return;
+      eliminatePlayer3p(seat, "disconnected");
+      const remaining = getActivePlayers3p();
+      if (remaining.length === 1) {
+        conclude3pLastPlayerWin(remaining[0], seat, "opponent disconnected (1 min timeout)");
+      } else if (!gameOver && turn === seat) {
+        turn = nextActiveSide3p(seat);
+        updateStatus(`${getDisplaySideName(seat)} forfeited. ${getDisplaySideName(turn)} to move`);
+      }
+      renderHistory();
+      renderScores3p();
+      paintClocks();
+      render();
+      return;
+    }
+
+    if (isFourPlayerMode()) {
+      if (eliminated4p[seat]) return;
+      handleResignation4p(seat);
+      if (gameOver) {
+        updateStatus(`${getDisplaySideName(seat)} left (1 min timeout). Match over.`);
+      }
+      renderHistory();
+      renderScores4p();
+      paintClocks();
+      render();
+      return;
+    }
+
+    const winner = seat === "w" ? "b" : "w";
+    gameOver = true;
+    winnerSide = winner;
+    clearAllDisconnectGrace();
+    stopClocks();
+    moveHistory.push(`${getDisplaySideName(seat)} disconnected (forfeit)`);
+    updateStatus(`${getDisplaySideName(seat)} left. ${getDisplaySideName(winner)} wins!`);
+    playSound("checkmate");
+    renderHistory();
+    paintClocks();
+    render();
+    showGameOverPopup({
+      reason: "Disconnect Forfeit",
+      title: `${getDisplaySideName(winner)} Wins`,
+      summary: `${getDisplaySideName(seat)} left and did not reconnect within 1 minute.`,
+    });
+  }
+
+  function updateDisconnectCountdowns() {
+    if (gameOver || !isWifiMode() || !isInActiveMatchScreen()) {
+      clearAllDisconnectGrace();
+      return;
+    }
+    const now = Date.now();
+    const expired = [];
+    for (const [seat, expiresAt] of disconnectGrace.entries()) {
+      if (now >= expiresAt) expired.push(seat);
+    }
+    for (const seat of expired) {
+      forfeitDisconnectedSeat(seat);
+    }
+    if (!gameOver && disconnectGrace.size > 0) {
+      updateStatus();
+    } else if (disconnectGrace.size === 0 && disconnectTickId !== null) {
+      clearInterval(disconnectTickId);
+      disconnectTickId = null;
+    }
+  }
+
+  function startDisconnectGrace(seat) {
+    if (!isWifiMode() || !isInActiveMatchScreen() || gameOver) return;
+    if (!seat || seat === mySeat || !isSeatValidForCurrentMode(seat)) return;
+    if (isThreePlayerMode() && eliminated3p[seat]) return;
+    if (isFourPlayerMode() && eliminated4p[seat]) return;
+    if (disconnectGrace.has(seat)) return;
+
+    disconnectGrace.set(seat, Date.now() + DISCONNECT_FORFEIT_MS);
+    if (!isThreePlayerMode() && !isFourPlayerMode()) {
+      stopClocks();
+    }
+    updateStatus();
+    if (disconnectTickId === null) {
+      disconnectTickId = setInterval(updateDisconnectCountdowns, 500);
+    }
+  }
+
   function closeSocketSafely() {
     wsSessionId += 1;
+    clearAllDisconnectGrace();
+    roomPlayersCount = 0;
+    roomTakenSeats = [];
     if (ws) {
       const activeWs = ws;
       ws = null;
@@ -6849,31 +7305,75 @@
     }
   }
 
-  function connectWifiRoom() {
-    if (!hasDom || typeof WebSocket === "undefined" || typeof location === "undefined") return;
-    const room = (roomInput?.value || "").trim().toUpperCase();
+  function refreshSeatSelectLabels() {
+    if (!seatSelect) return;
+    const seats = isThreePlayerMode()
+      ? [
+          ["gold", "Gold"],
+          ["azure", "Azure"],
+          ["crimson", "Crimson"],
+        ]
+      : isFourPlayerMode()
+        ? [
+            ["r", "Red"],
+            ["b", "Blue"],
+            ["y", "Yellow"],
+            ["g", "Green"],
+          ]
+        : [
+            ["w", "White"],
+            ["b", "Black"],
+          ];
+    const prev = seatSelect.value;
+    seatSelect.innerHTML = "";
+    for (const [val, label] of seats) {
+      const opt = document.createElement("option");
+      opt.value = val;
+      const takenByOther = roomTakenSeats.includes(val) && val !== mySeat;
+      opt.textContent = takenByOther ? `${label} (taken)` : label;
+      seatSelect.appendChild(opt);
+    }
+    if (seats.some(([v]) => v === prev)) {
+      seatSelect.value = prev;
+    }
+  }
+
+  function connectWifiRoom(explicitWsUrl) {
+    if (!hasDom || typeof WebSocket === "undefined") return;
+    const room = ensureRoomCode();
     if (!room) {
-      if (mpStatus) mpStatus.textContent = "Enter a room code first.";
+      setMpStatus("Enter a room code first.", "error");
       return;
     }
     const chosenSeat = seatSelect?.value;
     if (!isSeatValidForCurrentMode(chosenSeat)) {
-      if (mpStatus) mpStatus.textContent = "Select a valid seat for this mode.";
+      setMpStatus("Select a valid seat for this mode.", "error");
       return;
+    }
+
+    let url = typeof explicitWsUrl === "string" ? explicitWsUrl.trim() : "";
+    if (!url) {
+      if (mpRole === "host" && hotspotServerRunning && hotspotHostInfo) {
+        url = `ws://127.0.0.1:${hotspotHostInfo.port}`;
+      } else if (mpRole === "join") {
+        const rawHost = hostAddressInput?.value?.trim() || "";
+        if (rawHost) saveHotspotHost(rawHost);
+        url = normalizeWsUrl(rawHost);
+      } else {
+        url = normalizeWsUrl("");
+      }
     }
 
     closeSocketSafely();
     const sessionId = wsSessionId;
     mySeat = chosenSeat;
-    const proto = location.protocol === "https:" ? "wss:" : "ws:";
-    const url = `${proto}//${location.host}`;
+    currentRoomCode = room;
 
     try {
       const socket = new WebSocket(url);
       ws = socket;
-      if (mpStatus) {
-        mpStatus.textContent = `Connecting to ${room} as ${getDisplaySideName(mySeat)}...`;
-      }
+      setMpStatus(`Connecting to ${room} as ${getDisplaySideName(mySeat)}...`, "connecting");
+      syncHotspotUI();
 
       socket.addEventListener("open", () => {
         if (sessionId !== wsSessionId || ws !== socket) return;
@@ -6898,22 +7398,69 @@
         }
         if (msg.type === "joined") {
           mySeat = msg.seat || mySeat;
-          if (mpStatus) {
-            const countText =
-              typeof msg.players === "number" ? ` · ${msg.players} connected` : "";
-            mpStatus.textContent = `Connected to ${room} (${getDisplaySideName(mySeat)})${countText}`;
+          roomPlayersCount = typeof msg.players === "number" ? msg.players : 1;
+          roomTakenSeats = Array.isArray(msg.seats) ? msg.seats : mySeat ? [mySeat] : [];
+          if (msg.mode && modeSelect && msg.mode !== mode && msg.mode.startsWith("wifi")) {
+            mode = msg.mode;
+            modeSelect.value = msg.mode;
           }
-        } else if (msg.type === "peer_joined") {
-          if (mpStatus && mySeat) {
-            const countText =
-              typeof msg.players === "number" ? ` · ${msg.players} connected` : "";
-            mpStatus.textContent = `Connected to ${room} (${getDisplaySideName(mySeat)})${countText}`;
+          if (msg.ruleset === "ffa" || msg.ruleset === "teams") {
+            fourPlayerVariant = msg.ruleset;
+            if (fourPlayerVariantSelect) fourPlayerVariantSelect.value = fourPlayerVariant;
           }
+          const seatNames = roomTakenSeats.map((s) => getDisplaySideName(s)).join(", ");
+          const countText = ` · ${roomPlayersCount} connected${seatNames ? ` (${seatNames})` : ""}`;
+          setMpStatus(`Room ${room} · You: ${getDisplaySideName(mySeat)}${countText}`, "connected");
+          refreshSeatSelectLabels();
+          syncHotspotUI();
+        } else if (msg.type === "peer_joined" || msg.type === "peer_left") {
+          if (typeof msg.players === "number") roomPlayersCount = msg.players;
+          if (Array.isArray(msg.seats)) roomTakenSeats = msg.seats;
+          refreshSeatSelectLabels();
+          if (msg.type === "peer_left" && msg.seat) {
+            startDisconnectGrace(msg.seat);
+          } else if (msg.type === "peer_joined" && msg.seat) {
+            const wasWaiting = clearDisconnectGrace(msg.seat);
+            if (wasWaiting && !gameOver) {
+              if (disconnectGrace.size === 0 && !isThreePlayerMode() && !isFourPlayerMode()) {
+                resumeClocks();
+              }
+              updateStatus();
+            }
+          }
+          if (mySeat) {
+            const seatNames = roomTakenSeats.map((s) => getDisplaySideName(s)).join(", ");
+            const countText = ` · ${roomPlayersCount} connected${seatNames ? ` (${seatNames})` : ""}`;
+            const eventNote = msg.type === "peer_left" && msg.seat
+              ? ` · ${getDisplaySideName(msg.seat)} left`
+              : "";
+            setMpStatus(`Room ${room} · You: ${getDisplaySideName(mySeat)}${countText}${eventNote}`, "connected");
+          }
+          syncHotspotUI();
         } else if (msg.type === "seat_taken") {
           mySeat = null;
-          if (mpStatus) {
-            mpStatus.textContent = `Seat ${getDisplaySideName(msg.seat)} is already taken in room ${room}.`;
+          if (typeof msg.players === "number") roomPlayersCount = msg.players;
+          if (Array.isArray(msg.seats)) roomTakenSeats = msg.seats;
+          refreshSeatSelectLabels();
+          setMpStatus(
+            `Seat ${getDisplaySideName(msg.seat)} is already taken in room ${room}.`,
+            "error"
+          );
+          syncHotspotUI();
+        } else if (msg.type === "start_match") {
+          if (msg.mode && modeSelect && msg.mode.startsWith("wifi")) {
+            mode = msg.mode;
+            modeSelect.value = msg.mode;
           }
+          if (msg.ruleset === "ffa" || msg.ruleset === "teams") {
+            fourPlayerVariant = msg.ruleset;
+            if (fourPlayerVariantSelect) fourPlayerVariantSelect.value = fourPlayerVariant;
+          }
+          applyRemoteTimePreset(msg.timeKey, msg.customTime);
+          closeAllModalSheets();
+          syncConfigUI();
+          showScreen("match");
+          resetMatch();
         } else if (msg.type === "move" && msg.move) {
           if (msg.seat && !isSeatValidForCurrentMode(msg.seat)) return;
           if (isThreePlayerMode()) {
@@ -6966,19 +7513,36 @@
           if (msg.ruleset === "ffa" || msg.ruleset === "teams") {
             fourPlayerVariant = msg.ruleset;
             if (fourPlayerVariantSelect) fourPlayerVariantSelect.value = fourPlayerVariant;
-            syncConfigUI();
           }
+          if (msg.timeKey) {
+            applyRemoteTimePreset(msg.timeKey, msg.customTime);
+          }
+          syncConfigUI();
           resetMatch();
         }
+      });
+
+      socket.addEventListener("error", () => {
+        if (sessionId !== wsSessionId || ws !== socket) return;
+        setMpStatus("Could not reach host IP. Check hotspot connection.", "error");
+        syncHotspotUI();
       });
 
       socket.addEventListener("close", () => {
         if (sessionId !== wsSessionId || ws !== socket) return;
         ws = null;
-        if (mpStatus) mpStatus.textContent = "Disconnected from room.";
+        roomPlayersCount = 0;
+        roomTakenSeats = [];
+        refreshSeatSelectLabels();
+        if (mpConnectionState !== "error") {
+          setMpStatus("Disconnected from room.", "idle");
+        }
+        syncHotspotUI();
       });
-    } catch {
-      if (mpStatus) mpStatus.textContent = "Could not connect WebSocket.";
+    } catch (err) {
+      const detail = err && (err.message || err.name) ? ` (${err.message || err.name})` : "";
+      setMpStatus(`Could not connect — check the Host IP.${detail}`, "error");
+      syncHotspotUI();
     }
   }
 
@@ -7044,7 +7608,15 @@
   function triggerNewGameAction() {
     resetMatch();
     if (isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ type: "restart", mode, ruleset: fourPlayerVariant }));
+      ws.send(
+        JSON.stringify({
+          type: "restart",
+          mode,
+          ruleset: fourPlayerVariant,
+          timeKey: timeControlSelect?.value || activeTimeKey,
+          customTime: activeTimeKey === "custom" ? { ...customTimeConfig } : null,
+        })
+      );
     }
   }
 
@@ -7052,6 +7624,15 @@
     stopClocks();
     clearBotTimer();
     closeSocketSafely();
+    const plugin = getHotspotPlugin();
+    if (plugin && hotspotServerRunning) {
+      try {
+        plugin.stopServer();
+      } catch {
+        // Ignore teardown errors
+      }
+      hotspotServerRunning = false;
+    }
     hideBackExitToast();
   }
 
@@ -7081,11 +7662,22 @@
       syncConfigUI();
       showScreen("match");
       resetMatch();
+      if (isWifiMode()) {
+        broadcastStartMatch();
+      }
     };
 
     const goToSetup = () => {
+      const leavingActiveOnlineMatch = isWifiMode() && isInActiveMatchScreen() && !gameOver;
       stopClocks();
       clearBotTimer();
+      clearAllDisconnectGrace();
+      if (leavingActiveOnlineMatch && ws) {
+        closeSocketSafely();
+        mySeat = null;
+        setMpStatus("Left the match.", "idle");
+        syncHotspotUI();
+      }
       closeAllModalSheets();
       showScreen("config");
     };
@@ -7365,7 +7957,72 @@
     });
     botSideSelect?.addEventListener("change", syncConfigUI);
 
-    joinBtn?.addEventListener("click", connectWifiRoom);
+    // Restore saved Hotspot role and host IP
+    try {
+      const savedRole = localStorage?.getItem(HOTSPOT_ROLE_KEY);
+      if (savedRole === "join" || savedRole === "host") mpRole = savedRole;
+    } catch {
+      // Ignore storage errors
+    }
+    if (hostAddressInput && !hostAddressInput.value.trim()) {
+      const savedHost = getSavedHotspotHost();
+      if (savedHost) hostAddressInput.value = savedHost;
+    }
+    ensureRoomCode();
+    syncHotspotUI();
+
+    hotspotLandingBanner?.addEventListener("click", openConfigSheet);
+    mpRoleHostBtn?.addEventListener("click", () => setMpRole("host"));
+    mpRoleJoinBtn?.addEventListener("click", () => setMpRole("join"));
+    hostAddressInput?.addEventListener("input", () => {
+      saveHotspotHost(hostAddressInput.value);
+    });
+    roomInput?.addEventListener("input", () => {
+      const upper = roomInput.value.toUpperCase();
+      if (roomInput.value !== upper) roomInput.value = upper;
+    });
+    hostServerBtn?.addEventListener("click", () => {
+      if (hotspotServerRunning) {
+        stopHotspotServer();
+      } else {
+        startHotspotServer();
+      }
+    });
+    copyHostIpBtn?.addEventListener("click", async () => {
+      if (!hotspotHostInfo) return;
+      const value = `${hotspotHostInfo.primaryIp}:${hotspotHostInfo.port}`;
+      try {
+        if (navigator?.clipboard?.writeText) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = value;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        copyHostIpBtn.textContent = "Copied";
+        setTimeout(() => {
+          if (copyHostIpBtn) copyHostIpBtn.textContent = "Copy";
+        }, 1600);
+      } catch {
+        copyHostIpBtn.textContent = value;
+      }
+    });
+
+    joinBtn?.addEventListener("click", () => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        closeSocketSafely();
+        mySeat = null;
+        setMpStatus("Disconnected from room.", "idle");
+        syncHotspotUI();
+        return;
+      }
+      connectWifiRoom();
+    });
 
     startMatchBtn?.addEventListener("click", launchMatchNow);
 

@@ -691,12 +691,151 @@ input:focus-visible {
   border: 1px solid var(--border-subtle);
 }
 
+.mp-role-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 12px;
+}
+
+.mp-role-btn {
+  border: 0;
+  border-radius: 7px;
+  padding: 7px 10px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+
+.mp-role-btn.is-active {
+  background: var(--bg-surface);
+  color: var(--accent, #c9a25e);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+
+.hotspot-host-panel,
+.hotspot-join-panel {
+  margin-bottom: 12px;
+}
+
+.hotspot-host-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hotspot-host-card {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-input);
+  border: 1px solid rgba(201, 162, 94, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hotspot-host-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.hotspot-ip-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.hotspot-ip-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.hotspot-hint {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
 .mp-actions {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-top: 12px;
   flex-wrap: wrap;
+}
+
+.mp-status-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.mp-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.65);
+  flex-shrink: 0;
+}
+
+.mp-dot.is-connecting {
+  background: #eab308;
+  box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.22);
+}
+
+.mp-dot.is-connected {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.22);
+}
+
+.mp-dot.is-error {
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+}
+
+.hotspot-landing-banner {
+  margin: 12px auto 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 162, 94, 0.42);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  max-width: min(100%, 440px);
+  transition: border-color 140ms ease, transform 140ms ease;
+}
+
+.hotspot-landing-banner:hover {
+  border-color: rgba(201, 162, 94, 0.78);
+  transform: translateY(-1px);
+}
+
+.hotspot-landing-banner[hidden] {
+  display: none !important;
 }
 
 .mp-status,
