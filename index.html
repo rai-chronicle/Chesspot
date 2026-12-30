@@ -42,26 +42,6 @@
       </div>
 
       <div id="matchHeaderActions" class="header-actions" hidden>
-        <button id="flipBtn" type="button" class="btn btn-surface btn-icon-text" aria-label="Flip board" title="Flip Board">
-          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="17 1 21 5 17 9"></polyline>
-            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
-            <polyline points="7 23 3 19 7 15"></polyline>
-            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
-          </svg>
-          <span>Flip</span>
-        </button>
-        <button id="statusMovesBtn" type="button" class="btn btn-surface btn-icon-text" aria-haspopup="dialog" aria-controls="movesModal" aria-label="Move history" title="Move History">
-          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="8" y1="6" x2="21" y2="6"></line>
-            <line x1="8" y1="12" x2="21" y2="12"></line>
-            <line x1="8" y1="18" x2="21" y2="18"></line>
-            <line x1="3" y1="6" x2="3.01" y2="6"></line>
-            <line x1="3" y1="12" x2="3.01" y2="12"></line>
-            <line x1="3" y1="18" x2="3.01" y2="18"></line>
-          </svg>
-          <span>Moves</span>
-        </button>
         <button id="matchSettingsHeaderBtn" type="button" class="btn btn-surface btn-icon-text" aria-haspopup="dialog" aria-controls="preferencesModal">
           <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
@@ -118,14 +98,57 @@
           </div>
         </section>
 
-        <!-- Minimal Solo Launch Panel (Shown only in Solo vs. Engine) -->
-        <section id="soloLaunchSection" class="solo-section" aria-label="Solo Match Launch" hidden>
-          <p id="soloMetaText" class="solo-meta">Playing White &middot; 1100 Elo</p>
-          <button id="soloStartTriggerBtn" type="button" class="btn btn-primary btn-lg solo-start-btn">Begin Match</button>
+        <!-- 8-Tile Even Elo Grid (Shown only in Solo vs. Engine) -->
+        <section id="soloLaunchSection" class="timer-section" aria-label="Engine Strength" hidden>
+          <div id="eloGrid" class="timer-grid elo-grid" role="group" aria-label="Select engine Elo">
+            <button type="button" class="timer-tile" data-elo="600" style="--tile-idx: 0">
+              <span class="timer-value">600</span>
+              <span class="timer-label">Elo</span>
+            </button>
+            <button type="button" class="timer-tile" data-elo="800" style="--tile-idx: 1">
+              <span class="timer-value">800</span>
+              <span class="timer-label">Elo</span>
+            </button>
+            <button type="button" class="timer-tile" data-elo="1000" style="--tile-idx: 2">
+              <span class="timer-value">1000</span>
+              <span class="timer-label">Elo</span>
+            </button>
+            <button type="button" class="timer-tile is-selected" data-elo="1100" style="--tile-idx: 3">
+              <span class="timer-value">1100</span>
+              <span class="timer-label">Elo</span>
+            </button>
+            <button type="button" class="timer-tile" data-elo="1300" style="--tile-idx: 4">
+              <span class="timer-value">1300</span>
+              <span class="timer-label">Elo</span>
+            </button>
+            <button type="button" class="timer-tile" data-elo="1500" style="--tile-idx: 5">
+              <span class="timer-value">1500</span>
+              <span class="timer-label">Elo</span>
+            </button>
+            <button type="button" class="timer-tile" data-elo="1700" style="--tile-idx: 6">
+              <span class="timer-value">1700</span>
+              <span class="timer-label">Elo</span>
+            </button>
+            <button type="button" class="timer-tile" data-elo="1900" style="--tile-idx: 7">
+              <span class="timer-value">1900</span>
+              <span class="timer-label">Elo</span>
+            </button>
+          </div>
         </section>
 
         <div class="landing-foot">
           <button id="openConfigInlineBtn" type="button" class="config-trigger-link" aria-haspopup="dialog" aria-controls="configModal">
+            <svg class="ui-icon-sm config-trigger-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
             <span>Adjust mode</span>
             <svg class="ui-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="9 18 15 12 9 6"></polyline>
@@ -288,12 +311,12 @@
 
       <!-- Bottom Action Dock -->
       <nav id="bottomDock" class="bottom-dock" aria-label="Match Controls">
-        <button id="dockOptionsBtn" type="button" class="dock-btn" aria-label="Match Settings" title="Match Settings">
+        <button id="dockOptionsBtn" type="button" class="dock-btn" aria-label="Match Settings" title="Settings">
           <svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
-          <span class="dock-label">Match</span>
+          <span class="dock-label">Settings</span>
         </button>
         <button id="dockMovesBtn" type="button" class="dock-btn" aria-label="Undo last move" title="Undo" disabled>
           <svg class="dock-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -394,13 +417,8 @@
               <select id="botSideSelect">
                 <option value="w">White</option>
                 <option value="b">Black</option>
+                <option value="random">Random</option>
               </select>
-            </div>
-            <div class="form-group">
-              <label for="eloSlider">
-                Engine Strength: <strong id="eloValue">1100</strong> Elo
-              </label>
-              <input id="eloSlider" type="range" min="600" max="1900" step="50" value="1100" />
             </div>
           </div>
         </div>
@@ -457,13 +475,6 @@
               <option value="dark">Dark Theme</option>
               <option value="light">Light Theme</option>
             </select>
-          </div>
-          <div class="form-group">
-            <span class="field-label">Controls</span>
-            <label class="checkbox-label" for="doubleTapExitToggle">
-              <input id="doubleTapExitToggle" type="checkbox" checked />
-              <span>Require double-tap back button to exit on mobile</span>
-            </label>
           </div>
         </div>
       </div>
@@ -542,7 +553,7 @@
       </dl>
 
       <p id="confirmOnlineHint" class="confirm-hint" hidden>
-        Open Adjust mode to connect to a room before starting, or continue locally.
+        Open Settings to connect to a room before starting, or continue locally.
       </p>
 
       <div class="modal-footer-actions">
@@ -596,6 +607,21 @@
       <div class="modal-footer-actions">
         <button id="cancelResignBtn" type="button" class="btn btn-ghost">Cancel</button>
         <button id="confirmResignBtn" type="button" class="btn btn-danger">Resign</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exit / Leave Confirmation Popup -->
+  <div id="confirmExitModal" class="modal-backdrop is-centered" role="dialog" aria-modal="true" aria-labelledby="confirmExitTitle" hidden>
+    <div class="modal-card confirm-card">
+      <div class="modal-head">
+        <h3 id="confirmExitTitle">Exit Chesspot?</h3>
+        <button id="closeConfirmExitBtn" type="button" class="btn btn-ghost btn-xs icon-close-btn" aria-label="Close confirmation">✕</button>
+      </div>
+      <p id="confirmExitText" class="confirm-body-text">Are you sure you want to exit the app?</p>
+      <div class="modal-footer-actions">
+        <button id="cancelExitBtn" type="button" class="btn btn-ghost">Stay</button>
+        <button id="confirmExitBtn" type="button" class="btn btn-danger">Exit</button>
       </div>
     </div>
   </div>

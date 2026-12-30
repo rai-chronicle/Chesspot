@@ -542,26 +542,47 @@ input:focus-visible {
 .landing-foot {
   display: flex;
   justify-content: center;
+  margin-top: 6px;
 }
 
 .config-trigger-link {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  font-weight: 500;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 22px;
+  border: 1px solid var(--border-accent);
+  border-radius: 999px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  box-shadow: var(--shadow-tile);
   cursor: pointer;
-  transition: color 180ms var(--ease-out-quint), background-color 180ms var(--ease-out-quint);
+  transition:
+    transform 180ms var(--ease-out-quint),
+    color 180ms var(--ease-out-quint),
+    border-color 180ms var(--ease-out-quint),
+    background-color 180ms var(--ease-out-quint),
+    box-shadow 180ms var(--ease-out-quint);
+}
+
+.config-trigger-icon {
+  color: var(--accent-primary);
 }
 
 .config-trigger-link:hover {
+  transform: translate3d(0, -1px, 0);
   color: var(--text-primary);
-  background: var(--bg-elevated);
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  box-shadow: var(--shadow-tile-hover);
+}
+
+.config-trigger-link:active {
+  transform: translate3d(0, 0, 0) scale(0.98);
 }
 
 /* Forms & Settings Inside Sheets */
@@ -770,6 +791,7 @@ input:focus-visible {
 
 /* Match Screen */
 .match-screen {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -886,16 +908,19 @@ input:focus-visible {
 
 .match-layout {
   flex: 1;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
   gap: 16px;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1520px;
+  padding: 0 12px;
   margin: 0 auto;
 }
 
 .game-stage {
+  grid-column: 2;
+  justify-self: center;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -933,7 +958,11 @@ input:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-surface);
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
 }
 
 .square-hex-svg {
@@ -1068,7 +1097,7 @@ input:focus-visible {
 }
 
 .board-wrap.has-4p-clocks {
-  padding: 36px;
+  padding: 0;
 }
 
 .edge-clock-3p,
@@ -1102,48 +1131,56 @@ input:focus-visible {
   opacity: 0.45;
 }
 
-/* 3-Player clocks aligned parallel to each player's flat outer hexagon edge (viewBox -268 -268 536 536) */
+/* 3-Player clocks aligned parallel to each player's flat outer hexagon edge (viewBox -232 -232 464 464) */
 .edge-3p-gold {
   left: 50%;
-  top: 92.5%;
+  top: 95.7%;
   transform: translate(-50%, -50%) rotate(0deg);
 }
 
 .edge-3p-azure {
-  left: 13.2%;
-  top: 28.7%;
+  left: 10.4%;
+  top: 27.1%;
   transform: translate(-50%, -50%) rotate(120deg);
 }
 
 .edge-3p-crimson {
-  left: 86.8%;
-  top: 28.7%;
+  left: 89.6%;
+  top: 27.1%;
   transform: translate(-50%, -50%) rotate(-120deg);
 }
 
-/* 4-Player clocks centered directly on each player's own board edge */
+/* 4-Player clocks centered inside the four empty 3x3 corner voids (clockwise) */
 .edge-4p-top {
-  top: 16px;
-  left: 50%;
+  top: 10.7%;
+  left: 10.7%;
+  bottom: auto;
+  right: auto;
   transform: translate(-50%, -50%) rotate(180deg);
 }
 
+.edge-4p-right {
+  top: 10.7%;
+  left: 89.3%;
+  bottom: auto;
+  right: auto;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
 .edge-4p-bottom {
-  bottom: 16px;
-  left: 50%;
-  transform: translate(-50%, 50%) rotate(0deg);
+  top: 89.3%;
+  left: 89.3%;
+  bottom: auto;
+  right: auto;
+  transform: translate(-50%, -50%) rotate(0deg);
 }
 
 .edge-4p-left {
-  left: 16px;
-  top: 50%;
+  top: 89.3%;
+  left: 10.7%;
+  bottom: auto;
+  right: auto;
   transform: translate(-50%, -50%) rotate(90deg);
-}
-
-.edge-4p-right {
-  right: 16px;
-  top: 50%;
-  transform: translate(50%, -50%) rotate(-90deg);
 }
 
 /* Mobile Horizontal Move History Strip (shown on <= 820px) */
@@ -1175,21 +1212,22 @@ input:focus-visible {
 .mobile-move-chip {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   flex-shrink: 0;
   font-size: 0.8rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary);
-  padding: 2px 7px;
-  border-radius: 6px;
+  padding: 2px 7px 2px 5px;
+  border-radius: 7px;
   background: var(--bg-elevated);
+  border: 1px solid transparent;
 }
 
 .mobile-move-chip.is-latest {
   color: var(--text-primary);
   background: var(--accent-primary-soft);
-  border: 1px solid var(--border-accent);
+  border-color: var(--border-accent);
 }
 
 .mobile-move-num {
@@ -1197,10 +1235,115 @@ input:focus-visible {
   font-size: 0.74rem;
 }
 
+.mobile-move-piece {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 5px;
+  font-size: 0.78rem;
+  line-height: 1;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-variant-emoji: text;
+}
+
+/* White vs Black — unmistakable high-contrast figure/ground in both themes */
+.mobile-move-piece.side-w {
+  background: #2f2923;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+
+.mobile-move-piece.side-b {
+  background: #ebe6dc;
+  color: #111318;
+  border: 1px solid rgba(17, 19, 24, 0.2);
+}
+
+[data-theme="light"] .mobile-move-piece.side-w {
+  background: #3d352e;
+  color: #ffffff;
+  border: 1px solid rgba(24, 26, 31, 0.24);
+}
+
+[data-theme="light"] .mobile-move-piece.side-b {
+  background: #f5f2eb;
+  color: #111318;
+  border: 1px solid rgba(24, 26, 31, 0.26);
+}
+
+/* 4-player sides */
+.mobile-move-piece.side-r {
+  background: rgba(220, 38, 38, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+}
+
+.mobile-move-piece.side-b4 {
+  background: rgba(37, 99, 235, 0.16);
+  color: #60a5fa;
+  border: 1px solid rgba(37, 99, 235, 0.35);
+}
+
+.mobile-move-piece.side-y {
+  background: rgba(234, 179, 8, 0.18);
+  color: #facc15;
+  border: 1px solid rgba(234, 179, 8, 0.4);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+
+.mobile-move-piece.side-g {
+  background: rgba(22, 163, 74, 0.16);
+  color: #4ade80;
+  border: 1px solid rgba(22, 163, 74, 0.35);
+}
+
+[data-theme="light"] .mobile-move-piece.side-r {
+  color: #b91c1c;
+}
+
+[data-theme="light"] .mobile-move-piece.side-b4 {
+  color: #1d4ed8;
+}
+
+[data-theme="light"] .mobile-move-piece.side-y {
+  background: #3d352e;
+  color: #facc15;
+}
+
+[data-theme="light"] .mobile-move-piece.side-g {
+  color: #15803d;
+}
+
+/* 3-player sides */
+.mobile-move-piece.side-gold {
+  background: #2f2309;
+  color: #e6b84c;
+  border: 1px solid rgba(230, 184, 76, 0.45);
+}
+
+.mobile-move-piece.side-azure {
+  background: #10243d;
+  color: #6ba4e8;
+  border: 1px solid rgba(107, 164, 232, 0.45);
+}
+
+.mobile-move-piece.side-crimson {
+  background: #331015;
+  color: #e06c75;
+  border: 1px solid rgba(224, 108, 117, 0.45);
+}
+
 /* History Panel (Desktop 2-Column Table) */
 .history-panel {
-  width: 260px;
-  max-height: 520px;
+  grid-column: 3;
+  justify-self: end;
+  width: 248px;
+  max-width: 100%;
+  max-height: min(620px, calc(100vh - 180px));
   display: flex;
   flex-direction: column;
   background: var(--bg-surface);
@@ -1628,6 +1771,50 @@ input:focus-visible {
   }
 }
 
+/* Desktop side HUD for 3P / 4P so the board reclaims full vertical screen height */
+@media (min-width: 821px) {
+  .scores-bar-3p,
+  .scores-bar-4p {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: auto;
+    max-width: 220px;
+    z-index: 3;
+  }
+
+  .scores-bar-3p .score-pill,
+  .scores-bar-4p .score-pill {
+    justify-content: flex-start;
+    padding: 7px 12px;
+  }
+
+  .match-screen.desktop-side-hud {
+    gap: 4px;
+    padding-top: 6px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+
+  .match-screen.desktop-side-hud .top-hud {
+    gap: 0;
+  }
+}
+
+@media (min-width: 821px) and (max-width: 1120px) {
+  .corner-clock .clock-label {
+    display: none;
+  }
+
+  .corner-clock {
+    font-size: 0.68rem;
+    padding: 3px 7px;
+  }
+}
+
 /* Mobile & Compact Layouts */
 @media (max-width: 820px) {
   .mobile-only-btn {
@@ -1643,17 +1830,36 @@ input:focus-visible {
   }
 
   .match-layout {
+    display: flex;
     flex-direction: column;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .match-screen.mobile-full-board {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .match-screen.mobile-full-board .top-hud,
+  .match-screen.mobile-full-board .bottom-dock {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+
+  .match-screen.mobile-full-board .board.size-14 {
+    border-radius: 6px;
+    border-width: 1px;
   }
 
   .board-wrap.has-4p-clocks {
-    padding: 28px;
+    padding: 0;
   }
 
   .edge-clock-3p,
   .corner-clock {
-    font-size: 0.66rem;
-    padding: 2px 7px;
+    font-size: 0.65rem;
+    padding: 2px 6px;
     gap: 4px;
   }
 
@@ -1663,10 +1869,42 @@ input:focus-visible {
     height: 7px;
   }
 
-  .edge-4p-top { top: 12px; }
-  .edge-4p-bottom { bottom: 12px; }
-  .edge-4p-left { left: 12px; }
-  .edge-4p-right { right: 12px; }
+  /* Compact 4P timers centered inside the four empty 3x3 corner voids (clockwise) */
+  .corner-clock .clock-label {
+    display: none;
+  }
+
+  .edge-4p-top {
+    top: 10.7%;
+    left: 10.7%;
+    bottom: auto;
+    right: auto;
+    transform: translate(-50%, -50%) rotate(180deg);
+  }
+
+  .edge-4p-right {
+    top: 10.7%;
+    left: 89.3%;
+    bottom: auto;
+    right: auto;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+
+  .edge-4p-bottom {
+    top: 89.3%;
+    left: 89.3%;
+    bottom: auto;
+    right: auto;
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  .edge-4p-left {
+    top: 89.3%;
+    left: 10.7%;
+    bottom: auto;
+    right: auto;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
 }
 
 @media (max-width: 680px) {
