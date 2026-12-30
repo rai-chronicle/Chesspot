@@ -139,9 +139,6 @@
   const matchHeaderStatus = safeEl("matchHeaderStatus");
   const matchSettingsHeaderBtn = safeEl("matchSettingsHeaderBtn");
   const brandHomeBtn = safeEl("brandHomeBtn");
-  const backToConfigBtn = safeEl("backToConfigBtn");
-  const mobileSetupBtn = safeEl("mobileSetupBtn");
-  const statusOptionsBtn = safeEl("statusOptionsBtn");
   const statusMovesBtn = safeEl("statusMovesBtn");
   const startMatchBtn = safeEl("startMatchBtn");
 
@@ -203,7 +200,6 @@
   const botSideSelect = safeEl("botSideSelect");
   const eloSlider = safeEl("eloSlider");
   const eloValue = safeEl("eloValue");
-  const eloTier = safeEl("eloTier");
   const timeControlGroup = safeEl("timeControlGroup");
   const timeControlSelect = safeEl("timeControlSelect");
 
@@ -216,9 +212,6 @@
   const netBadge = safeEl("netBadge");
   const rulesetBadge = safeEl("rulesetBadge");
   const flipBtn = safeEl("flipBtn");
-  const claimWinBtn = safeEl("claimWinBtn");
-  const resignBtn = safeEl("resignBtn");
-  const newGameBtn = safeEl("newGameBtn");
   const statusText = safeEl("statusText");
   const checkIndicator = safeEl("checkIndicator");
   const scoresBar = safeEl("scoresBar");
@@ -307,6 +300,7 @@
   let moveRecords = [];
   let undoStack = [];
   let redoStack = [];
+  let restoredStatusMessage = "";
   let gameOver = false;
   let winnerSide = null;
   let pendingPromotion = null;
@@ -504,6 +498,7 @@
   }
 
   function isDoubleTapExitEnabled() {
+    if (doubleTapExitToggle) return Boolean(doubleTapExitToggle.checked);
     return true;
   }
 
@@ -984,10 +979,6 @@
     }
   }
 
-  function getEloTierLabel() {
-    return "";
-  }
-
   function sync2pClockOrder() {
     if (!clock2pWhiteCol || !clock2pBlackCol) return;
     if (rotated) {
@@ -1096,7 +1087,6 @@
     if (eloBox) eloBox.hidden = mode !== "1vbot";
     if (eloSlider && eloValue) {
       eloValue.textContent = eloSlider.value;
-      if (eloTier) eloTier.textContent = getEloTierLabel(Number(eloSlider.value));
     }
 
     if (timeControlSelect) {
@@ -2695,6 +2685,7 @@
     moveRecords = [];
     undoStack = [];
     redoStack = [];
+    restoredStatusMessage = "";
     gameOver = false;
     winnerSide = null;
     pendingPromotion = null;
@@ -2718,6 +2709,10 @@
       init2pBoard();
       if (mode === "1vbot") {
         rotated = playerSide === "b";
+      } else if (isWifiMode() && mySeat === "b") {
+        rotated = true;
+      } else {
+        rotated = false;
       }
     }
 
@@ -4323,13 +4318,17 @@
       btn.title = pType.toUpperCase();
       btn.addEventListener("click", () => {
         const mv = pendingPromotion;
+        if (!mv) return;
         pendingPromotion = null;
-        closeModalSheet(promoModal, () => {
-          if (mv) {
-            if (isThreePlayerMode()) applyMove3p(mv, pType, false);
-            else applyMove(mv, pType, false);
-          }
-        });
+        const prevTimer = modalCloseTimers.get(promoModal);
+        if (prevTimer) {
+          clearTimeout(prevTimer);
+          modalCloseTimers.delete(promoModal);
+        }
+        promoModal.classList.remove("is-open");
+        promoModal.hidden = true;
+        if (isThreePlayerMode()) applyMove3p(mv, pType, false);
+        else applyMove(mv, pType, false);
       });
       promoChoices.appendChild(btn);
     }
@@ -4514,9 +4513,6 @@
       }
     }
     const claimInfo = canClaimVictory4pFfa(isWifiMode() && mySeat ? mySeat : null);
-    if (claimWinBtn) {
-      claimWinBtn.hidden = !claimInfo.eligible;
-    }
     if (dockClaimBtn) {
       dockClaimBtn.hidden = !claimInfo.eligible;
     }
@@ -4558,6 +4554,7 @@
       lastMove: lastMove ? JSON.parse(JSON.stringify(lastMove)) : null,
       moveHistory: [...moveHistory],
       moveRecords: moveRecords.map((r) => ({ ...r })),
+      statusMessage: statusText ? statusText.textContent : "",
       gameOver,
       winnerSide,
       clocks: { ...clocks },
@@ -4605,6 +4602,7 @@
     lastMove = snap.lastMove ? JSON.parse(JSON.stringify(snap.lastMove)) : null;
     moveHistory = [...snap.moveHistory];
     moveRecords = snap.moveRecords.map((r) => ({ ...r }));
+    restoredStatusMessage = typeof snap.statusMessage === "string" ? snap.statusMessage : "";
     gameOver = snap.gameOver;
     winnerSide = snap.winnerSide;
     clocks = { ...snap.clocks };
@@ -4630,7 +4628,9 @@
         standingsBanner.textContent = lastEndSummary;
         standingsBanner.hidden = false;
       }
+      updateStatus(restoredStatusMessage || lastEndSummary || "Game Over");
     } else {
+      hideGameOverPopup();
       if (standingsBanner) standingsBanner.hidden = true;
       if (getActiveTimePreset()) {
         lastTickTime = Date.now();
@@ -4638,15 +4638,22 @@
           clockIntervalId = setInterval(stepClocks, 100);
         }
       }
+      const inCheck = isThreePlayerMode()
+        ? isKingInCheck3p(sectorBoard, turn)
+        : isKingInCheck(board, turn);
+      updateStatus(inCheck ? `${getDisplaySideName(turn)} is in check` : undefined);
     }
 
-    updateStatus();
     renderHistory();
     renderScores4p();
     renderScores3p();
     paintClocks();
     render();
     playSound("move");
+
+    if (!gameOver && mode === "1vbot" && turn === botSide) {
+      botTimer = setTimeout(makeBotMove, 260);
+    }
   }
 
   function undoLastMove() {
@@ -4877,6 +4884,33 @@
 
     optionsModalBody.appendChild(grid);
 
+    const customTimePanel = document.createElement("div");
+    customTimePanel.className = "sub-panel";
+    customTimePanel.hidden = mSel.value === "1vbot" || tSel.value !== "custom";
+    const customGrid = document.createElement("div");
+    customGrid.className = "form-grid";
+
+    const customMinsInp = document.createElement("input");
+    customMinsInp.type = "number";
+    customMinsInp.min = "1";
+    customMinsInp.max = "180";
+    customMinsInp.step = "1";
+    customMinsInp.inputMode = "numeric";
+    customMinsInp.value = String(customTimeConfig.minutes);
+    customGrid.appendChild(makeRow("Minutes per side", customMinsInp));
+
+    const customIncInp = document.createElement("input");
+    customIncInp.type = "number";
+    customIncInp.min = "0";
+    customIncInp.max = "60";
+    customIncInp.step = "1";
+    customIncInp.inputMode = "numeric";
+    customIncInp.value = String(customTimeConfig.incSec);
+    customGrid.appendChild(makeRow("Increment (seconds)", customIncInp));
+
+    customTimePanel.appendChild(customGrid);
+    optionsModalBody.appendChild(customTimePanel);
+
     const botPanel = document.createElement("div");
     botPanel.className = "sub-panel";
     botPanel.hidden = mSel.value !== "1vbot";
@@ -4917,19 +4951,128 @@
     botPanel.appendChild(botGrid);
     optionsModalBody.appendChild(botPanel);
 
+    const onlinePanel = document.createElement("div");
+    onlinePanel.className = "sub-panel";
+    onlinePanel.hidden = !mSel.value.startsWith("wifi");
+    const onlineGrid = document.createElement("div");
+    onlineGrid.className = "form-grid";
+
+    const roomInp = document.createElement("input");
+    roomInp.type = "text";
+    roomInp.placeholder = "e.g. CHESS1";
+    roomInp.maxLength = 12;
+    roomInp.value = roomInput?.value || "";
+    onlineGrid.appendChild(makeRow("Room Code", roomInp));
+
+    const onlineSeatSel = document.createElement("select");
+    const populateOnlineSeats = (modeVal, preferredSeat) => {
+      onlineSeatSel.innerHTML = "";
+      const seats =
+        modeVal === "wifi3"
+          ? [
+              ["gold", "Gold"],
+              ["azure", "Azure"],
+              ["crimson", "Crimson"],
+            ]
+          : modeVal === "wifi4"
+            ? [
+                ["r", "Red"],
+                ["b", "Blue"],
+                ["y", "Yellow"],
+                ["g", "Green"],
+              ]
+            : [
+                ["w", "White"],
+                ["b", "Black"],
+              ];
+      for (const [val, label] of seats) {
+        const o = document.createElement("option");
+        o.value = val;
+        o.textContent = label;
+        onlineSeatSel.appendChild(o);
+      }
+      if (seats.some(([v]) => v === preferredSeat)) {
+        onlineSeatSel.value = preferredSeat;
+      }
+    };
+    populateOnlineSeats(mSel.value, seatSelect?.value);
+    onlineGrid.appendChild(makeRow("Seat", onlineSeatSel));
+    onlinePanel.appendChild(onlineGrid);
+
+    const mpActions = document.createElement("div");
+    mpActions.className = "mp-actions";
+    const connectBtn = document.createElement("button");
+    connectBtn.type = "button";
+    connectBtn.className = "btn btn-secondary";
+    connectBtn.textContent = "Connect to Room";
+    const inlineMpStatus = document.createElement("span");
+    inlineMpStatus.className = "mp-status";
+    inlineMpStatus.textContent = mpStatus?.textContent || "Ready to connect";
+    connectBtn.addEventListener("click", () => {
+      if (modeSelect) modeSelect.value = mSel.value;
+      if (fourPlayerVariantSelect) fourPlayerVariantSelect.value = vSel.value;
+      if (roomInput) roomInput.value = roomInp.value.trim().toUpperCase();
+      syncConfigUI();
+      if (seatSelect) seatSelect.value = onlineSeatSel.value;
+      connectWifiRoom();
+      if (mpStatus) inlineMpStatus.textContent = mpStatus.textContent;
+    });
+    mpActions.appendChild(connectBtn);
+    mpActions.appendChild(inlineMpStatus);
+    onlinePanel.appendChild(mpActions);
+    optionsModalBody.appendChild(onlinePanel);
+
     mSel.addEventListener("change", () => {
       const val = mSel.value;
       vWrap.hidden = !(val === "4p" || val === "wifi4");
       tWrap.hidden = val === "1vbot";
+      customTimePanel.hidden = val === "1vbot" || tSel.value !== "custom";
       botPanel.hidden = val !== "1vbot";
+      onlinePanel.hidden = !val.startsWith("wifi");
+      if (val.startsWith("wifi")) {
+        populateOnlineSeats(val, onlineSeatSel.value || seatSelect?.value);
+      }
+    });
+
+    tSel.addEventListener("change", () => {
+      customTimePanel.hidden = mSel.value === "1vbot" || tSel.value !== "custom";
     });
 
     optionsModal._readDraft = () => {
       if (modeSelect) modeSelect.value = mSel.value;
       if (fourPlayerVariantSelect) fourPlayerVariantSelect.value = vSel.value;
+      if (mSel.value !== "1vbot" && tSel.value === "custom") {
+        const rawMins = Number(customMinsInp.value);
+        const rawInc = Number(customIncInp.value);
+        if (
+          Number.isFinite(rawMins) &&
+          Number.isInteger(rawMins) &&
+          rawMins >= 1 &&
+          rawMins <= 180 &&
+          Number.isFinite(rawInc) &&
+          Number.isInteger(rawInc) &&
+          rawInc >= 0 &&
+          rawInc <= 60
+        ) {
+          customTimeConfig = { minutes: rawMins, incSec: rawInc };
+          if (typeof localStorage !== "undefined") {
+            try {
+              localStorage.setItem(CUSTOM_TIME_STORAGE_KEY, JSON.stringify(customTimeConfig));
+            } catch {
+              // Ignore storage errors
+            }
+          }
+          syncCustomTimeOption();
+        }
+      }
       if (timeControlSelect && mSel.value !== "1vbot") {
         activeTimeKey = tSel.value;
         timeControlSelect.value = tSel.value;
+      }
+      if (mSel.value.startsWith("wifi")) {
+        if (roomInput) roomInput.value = roomInp.value.trim().toUpperCase();
+        syncConfigUI();
+        if (seatSelect) seatSelect.value = onlineSeatSel.value;
       }
       if (botSideSelect) botSideSelect.value = sideSel.value;
       if (eloSlider) eloSlider.value = eloInp.value;
@@ -5475,7 +5618,9 @@
             gameOver = true;
             winnerSide = winner;
             stopClocks();
-            moveHistory.push(`${getDisplaySideName(msg.seat)} resigned`);
+            const resignText = `${getDisplaySideName(msg.seat)} resigned`;
+            moveHistory.push(resignText);
+            moveRecords.push({ side: msg.seat, pieceType: "k", text: resignText, shortText: "Resign" });
             updateStatus(`${getDisplaySideName(msg.seat)} resigned. ${getDisplaySideName(winner)} wins!`);
             playSound("checkmate");
             renderHistory();
@@ -5514,6 +5659,7 @@
     const targetSide = isWifiMode() && mySeat ? mySeat : turn;
     if (isThreePlayerMode()) {
       if (eliminated3p[targetSide]) return;
+      if (!isWifiMode()) pushUndoSnapshot();
       eliminatePlayer3p(targetSide, "resigned");
       const remaining = getActivePlayers3p();
       if (remaining.length === 1) {
@@ -5527,17 +5673,22 @@
       paintClocks();
       render();
     } else if (isFourPlayerMode()) {
+      if (resigned4p[targetSide] || eliminated4p[targetSide]) return;
+      if (!isWifiMode()) pushUndoSnapshot();
       handleResignation4p(targetSide);
       renderHistory();
       renderScores4p();
       paintClocks();
       render();
     } else {
+      if (!isWifiMode()) pushUndoSnapshot();
       const winner = targetSide === "w" ? "b" : "w";
       gameOver = true;
       winnerSide = winner;
       stopClocks();
-      moveHistory.push(`${getDisplaySideName(targetSide)} resigned`);
+      const resignText = `${getDisplaySideName(targetSide)} resigned`;
+      moveHistory.push(resignText);
+      moveRecords.push({ side: targetSide, pieceType: "k", text: resignText, shortText: "Resign" });
       updateStatus(`${getDisplaySideName(targetSide)} resigned. ${getDisplaySideName(winner)} wins!`);
       playSound("checkmate");
       renderHistory();
@@ -5783,7 +5934,7 @@
       const inMatch = Boolean(matchScreen && !matchScreen.hidden);
       backGuardActive = false;
 
-      if (inMatch) {
+      if (inMatch && isDoubleTapExitEnabled()) {
         const now = Date.now();
         if (now - lastBackPressAt <= 2000) {
           lastBackPressAt = 0;
@@ -5797,6 +5948,11 @@
           armBackNavigationGuard();
           showBackExitToast();
         }
+      } else if (inMatch) {
+        stopClocks();
+        clearBotTimer();
+        closeAllModalSheets();
+        showScreen("config");
       }
     });
 
@@ -5816,7 +5972,6 @@
     botSideSelect?.addEventListener("change", syncConfigUI);
     eloSlider?.addEventListener("input", () => {
       if (eloValue) eloValue.textContent = eloSlider.value;
-      if (eloTier) eloTier.textContent = getEloTierLabel(Number(eloSlider.value));
       syncTimerGridUI();
     });
 
@@ -5825,22 +5980,16 @@
     startMatchBtn?.addEventListener("click", launchMatchNow);
 
     brandHomeBtn?.addEventListener("click", goToSetup);
-    backToConfigBtn?.addEventListener("click", goToSetup);
-    mobileSetupBtn?.addEventListener("click", goToSetup);
 
     flipBtn?.addEventListener("click", triggerFlipAction);
 
-    claimWinBtn?.addEventListener("click", triggerClaimAction);
     dockClaimBtn?.addEventListener("click", triggerClaimAction);
 
-    resignBtn?.addEventListener("click", openConfirmResignSheet);
     dockResignBtn?.addEventListener("click", openConfirmResignSheet);
 
-    newGameBtn?.addEventListener("click", triggerNewGameAction);
     dockNewBtn?.addEventListener("click", () => openModalSheet(confirmNewGameModal));
 
     matchSettingsHeaderBtn?.addEventListener("click", openPreferencesSheet);
-    statusOptionsBtn?.addEventListener("click", openOptionsModal);
     dockOptionsBtn?.addEventListener("click", openOptionsModal);
     closeOptionsModalBtn?.addEventListener("click", () => closeModalSheet(optionsModal));
     applyOptionsBtn?.addEventListener("click", () => {
