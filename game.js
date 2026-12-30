@@ -83,14 +83,47 @@
 
   const TIME_PRESETS = {
     none: null,
+    "1+0": { baseMs: 1 * 60 * 1000, incMs: 0 },
+    "2+1": { baseMs: 2 * 60 * 1000, incMs: 1 * 1000 },
     "3+2": { baseMs: 3 * 60 * 1000, incMs: 2 * 1000 },
     "5+5": { baseMs: 5 * 60 * 1000, incMs: 5 * 1000 },
     "10+15": { baseMs: 10 * 60 * 1000, incMs: 15 * 1000 },
     "15+10": { baseMs: 15 * 60 * 1000, incMs: 10 * 1000 },
   };
 
+  const MODE_LABELS = {
+    "2p": "Two Players · Local",
+    "1vbot": "Solo vs. Engine",
+    "3p": "Three Players · Local",
+    "4p": "Four Players · Local",
+    wifi2: "Online Room · Two Players",
+    wifi3: "Online Room · Three Players",
+    wifi4: "Online Room · Four Players",
+  };
+
+  const MODE_BADGES = {
+    "2p": "Duel",
+    "1vbot": "Solo",
+    "3p": "Triad",
+    "4p": "Quartet",
+    wifi2: "Online",
+    wifi3: "Online",
+    wifi4: "Online",
+  };
+
+  const TIMER_LABELS = {
+    none: { display: "Unlimited", category: "No clock" },
+    "1+0": { display: "1 + 0", category: "Bullet" },
+    "2+1": { display: "2 + 1", category: "Bullet" },
+    "3+2": { display: "3 + 2", category: "Blitz" },
+    "5+5": { display: "5 + 5", category: "Blitz" },
+    "10+15": { display: "10 + 15", category: "Rapid" },
+    "15+10": { display: "15 + 10", category: "Rapid" },
+  };
+
   const THEME_STORAGE_KEY = "chesspot_theme";
   const DOUBLE_TAP_STORAGE_KEY = "chesspot_double_tap_exit";
+  const CUSTOM_TIME_STORAGE_KEY = "chesspot_custom_time";
 
   const hasDom = typeof document !== "undefined";
 
@@ -101,12 +134,58 @@
   const appHeader = safeEl("appHeader");
   const configScreen = safeEl("configScreen");
   const matchScreen = safeEl("matchScreen");
+  const landingHeaderActions = safeEl("landingHeaderActions");
   const matchHeaderActions = safeEl("matchHeaderActions");
-  const backToConfigBtn = safeEl("backToConfigBtn");
-  const mobileSetupBtn = safeEl("mobileSetupBtn");
-  const statusOptionsBtn = safeEl("statusOptionsBtn");
+  const matchHeaderStatus = safeEl("matchHeaderStatus");
+  const matchSettingsHeaderBtn = safeEl("matchSettingsHeaderBtn");
+  const brandHomeBtn = safeEl("brandHomeBtn");
   const statusMovesBtn = safeEl("statusMovesBtn");
   const startMatchBtn = safeEl("startMatchBtn");
+
+  const openConfigBtn = safeEl("openConfigBtn");
+  const openConfigInlineBtn = safeEl("openConfigInlineBtn");
+  const configModal = safeEl("configModal");
+  const closeConfigModalBtn = safeEl("closeConfigModalBtn");
+  const doneConfigModalBtn = safeEl("doneConfigModalBtn");
+  const preferencesModal = safeEl("preferencesModal");
+  const closePreferencesModalBtn = safeEl("closePreferencesModalBtn");
+  const donePreferencesModalBtn = safeEl("donePreferencesModalBtn");
+
+  const landingHeading = safeEl("landingHeading");
+  const landingSummary = safeEl("landingSummary");
+  const timerGridSection = safeEl("timerGridSection");
+  const timerGrid = safeEl("timerGrid");
+  const customTimerTile = safeEl("customTimerTile");
+  const customTimerTileValue = safeEl("customTimerTileValue");
+  const customTimerTileLabel = safeEl("customTimerTileLabel");
+  const soloLaunchSection = safeEl("soloLaunchSection");
+  const soloMetaText = safeEl("soloMetaText");
+  const soloStartTriggerBtn = safeEl("soloStartTriggerBtn");
+
+  const customTimeModal = safeEl("customTimeModal");
+  const closeCustomTimeBtn = safeEl("closeCustomTimeBtn");
+  const cancelCustomTimeBtn = safeEl("cancelCustomTimeBtn");
+  const applyCustomTimeBtn = safeEl("applyCustomTimeBtn");
+  const customMinutesInput = safeEl("customMinutesInput");
+  const customIncrementInput = safeEl("customIncrementInput");
+  const customTimePreviewValue = safeEl("customTimePreviewValue");
+  const customTimePreviewTier = safeEl("customTimePreviewTier");
+  const customTimeError = safeEl("customTimeError");
+
+  const confirmMatchModal = safeEl("confirmMatchModal");
+  const closeConfirmModalBtn = safeEl("closeConfirmModalBtn");
+  const cancelConfirmBtn = safeEl("cancelConfirmBtn");
+  const confirmStartBtn = safeEl("confirmStartBtn");
+  const confirmModeValue = safeEl("confirmModeValue");
+  const confirmRulesetRow = safeEl("confirmRulesetRow");
+  const confirmRulesetValue = safeEl("confirmRulesetValue");
+  const confirmTimerRow = safeEl("confirmTimerRow");
+  const confirmTimerValue = safeEl("confirmTimerValue");
+  const confirmSoloRow = safeEl("confirmSoloRow");
+  const confirmSoloValue = safeEl("confirmSoloValue");
+  const confirmOnlineRow = safeEl("confirmOnlineRow");
+  const confirmOnlineValue = safeEl("confirmOnlineValue");
+  const confirmOnlineHint = safeEl("confirmOnlineHint");
 
   const themeLightBtn = safeEl("themeLightBtn");
   const themeDarkBtn = safeEl("themeDarkBtn");
@@ -121,7 +200,6 @@
   const botSideSelect = safeEl("botSideSelect");
   const eloSlider = safeEl("eloSlider");
   const eloValue = safeEl("eloValue");
-  const eloTier = safeEl("eloTier");
   const timeControlGroup = safeEl("timeControlGroup");
   const timeControlSelect = safeEl("timeControlSelect");
 
@@ -134,18 +212,21 @@
   const netBadge = safeEl("netBadge");
   const rulesetBadge = safeEl("rulesetBadge");
   const flipBtn = safeEl("flipBtn");
-  const claimWinBtn = safeEl("claimWinBtn");
-  const resignBtn = safeEl("resignBtn");
-  const newGameBtn = safeEl("newGameBtn");
   const statusText = safeEl("statusText");
   const checkIndicator = safeEl("checkIndicator");
   const scoresBar = safeEl("scoresBar");
   const scoresBar3p = safeEl("scoresBar3p");
   const standingsBanner = safeEl("standingsBanner");
   const gameStage = safeEl("gameStage");
+  const boardWrap = safeEl("boardWrap");
   const boardEl = safeEl("board");
   const historyList = safeEl("historyList");
   const modalHistoryList = safeEl("modalHistoryList");
+  const historyTableWrap = safeEl("historyTableWrap");
+  const historyTableBody = safeEl("historyTableBody");
+  const modalHistoryTableWrap = safeEl("modalHistoryTableWrap");
+  const modalHistoryTableBody = safeEl("modalHistoryTableBody");
+  const mobileHistoryStrip = safeEl("mobileHistoryStrip");
   const historyCard =
     safeEl("historyCard") ||
     safeEl("historyPanel") ||
@@ -156,10 +237,29 @@
 
   const dockOptionsBtn = safeEl("dockOptionsBtn");
   const dockMovesBtn = safeEl("dockMovesBtn");
-  const dockFlipBtn = safeEl("dockFlipBtn");
+  const dockRedoBtn = safeEl("dockRedoBtn");
   const dockClaimBtn = safeEl("dockClaimBtn");
   const dockResignBtn = safeEl("dockResignBtn");
   const dockNewBtn = safeEl("dockNewBtn");
+
+  const confirmNewGameModal = safeEl("confirmNewGameModal");
+  const closeConfirmNewGameBtn = safeEl("closeConfirmNewGameBtn");
+  const cancelNewGameBtn = safeEl("cancelNewGameBtn");
+  const confirmNewGameBtn = safeEl("confirmNewGameBtn");
+
+  const confirmResignModal = safeEl("confirmResignModal");
+  const closeConfirmResignBtn = safeEl("closeConfirmResignBtn");
+  const cancelResignBtn = safeEl("cancelResignBtn");
+  const confirmResignBtn = safeEl("confirmResignBtn");
+  const confirmResignText = safeEl("confirmResignText");
+
+  const gameOverModal = safeEl("gameOverModal");
+  const closeGameOverBtn = safeEl("closeGameOverBtn");
+  const gameOverReason = safeEl("gameOverReason");
+  const gameOverTitle = safeEl("gameOverTitle");
+  const gameOverSummary = safeEl("gameOverSummary");
+  const gameOverRematchBtn = safeEl("gameOverRematchBtn");
+  const gameOverConfigureBtn = safeEl("gameOverConfigureBtn");
 
   const optionsModal = safeEl("optionsModal");
   const optionsModalBody = safeEl("optionsModalBody");
@@ -180,6 +280,11 @@
   const promoModal = safeEl("promoModal");
   const promoChoices = safeEl("promoChoices");
 
+  let customTimeConfig = { minutes: 7, incSec: 3 };
+  let activeTimeKey = "5+5";
+  const modalCloseTimers = new WeakMap();
+  const screenSwitchTimers = { config: null, match: null };
+
   let mode = "2p";
   let fourPlayerVariant = "ffa";
   let playerSide = "w";
@@ -192,6 +297,10 @@
   let legalMovesForSelected = [];
   let lastMove = null;
   let moveHistory = [];
+  let moveRecords = [];
+  let undoStack = [];
+  let redoStack = [];
+  let restoredStatusMessage = "";
   let gameOver = false;
   let winnerSide = null;
   let pendingPromotion = null;
@@ -289,11 +398,103 @@
         if (doubleTapExitToggle && storedDoubleTap !== null) {
           doubleTapExitToggle.checked = storedDoubleTap === "true";
         }
+        const storedCustomTime = localStorage.getItem(CUSTOM_TIME_STORAGE_KEY);
+        if (storedCustomTime) {
+          const parsed = JSON.parse(storedCustomTime);
+          const mins = Number(parsed?.minutes);
+          const inc = Number(parsed?.incSec);
+          if (
+            Number.isInteger(mins) &&
+            mins >= 1 &&
+            mins <= 180 &&
+            Number.isInteger(inc) &&
+            inc >= 0 &&
+            inc <= 60
+          ) {
+            customTimeConfig = { minutes: mins, incSec: inc };
+          }
+        }
       } catch {
         // Ignore storage errors
       }
     }
     applyTheme(savedTheme, false);
+    syncCustomTimeOption();
+  }
+
+  function openModalSheet(el) {
+    if (!hasDom || !el) return;
+    const prevTimer = modalCloseTimers.get(el);
+    if (prevTimer) {
+      clearTimeout(prevTimer);
+      modalCloseTimers.delete(el);
+    }
+    el.hidden = false;
+    // Force reflow so bottom-up slide transition always runs cleanly
+    void el.offsetWidth;
+    el.classList.add("is-open");
+  }
+
+  function closeModalSheet(el, onClosed) {
+    if (!hasDom || !el) {
+      if (typeof onClosed === "function") onClosed();
+      return;
+    }
+    if (el.hidden) {
+      el.classList.remove("is-open");
+      if (typeof onClosed === "function") onClosed();
+      return;
+    }
+    const prevTimer = modalCloseTimers.get(el);
+    if (prevTimer) clearTimeout(prevTimer);
+
+    el.classList.remove("is-open");
+    const timer = setTimeout(() => {
+      el.hidden = true;
+      modalCloseTimers.delete(el);
+      if (typeof onClosed === "function") onClosed();
+    }, 360);
+    modalCloseTimers.set(el, timer);
+  }
+
+  function closeAllModalSheets() {
+    for (const modalEl of [
+      configModal,
+      preferencesModal,
+      customTimeModal,
+      confirmMatchModal,
+      confirmNewGameModal,
+      confirmResignModal,
+      gameOverModal,
+      optionsModal,
+      movesModal,
+      promoModal,
+    ]) {
+      if (modalEl && !modalEl.hidden) {
+        closeModalSheet(modalEl);
+      }
+    }
+  }
+
+  function showGameOverPopup({ reason = "Game Over", title = "Match Complete", summary = "" } = {}) {
+    if (!hasDom || !gameOverModal) return;
+    if (confirmResignModal && !confirmResignModal.hidden) {
+      closeModalSheet(confirmResignModal);
+    }
+    if (gameOverReason) gameOverReason.textContent = reason;
+    if (gameOverTitle) gameOverTitle.textContent = title;
+    if (gameOverSummary) {
+      const cleanSummary = String(summary || "").trim();
+      gameOverSummary.textContent = cleanSummary;
+      gameOverSummary.hidden = !cleanSummary;
+    }
+    openModalSheet(gameOverModal);
+  }
+
+  function hideGameOverPopup() {
+    if (!hasDom || !gameOverModal) return;
+    gameOverModal.classList.remove("is-open");
+    gameOverModal.hidden = true;
   }
 
   function isDoubleTapExitEnabled() {
@@ -337,6 +538,64 @@
     return SEAT_NAMES[side] || String(side).toUpperCase();
   }
 
+  // Real wooden chess piece foley (trimmed & normalized mono MP3, embedded as base64
+  // so sounds work offline and with zero extra server routes).
+  // Credits:
+  // - move (546119), capture (546120), slide (546118): el_boss on Freesound (CC0 1.0)
+  // - check (815629), checkmate (815624): Nicholas Judy / designerschoice on Freesound (CC BY 4.0)
+  // See SOUNDS_CREDITS.md for full attribution and source links.
+  const WOOD_SOUND_DATA = {
+    move: "data:audio/mpeg;base64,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",
+    capture: "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAAkAAAgoADMzMzMzMzMzMzMzTExMTExMTExMTExmZmZmZmZmZmZmZn9/f39/f39/f39/mZmZmZmZmZmZmZmzs7Ozs7Ozs7Ozs8zMzMzMzMzMzMzM5ubm5ubm5ubm5ub//////////////wAAAABMYXZmAAAAAAAAAAAAAAAAAAAAAAAkAkAAAAAAAAAIKIQ+W1kAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//tQxAAACeDfSbQUAAGKlm+3HpAAcIUZAAAAAUAALGO8xjeaf8JTigpTvcJpX6Ikigom7vfv/CVKVLwQKCkhwKVwQKGFgKB4ou5ANA8UGgeGV3wKA3F7RN3gXPsgt4Pvk1v/l7ZJW22kiSQAAAAgbQKPmArYzhtRvs7un1We45pSUk8wDNABQtrpYTiYs2qxNdG3i4xcIokEMepCNdvt3GmKhMkiyWTOJNf7VxbYhbtYT1VQHG1hI8Gayye9uo4c4MjXB3//UpHrUSQCACpfgv/7UsQEgAs8z3e88wAReyAuNPSNOvpcYsh5CRxoxKSYltUp4ncf608XZIBBZeOBI4kgcm9V9x1aiWfOSaqrbcfG7VXbWrPU12Y6VN3sMc/rZj/Cv2O9SyQaI/jXooOt+oPe/+RVJXSWElAAAFXCEJkkyQohTodIeRPS4SeINMGR4SxNnT9sTUjSuCOGJw//yGEq4ebEhRi4yBTE+EuvnrFGyLQOCB9ZrKoIilczk7eUv//8gxAxYmg2AB4IjgFngtExl2xV0ebIAAAABdDCG4Y9//tSxAYAi4TJaaewx9F0Hu009JX6nxJyWIkUWNSihDk6N3S+SXUbzE9q5l6DoBK5AUz/bQTAgkFMSCFebpu3DWRTZqN18l2SLQFJbelnpKSeI+7O5vzOkecqM9IwVWae+pnGnvVdrKUCApRCE7AXFaH8dIo0aW8uzYXyIiFZDNJQti2q0vEoshXVYkRahv57lUxKkpIhbL7U8ZzqwZjSc2Ima6z5zjtPTzaK0lENWZdFMVDMrIj0f/JgUFQE1GyvtbWq8lkJCAAALlBDwjDFhMz/+1LEBwCMBPlpqDzBkXgaLHT0matBhK3SJxtR/WP5zUinQkDQXA409OiFlScGEHt9/mbJFKyTAgfc7u7D9zy0iSW722X2+llXJ4l2zJdpmK7s5wPcYTvs0f633/9++pEoVSktZQW36tyEAgOUKUdpcFLVSn3PATqSTtEiqQ+SlsMORCFet1loiOHhonQJ7V/Chw+2Q8gpBLFkjugx2RDFxt57jMjIK7FokqfvtV8nf/2FnGHh28DiGTVfLUAYEcvQiP5f4dX7W5ooAAAu4SmkWP/7UsQFgIrtA2mnjLMRfZ9rtPSV8tZLcJiQZIn4WM8ybwVAdbtTrKiXM11H6xaR0gSATf/TJBPQ4gxVhH9JVvLE39BOrOwIdEK7o+noPHMYc3arf4hFDIZ1GNHC6LnFDjl3SOEgAqUYJKfpo6HmPGK+IUXI5WpC1CkD+PAWH8VZQS1CkbJFliw21XrxconBy1EIgIyTxqF5dJxnNxyUOxR0YUiMJGERIaQUNOh6pmcMY5o6iqzv/2co7FmuVebVCCHf7REoAAAq4NxcmwvKnIpX//tSxAgAiqylYaeYcJFxn2o89gn4pYnpCVg/LkzbUMZVmZVSMRMU0HeKJJLJvn18MOIoiOhg/DL6wxVI44P/b3YE3Mc4JzLxgdgkFzp+93oXHnXOGBcKPfEFKw7wogAAHgPYydwzRHlOxl7NN02mTo/UPMgiRNMM1pYcFh7ZQG4UnMzM41vozgCRivECN/n5atSzD5KXrmncMX6+/Ew3Ds4wxBhAIdStpHQe2ZE3lKz2/1mOJbYtaodEEAIAAAbwN0QD5gOQicgSIKK6svHQ4tn/+1LEDQCKwMlR5gzcQUAXaXz0jfgtC91ra0l46907IXT871NOFq8ebeSkz97XgjnnWkVqu0TQvMsTOGPBnzQflItenvPGmnA5W086spHtAg04l4cgAAC4HrR4tDiNpQsaRYVDBeorDecoZAyppmeYWU1YQojREia8qTqWOJp6ga3u10r/sKLXsVGqj3bnbjjyW5OZbP2LIG4agKL/zoNn6QR1iWEkAAAGYCZ+xdAqHuCeFQ5ASXiSVykZGRjE0c43RI9s95yie6ZrbLNHROj2Z//7UsQYAIpEzUHmGHhBQpWjADCxARtftj4aCqBgqvcvS6MVIMGH1rTZxKr8oD/sTCmFujQoCxLtSMBQ1qePgJGIlI7mJSA8qZUnQ8o6Lnmj4qqDKjy1hcShGTg1jq0dGT2rU3FU1Mkql5l3zFYfQsHxyhUuOI6j0OzNmYaPMuwoqU3JLwJN/5VMQU1FMy4xMDFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tSxCSDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=",
+    slide: "data:audio/mpeg;base64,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",
+    check: "data:audio/mpeg;base64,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RhEQYEA04saXTKhmJCKXCIEnkkjVaRw4l684clOf+Wr1tV+aRz+Zav5ysp2p5z+qfAYKJEQkVDQcLA3/+1LESwAKOM0xTYzTgUmT45m0mNh///rOySh63fnjv/+W9SoAEGMw5fiTU4WA5xahENPBcTev6ICxlwWUBgZlw7OxZcH4sLsrFRb+LM1C/FhX/8Ub//xYXZiot/FRI/U3/4rVTEFNRTMuMTAxVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7UsRWg8fkOt5s4MDAAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+    checkmate: "data:audio/mpeg;base64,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",
+  };
+
+  const woodAudioBuffers = new Map();
+  let woodAudioDecoding = false;
+  let woodAudioDecodedCtx = null;
+
+  function dataUriToArrayBuffer(dataUri) {
+    const comma = dataUri.indexOf(",");
+    const b64 = comma >= 0 ? dataUri.slice(comma + 1) : dataUri;
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) {
+      bytes[i] = bin.charCodeAt(i);
+    }
+    return bytes.buffer;
+  }
+
+  function preloadWoodSounds(ctx) {
+    if (!ctx || (woodAudioDecoding && woodAudioDecodedCtx === ctx)) return;
+    if (woodAudioDecodedCtx === ctx && woodAudioBuffers.size === Object.keys(WOOD_SOUND_DATA).length) return;
+    woodAudioDecodedCtx = ctx;
+    woodAudioDecoding = true;
+    const entries = Object.entries(WOOD_SOUND_DATA);
+    let pending = entries.length;
+    for (const [key, uri] of entries) {
+      try {
+        const ab = dataUriToArrayBuffer(uri);
+        ctx.decodeAudioData(
+          ab,
+          (buffer) => {
+            woodAudioBuffers.set(key, buffer);
+            pending -= 1;
+            if (pending <= 0) woodAudioDecoding = false;
+          },
+          () => {
+            pending -= 1;
+            if (pending <= 0) woodAudioDecoding = false;
+          }
+        );
+      } catch {
+        pending -= 1;
+        if (pending <= 0) woodAudioDecoding = false;
+      }
+    }
+  }
+
   function getAudioContext() {
     if (!hasDom || typeof window === "undefined") return null;
     const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -347,30 +606,64 @@
     if (audioCtx.state === "suspended") {
       audioCtx.resume().catch(() => {});
     }
+    preloadWoodSounds(audioCtx);
     return audioCtx;
   }
 
-  function playTone(freq, durationSec, type = "sine", delaySec = 0, gainPeak = 0.14) {
+  if (hasDom && typeof document !== "undefined") {
+    document.addEventListener(
+      "pointerdown",
+      () => {
+        getAudioContext();
+      },
+      { once: true, capture: true, passive: true }
+    );
+  }
+
+  function playWoodFallback(key, volume = 0.85, playbackRate = 1.0) {
+    try {
+      const uri = WOOD_SOUND_DATA[key];
+      if (!uri || typeof Audio === "undefined") return;
+      const el = new Audio(uri);
+      el.volume = Math.max(0, Math.min(1, volume));
+      el.playbackRate = playbackRate;
+      el.play().catch(() => {});
+    } catch {
+      // Ignore audio errors
+    }
+  }
+
+  function playWoodSample(key, { gain = 0.85, playbackRate = 1.0, delaySec = 0, lowpassHz = 0 } = {}) {
     try {
       const ctx = getAudioContext();
-      if (!ctx) return;
+      if (!ctx) {
+        playWoodFallback(key, gain, playbackRate);
+        return;
+      }
+      const buf = woodAudioBuffers.get(key);
+      if (!buf) {
+        playWoodFallback(key, gain, playbackRate);
+        return;
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = playbackRate;
 
-      const now = ctx.currentTime + delaySec;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const env = ctx.createGain();
+      const t = ctx.currentTime + delaySec;
+      env.gain.setValueAtTime(gain, t);
 
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, now);
-
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(now);
-      osc.stop(now + durationSec + 0.02);
+      if (lowpassHz > 0) {
+        const lp = ctx.createBiquadFilter();
+        lp.type = "lowpass";
+        lp.frequency.setValueAtTime(lowpassHz, t);
+        src.connect(lp);
+        lp.connect(env);
+      } else {
+        src.connect(env);
+      }
+      env.connect(ctx.destination);
+      src.start(t);
     } catch {
       // Ignore audio errors
     }
@@ -380,23 +673,45 @@
     if (!hasDom) return;
     switch (kind) {
       case "move":
-        playTone(420, 0.075, "triangle", 0, 0.14);
+        // Real wooden piece placement on wood board (subtle pitch micro-variation)
+        playWoodSample("move", {
+          gain: 0.78,
+          playbackRate: 0.96 + Math.random() * 0.08,
+        });
         break;
       case "capture":
-        playTone(240, 0.09, "sawtooth", 0, 0.13);
-        playTone(165, 0.11, "triangle", 0.03, 0.15);
+        // Real louder wooden piece capture clack
+        playWoodSample("capture", {
+          gain: 0.92,
+          playbackRate: 0.97 + Math.random() * 0.06,
+        });
+        break;
+      case "castle":
+        // Real wooden piece slide followed by crisp rook placement
+        playWoodSample("slide", { gain: 0.7, playbackRate: 1.08, delaySec: 0 });
+        playWoodSample("move", { gain: 0.76, playbackRate: 0.98, delaySec: 0.095 });
         break;
       case "check":
-        playTone(660, 0.09, "square", 0, 0.1);
-        playTone(880, 0.14, "square", 0.09, 0.11);
+        // Real firm single wooden piece placement onto board
+        playWoodSample("check", {
+          gain: 0.95,
+          playbackRate: 1.0,
+        });
         break;
       case "checkmate":
-        playTone(523.25, 0.14, "triangle", 0, 0.15);
-        playTone(392.0, 0.14, "triangle", 0.13, 0.15);
-        playTone(329.63, 0.28, "triangle", 0.26, 0.16);
+        // Real chess piece knocking another piece down
+        playWoodSample("checkmate", {
+          gain: 0.98,
+          playbackRate: 1.0,
+        });
         break;
       case "invalid":
-        playTone(155, 0.11, "sawtooth", 0, 0.11);
+        // Soft damped wooden tap for illegal/invalid selection
+        playWoodSample("move", {
+          gain: 0.34,
+          playbackRate: 0.68,
+          lowpassHz: 520,
+        });
         break;
       default:
         break;
@@ -461,9 +776,200 @@
     return TEAMS_4P[sideA] === TEAMS_4P[sideB];
   }
 
+  function getCustomTimeTier(minutes, incSec) {
+    const estSeconds = minutes * 60 + incSec * 40;
+    if (estSeconds < 180) return "Bullet";
+    if (estSeconds < 600) return "Blitz";
+    if (estSeconds < 1800) return "Rapid";
+    return "Classical";
+  }
+
+  function resolveTimePresetObj(key) {
+    if (key === "custom") {
+      return {
+        baseMs: Math.max(1, customTimeConfig.minutes) * 60 * 1000,
+        incMs: Math.max(0, customTimeConfig.incSec) * 1000,
+      };
+    }
+    return TIME_PRESETS[key] || null;
+  }
+
+  function getTimeControlDisplay(key) {
+    if (key === "custom") {
+      const { minutes, incSec } = customTimeConfig;
+      return {
+        display: `${minutes} + ${incSec}`,
+        category: `${getCustomTimeTier(minutes, incSec)} · Custom`,
+      };
+    }
+    return TIMER_LABELS[key] || { display: "Unlimited", category: "No clock" };
+  }
+
+  function syncCustomTimeOption() {
+    if (!hasDom) return;
+    const { minutes, incSec } = customTimeConfig;
+    const tier = getCustomTimeTier(minutes, incSec);
+    if (customTimerTileValue) {
+      customTimerTileValue.textContent = `${minutes} + ${incSec}`;
+    }
+    if (customTimerTileLabel) {
+      customTimerTileLabel.textContent = "Custom";
+    }
+    if (timeControlSelect) {
+      const customOpt = Array.from(timeControlSelect.options).find((o) => o.value === "custom");
+      if (customOpt) {
+        customOpt.textContent = `${minutes} + ${incSec} (${tier} · Custom)`;
+      }
+    }
+  }
+
+  function syncCustomTimePreview() {
+    if (!hasDom) return;
+    const mins = Number(customMinutesInput?.value);
+    const inc = Number(customIncrementInput?.value);
+    if (
+      Number.isFinite(mins) &&
+      mins >= 1 &&
+      mins <= 180 &&
+      Number.isFinite(inc) &&
+      inc >= 0 &&
+      inc <= 60
+    ) {
+      const m = Math.round(mins);
+      const s = Math.round(inc);
+      if (customTimePreviewValue) customTimePreviewValue.textContent = `${m} + ${s}`;
+      if (customTimePreviewTier) {
+        customTimePreviewTier.textContent = `${getCustomTimeTier(m, s)} · Custom pace`;
+      }
+      if (customTimeError) {
+        customTimeError.hidden = true;
+        customTimeError.textContent = "";
+      }
+    } else if (customTimePreviewTier) {
+      customTimePreviewTier.textContent = "Enter 1–180 min & 0–60 sec";
+    }
+  }
+
+  function syncTimerGridUI() {
+    if (!hasDom) return;
+    const isSolo = mode === "1vbot";
+    if (timerGridSection) timerGridSection.hidden = isSolo;
+    if (soloLaunchSection) soloLaunchSection.hidden = !isSolo;
+
+    if (landingHeading) {
+      landingHeading.textContent = isSolo ? "Ready to play" : "Select a time control";
+    }
+
+    const modeName = MODE_LABELS[mode] || mode;
+    if (landingSummary) {
+      if (isFourPlayerMode()) {
+        const formatLabel = isTeamsMode() ? "Partnership" : "Free-for-All";
+        landingSummary.textContent = `${modeName} · ${formatLabel}`;
+      } else {
+        landingSummary.textContent = modeName;
+      }
+    }
+
+    if (isSolo && soloMetaText) {
+      const elo = eloSlider ? Number(eloSlider.value) : 1100;
+      const sideLabel = playerSide === "b" ? "Black" : "White";
+      soloMetaText.textContent = `Playing ${sideLabel} · ${elo} Elo`;
+    }
+
+    if (timerGrid) {
+      const currentKey = timeControlSelect?.value || activeTimeKey;
+      const tiles = timerGrid.querySelectorAll("[data-time-preset]");
+      for (const tile of tiles) {
+        const key = tile.getAttribute("data-time-preset");
+        const isActive = key === currentKey;
+        tile.classList.toggle("is-selected", isActive);
+        tile.setAttribute("aria-pressed", String(isActive));
+      }
+    }
+  }
+
+  function openCustomTimeSheet() {
+    if (!hasDom || !customTimeModal) return;
+    if (customMinutesInput) customMinutesInput.value = String(customTimeConfig.minutes);
+    if (customIncrementInput) customIncrementInput.value = String(customTimeConfig.incSec);
+    if (customTimeError) {
+      customTimeError.hidden = true;
+      customTimeError.textContent = "";
+    }
+    syncCustomTimePreview();
+    openModalSheet(customTimeModal);
+    setTimeout(() => customMinutesInput?.focus(), 200);
+  }
+
+  function openConfirmMatchSheet(presetKey) {
+    if (!hasDom) return;
+    const isSolo = mode === "1vbot";
+    const resolvedKey = isSolo ? "none" : presetKey || timeControlSelect?.value || activeTimeKey;
+    activeTimeKey = resolvedKey;
+    if (timeControlSelect) {
+      timeControlSelect.value = resolvedKey;
+    }
+    syncTimerGridUI();
+
+    if (!confirmMatchModal) {
+      getAudioContext();
+      syncConfigUI();
+      showScreen("match");
+      resetMatch();
+      return;
+    }
+
+    if (confirmModeValue) {
+      confirmModeValue.textContent = MODE_LABELS[mode] || mode;
+    }
+
+    if (confirmRulesetRow) {
+      confirmRulesetRow.hidden = !isFourPlayerMode();
+      if (confirmRulesetValue) {
+        confirmRulesetValue.textContent = isTeamsMode()
+          ? "Partnership (Red & Yellow vs. Blue & Green)"
+          : "Free-for-All";
+      }
+    }
+
+    if (confirmTimerRow) {
+      confirmTimerRow.hidden = isSolo;
+      if (confirmTimerValue) {
+        const info = getTimeControlDisplay(resolvedKey);
+        confirmTimerValue.textContent =
+          resolvedKey === "none" ? "Unlimited" : `${info.display} · ${info.category}`;
+      }
+    }
+
+    if (confirmSoloRow) {
+      confirmSoloRow.hidden = !isSolo;
+      if (confirmSoloValue) {
+        const elo = eloSlider ? Number(eloSlider.value) : 1100;
+        const sideLabel = playerSide === "b" ? "Black" : "White";
+        confirmSoloValue.textContent = `${sideLabel} · ${elo} Elo`;
+      }
+    }
+
+    const showOnline = isWifiMode();
+    if (confirmOnlineRow) {
+      confirmOnlineRow.hidden = !showOnline;
+      if (confirmOnlineValue) {
+        const room = (roomInput?.value || "").trim().toUpperCase();
+        const seatLabel = seatSelect?.options?.[seatSelect.selectedIndex]?.textContent || "White";
+        confirmOnlineValue.textContent = room ? `${room} · ${seatLabel}` : "Not connected";
+      }
+    }
+    if (confirmOnlineHint) {
+      const roomConnected = Boolean(ws && ws.readyState === WebSocket.OPEN);
+      confirmOnlineHint.hidden = !showOnline || roomConnected;
+    }
+
+    openModalSheet(confirmMatchModal);
+  }
+
   function getActiveTimePreset() {
     if (!hasDom || mode === "1vbot" || !timeControlSelect) return null;
-    return TIME_PRESETS[timeControlSelect.value] || null;
+    return resolveTimePresetObj(timeControlSelect.value);
   }
 
   function clearBotTimer() {
@@ -471,13 +977,6 @@
       clearTimeout(botTimer);
       botTimer = null;
     }
-  }
-
-  function getEloTierLabel(elo) {
-    if (elo < 900) return "(Beginner)";
-    if (elo < 1200) return "(Casual)";
-    if (elo < 1500) return "(Club)";
-    return "(Advanced)";
   }
 
   function sync2pClockOrder() {
@@ -500,6 +999,13 @@
     if (scoresBar) scoresBar.hidden = !is4p;
     if (scoresBar3p) scoresBar3p.hidden = !is3p;
 
+    for (const side of THREE_ORDER) {
+      const edgeEl = safeEl(`edgeClock3p-${side}`);
+      if (edgeEl) {
+        edgeEl.hidden = !(is3p && hasClock);
+      }
+    }
+
     for (const side of FOUR_ORDER) {
       const cornerEl = safeEl(`cornerClock-${side}`);
       if (cornerEl) {
@@ -507,13 +1013,14 @@
       }
     }
 
+    boardWrap?.classList.toggle("has-4p-clocks", is4p && hasClock);
+
     const show2pClocks = !is3p && !is4p && hasClock;
     if (clock2pWhiteCol) clock2pWhiteCol.hidden = !show2pClocks;
     if (clock2pBlackCol) clock2pBlackCol.hidden = !show2pClocks;
     gameStage?.classList.toggle("clocks-2p-active", show2pClocks);
 
     if (flipBtn) flipBtn.hidden = is3p || is4p;
-    if (dockFlipBtn) dockFlipBtn.hidden = is3p || is4p;
   }
 
   function applyResponsiveViewportSizing() {
@@ -529,13 +1036,31 @@
     }
 
     if (boardEl) {
+      const hasClock = Boolean(getActiveTimePreset());
+      const is3p = isThreePlayerMode();
+      const is4p = isFourPlayerMode();
+      const show2pClocks = !is3p && !is4p && hasClock;
+      const show4pClocks = is4p && hasClock;
       const reservedHeight = isMobile
-        ? Math.min(250, Math.max(150, vh * 0.25))
-        : Math.min(250, Math.max(160, vh * 0.25));
+        ? show2pClocks
+          ? 270
+          : show4pClocks
+            ? 290
+            : is3p
+              ? 248
+              : 220
+        : show2pClocks
+          ? 252
+          : show4pClocks
+            ? 282
+            : is3p
+              ? 250
+              : 196;
+      const horizPad = isMobile ? (show4pClocks ? 72 : 20) : (show4pClocks ? 430 : 360);
       const availH = Math.max(240, vh - reservedHeight);
-      const availW = isMobile ? Math.max(260, vw - 16) : Math.max(320, vw - 360);
-      const maxCap = isThreePlayerMode() ? 720 : 660;
-      const dim = Math.floor(Math.max(240, Math.min(availW, availH, maxCap)));
+      const availW = Math.max(240, vw - horizPad);
+      const maxCap = is3p ? 660 : 620;
+      const dim = Math.floor(Math.max(220, Math.min(availW, availH, maxCap)));
 
       boardEl.style.width = `${dim}px`;
       boardEl.style.height = `${dim}px`;
@@ -544,6 +1069,7 @@
       boardEl.style.maxWidth = `${dim}px`;
       boardEl.style.maxHeight = `${dim}px`;
       boardEl.style.aspectRatio = "1 / 1";
+      boardEl.style.setProperty("--board-dim", `${dim}px`);
     }
   }
 
@@ -561,17 +1087,18 @@
     if (eloBox) eloBox.hidden = mode !== "1vbot";
     if (eloSlider && eloValue) {
       eloValue.textContent = eloSlider.value;
-      if (eloTier) eloTier.textContent = getEloTierLabel(Number(eloSlider.value));
     }
 
-    if (timeControlGroup && timeControlSelect) {
+    if (timeControlSelect) {
       if (mode === "1vbot") {
         timeControlSelect.value = "none";
-        timeControlGroup.hidden = true;
-      } else {
-        timeControlGroup.hidden = false;
-        timeControlSelect.disabled = false;
+      } else if (timeControlSelect.value === "none" && activeTimeKey && activeTimeKey !== "none") {
+        timeControlSelect.value = activeTimeKey;
       }
+      if (timeControlGroup) {
+        timeControlGroup.hidden = true;
+      }
+      timeControlSelect.disabled = false;
     }
 
     if (mpBox) mpBox.hidden = !isWifiMode();
@@ -606,11 +1133,13 @@
       }
     }
 
-    if (netBadge) netBadge.textContent = mode.toUpperCase();
+    if (netBadge) netBadge.textContent = MODE_BADGES[mode] || mode;
     if (rulesetBadge) {
       rulesetBadge.hidden = !isFourPlayerMode();
-      rulesetBadge.textContent = isTeamsMode() ? "TEAMS (2v2)" : "FFA";
+      rulesetBadge.textContent = isTeamsMode() ? "Teams" : "Free-for-All";
     }
+    syncCustomTimeOption();
+    syncTimerGridUI();
     syncGuidingHudVisibility();
     applyResponsiveViewportSizing();
   }
@@ -618,12 +1147,35 @@
   function showScreen(screenName) {
     if (!hasDom) return;
     const isMatch = screenName === "match";
-    if (configScreen) configScreen.hidden = isMatch;
-    if (matchScreen) matchScreen.hidden = !isMatch;
+    const incoming = isMatch ? matchScreen : configScreen;
+    const outgoing = isMatch ? configScreen : matchScreen;
+
+    if (screenSwitchTimers.config) {
+      clearTimeout(screenSwitchTimers.config);
+      screenSwitchTimers.config = null;
+    }
+    if (screenSwitchTimers.match) {
+      clearTimeout(screenSwitchTimers.match);
+      screenSwitchTimers.match = null;
+    }
+
+    if (outgoing) {
+      outgoing.classList.remove("is-active");
+      outgoing.hidden = true;
+    }
+    if (incoming) {
+      incoming.hidden = false;
+      incoming.classList.remove("is-active");
+      void incoming.offsetWidth;
+      incoming.classList.add("is-active");
+    }
+
+    if (landingHeaderActions) landingHeaderActions.hidden = isMatch;
     if (matchHeaderActions) matchHeaderActions.hidden = !isMatch;
+    if (matchHeaderStatus) matchHeaderStatus.hidden = !isMatch;
     if (appHeader) {
-      const isMobile = (window.innerWidth || 1200) <= 820;
-      appHeader.hidden = isMatch && isMobile;
+      appHeader.hidden = false;
+      appHeader.classList.toggle("is-match", isMatch);
     }
     hideBackExitToast();
     lastBackPressAt = 0;
@@ -634,6 +1186,7 @@
       stopClocks();
       clearBotTimer();
       backGuardActive = false;
+      syncTimerGridUI();
     }
     applyResponsiveViewportSizing();
   }
@@ -662,11 +1215,11 @@
     if (isThreePlayerMode()) {
       for (const side of THREE_ORDER) {
         const timeEl = safeEl(`clockTime-${side}`);
-        const pillEl = safeEl(`scorePill-${side}`);
+        const edgeEl = safeEl(`edgeClock3p-${side}`);
         if (timeEl) timeEl.textContent = formatDuration(clocks[side]);
-        if (pillEl) {
-          pillEl.classList.toggle("active-clock", !gameOver && !eliminated3p[side] && turn === side);
-          pillEl.classList.toggle("eliminated", Boolean(eliminated3p[side]));
+        if (edgeEl) {
+          edgeEl.classList.toggle("active-clock", !gameOver && !eliminated3p[side] && turn === side);
+          edgeEl.classList.toggle("eliminated", Boolean(eliminated3p[side]));
         }
       }
     } else if (isFourPlayerMode()) {
@@ -677,7 +1230,6 @@
         if (cardEl) {
           cardEl.classList.toggle("active-clock", !gameOver && !eliminated4p[side] && turn === side);
           cardEl.classList.toggle("eliminated", Boolean(eliminated4p[side]));
-          cardEl.style.setProperty("--clock-rot", `${MULTI_CLOCK_ROTATIONS[side] ?? 0}deg`);
         }
       }
     } else {
@@ -732,12 +1284,21 @@
     if (clock2pWhiteCol) clock2pWhiteCol.hidden = true;
     if (clock2pBlackCol) clock2pBlackCol.hidden = true;
     gameStage?.classList.remove("clocks-2p-active");
+    boardWrap?.classList.remove("has-4p-clocks");
+
+    for (const side of THREE_ORDER) {
+      const edgeEl = safeEl(`edgeClock3p-${side}`);
+      if (edgeEl) {
+        edgeEl.hidden = true;
+        edgeEl.classList.remove("eliminated", "active-clock");
+      }
+    }
 
     for (const side of FOUR_ORDER) {
       const el = safeEl(`cornerClock-${side}`);
       if (el) {
         el.hidden = true;
-        el.style.setProperty("--clock-rot", `${MULTI_CLOCK_ROTATIONS[side] ?? 0}deg`);
+        el.classList.remove("eliminated", "active-clock");
       }
     }
 
@@ -747,15 +1308,20 @@
     if (isThreePlayerMode()) {
       for (const side of THREE_ORDER) {
         clocks[side] = preset.baseMs;
+        const edgeEl = safeEl(`edgeClock3p-${side}`);
+        if (edgeEl) {
+          edgeEl.hidden = false;
+          edgeEl.classList.remove("eliminated", "active-clock");
+        }
       }
     } else if (isFourPlayerMode()) {
+      boardWrap?.classList.add("has-4p-clocks");
       for (const side of FOUR_ORDER) {
         clocks[side] = preset.baseMs;
         const el = safeEl(`cornerClock-${side}`);
         if (el) {
           el.hidden = false;
           el.classList.remove("eliminated", "active-clock");
-          el.style.setProperty("--clock-rot", `${MULTI_CLOCK_ROTATIONS[side] ?? 0}deg`);
         }
       }
     } else {
@@ -802,8 +1368,18 @@
       if (!hasInsufficientMaterial2p(opponent)) {
         winnerSide = opponent;
         updateStatus(`${getDisplaySideName(flaggedSide)} ran out of time. ${getDisplaySideName(opponent)} wins!`);
+        showGameOverPopup({
+          reason: "Time Expired",
+          title: `${getDisplaySideName(opponent)} Wins`,
+          summary: `${getDisplaySideName(flaggedSide)} ran out of time.`,
+        });
       } else {
         updateStatus("Draw by timeout with insufficient mating material.");
+        showGameOverPopup({
+          reason: "Draw",
+          title: "Draw",
+          summary: "Timeout with insufficient mating material.",
+        });
       }
     }
     paintClocks();
@@ -1696,6 +2272,11 @@
       standingsBanner.textContent = lastEndSummary;
       standingsBanner.hidden = false;
     }
+    showGameOverPopup({
+      reason: "Checkmate",
+      title: `${getDisplaySideName(winner)} Wins`,
+      summary: lastEndSummary,
+    });
   }
 
   function conclude3pLastPlayerWin(winner, loser = null, reason = "last player standing") {
@@ -1722,6 +2303,11 @@
       standingsBanner.textContent = lastEndSummary;
       standingsBanner.hidden = false;
     }
+    showGameOverPopup({
+      reason: reason.charAt(0).toUpperCase() + reason.slice(1),
+      title: `${getDisplaySideName(winner)} Wins`,
+      summary: lastEndSummary,
+    });
   }
 
   function conclude3pDraw(reason) {
@@ -1736,12 +2322,17 @@
       crimson: THREE_PLAYER_SCORING.drawEach,
     };
     lastEndSummary = format3pStandingsSummary(`Draw (${reason})`);
-    updateStatus(`3Chess Draw (${reason}) — ${THREE_PLAYER_SCORING.drawEach} pts each.`);
+    updateStatus(`Three-Player Draw (${reason}) — ${THREE_PLAYER_SCORING.drawEach} pts each.`);
 
     if (hasDom && standingsBanner) {
       standingsBanner.textContent = lastEndSummary;
       standingsBanner.hidden = false;
     }
+    showGameOverPopup({
+      reason: "Draw",
+      title: "Draw",
+      summary: lastEndSummary,
+    });
   }
 
   function findMatchingLegalMove3p(candidateMove) {
@@ -1784,6 +2375,8 @@
     move = verified;
 
     if (fromRemote && isWifiMode() && mySeat && actor === mySeat) return;
+
+    pushUndoSnapshot();
 
     if (movingPiece.type === "k") {
       castling3p[actor].k = false;
@@ -1831,9 +2424,15 @@
     const epTag = move.enPassant ? " e.p." : "";
     const promoTag = move.promotion ? `=${validPromo.toUpperCase()}` : "";
     const castleTag = move.castle === "k" ? " O-O" : move.castle === "q" ? " O-O-O" : "";
-    moveHistory.push(
-      `#${moveHistory.length + 1} ${getDisplaySideName(actor)} ${movingPiece.type.toUpperCase()} ${formatCoord3p(move.from)}→${formatCoord3p(move.to)}${capTag}${epTag}${promoTag}${castleTag}`
-    );
+    const moveText = `#${moveHistory.length + 1} ${getDisplaySideName(actor)} ${movingPiece.type.toUpperCase()} ${formatCoord3p(move.from)}→${formatCoord3p(move.to)}${capTag}${epTag}${promoTag}${castleTag}`;
+    const shortText =
+      move.castle === "k"
+        ? "O-O"
+        : move.castle === "q"
+          ? "O-O-O"
+          : `${PIECE_GLYPHS[movingPiece.type] || ""}${captured ? "x" : ""}${formatCoord3p(move.to)}${promoTag}`;
+    moveHistory.push(moveText);
+    moveRecords.push({ side: actor, pieceType: movingPiece.type, text: moveText, shortText });
 
     const preset = getActiveTimePreset();
     if (preset && typeof clocks[actor] === "number") {
@@ -1917,11 +2516,12 @@
                 : "";
             updateStatus(
               nowChecked
-                ? `${getDisplaySideName(turn)} is in CHECK!${skipNote}`
+                ? `${getDisplaySideName(turn)} is in check${skipNote}`
                 : `${getDisplaySideName(turn)} to move${skipNote}`
             );
             if (nowChecked) playSound("check");
             else if (captured) playSound("capture");
+            else if (move.castle) playSound("castle");
             else playSound("move");
           }
         }
@@ -2082,12 +2682,20 @@
     legalMovesForSelected = [];
     lastMove = null;
     moveHistory = [];
+    moveRecords = [];
+    undoStack = [];
+    redoStack = [];
+    restoredStatusMessage = "";
     gameOver = false;
     winnerSide = null;
     pendingPromotion = null;
     lastEndSummary = null;
     if (hasDom) {
-      if (promoModal) promoModal.hidden = true;
+      hideGameOverPopup();
+      if (promoModal) {
+        promoModal.classList.remove("is-open");
+        promoModal.hidden = true;
+      }
       if (standingsBanner) standingsBanner.hidden = true;
     }
 
@@ -2101,6 +2709,10 @@
       init2pBoard();
       if (mode === "1vbot") {
         rotated = playerSide === "b";
+      } else if (isWifiMode() && mySeat === "b") {
+        rotated = true;
+      } else {
+        rotated = false;
       }
     }
 
@@ -2935,6 +3547,20 @@
       standingsBanner.textContent = lastEndSummary;
       standingsBanner.hidden = false;
     }
+
+    const isDraw = /^draw/i.test(note || "");
+    const title = isDraw
+      ? "Draw"
+      : isTeamsMode() && winnerSide
+        ? `${TEAM_NAMES[TEAMS_4P[winnerSide]]} Win`
+        : winnerSide
+          ? `${getDisplaySideName(winnerSide)} Wins`
+          : "Match Complete";
+    showGameOverPopup({
+      reason: note || (isDraw ? "Draw" : "Match Complete"),
+      title,
+      summary: lastEndSummary,
+    });
   }
 
   function concludeFfaGameByThreeEliminations() {
@@ -3278,6 +3904,7 @@
     if (fromRemote && isWifiMode() && mySeat && actor === mySeat) return;
 
     clearBotTimer();
+    pushUndoSnapshot();
 
     if (size === 8) {
       if (movingPiece.type === "k") {
@@ -3383,9 +4010,15 @@
     const promoTag = move.promotion ? `=${effectivePromo.toUpperCase()}` : "";
     const castleTag = move.castle === "k" ? " O-O" : move.castle === "q" ? " O-O-O" : "";
     const moveNum = moveHistory.length + 1;
-    moveHistory.push(
-      `#${moveNum} ${sideLabel} ${movingPiece.type.toUpperCase()} ${formatSquareCoord(move.from.r, move.from.c)}→${formatSquareCoord(move.to.r, move.to.c)}${capTag}${epTag}${promoTag}${castleTag}`
-    );
+    const moveText = `#${moveNum} ${sideLabel} ${movingPiece.type.toUpperCase()} ${formatSquareCoord(move.from.r, move.from.c)}→${formatSquareCoord(move.to.r, move.to.c)}${capTag}${epTag}${promoTag}${castleTag}`;
+    const shortText =
+      move.castle === "k"
+        ? "O-O"
+        : move.castle === "q"
+          ? "O-O-O"
+          : `${PIECE_GLYPHS[movingPiece.type] || ""}${capturedPiece ? "x" : ""}${formatSquareCoord(move.to.r, move.to.c)}${promoTag}`;
+    moveHistory.push(moveText);
+    moveRecords.push({ side: actor, pieceType: movingPiece.type, text: moveText, shortText });
 
     if (!fromRemote && isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
       ws.send(
@@ -3420,33 +4053,60 @@
           winnerSide = actor;
           updateStatus(`Checkmate! ${getDisplaySideName(actor)} wins!`);
           playSound("checkmate");
+          showGameOverPopup({
+            reason: "Checkmate",
+            title: `${getDisplaySideName(actor)} Wins`,
+            summary: `${getDisplaySideName(nextSide)} has no legal moves.`,
+          });
         } else {
           updateStatus("Draw by stalemate.");
           playSound("move");
+          showGameOverPopup({
+            reason: "Stalemate",
+            title: "Draw",
+            summary: `${getDisplaySideName(nextSide)} has no legal moves.`,
+          });
         }
       } else if (hasInsufficientMaterial2p("w") && hasInsufficientMaterial2p("b")) {
         gameOver = true;
         stopClocks();
         updateStatus("Draw by insufficient material.");
         playSound("move");
+        showGameOverPopup({
+          reason: "Draw",
+          title: "Draw",
+          summary: "Insufficient mating material.",
+        });
       } else if (repCount >= 5) {
         gameOver = true;
         stopClocks();
         updateStatus("Draw by fivefold repetition.");
         playSound("move");
+        showGameOverPopup({
+          reason: "Draw",
+          title: "Draw",
+          summary: "Fivefold repetition.",
+        });
       } else if (halfmoveClock >= 150) {
         gameOver = true;
         stopClocks();
         updateStatus("Draw by 75-move rule.");
         playSound("move");
+        showGameOverPopup({
+          reason: "Draw",
+          title: "Draw",
+          summary: "75-move rule reached.",
+        });
       } else {
         updateStatus(
-          inCheck ? `${getDisplaySideName(nextSide)} is in CHECK!` : `${getDisplaySideName(nextSide)} to move`
+          inCheck ? `${getDisplaySideName(nextSide)} is in check` : `${getDisplaySideName(nextSide)} to move`
         );
         if (inCheck) {
           playSound("check");
         } else if (capturedPiece) {
           playSound("capture");
+        } else if (move.castle) {
+          playSound("castle");
         } else {
           playSound("move");
         }
@@ -3573,12 +4233,14 @@
             turn = candidate;
             const nowInCheck = isKingInCheck(board, turn);
             updateStatus(
-              nowInCheck ? `${getDisplaySideName(turn)} is in CHECK!` : `${getDisplaySideName(turn)} to move`
+              nowInCheck ? `${getDisplaySideName(turn)} is in check` : `${getDisplaySideName(turn)} to move`
             );
             if (nowInCheck) {
               playSound("check");
             } else if (capturedPiece) {
               playSound("capture");
+            } else if (move.castle) {
+              playSound("castle");
             } else {
               playSound("move");
             }
@@ -3655,17 +4317,22 @@
       btn.textContent = PIECE_GLYPHS[pType];
       btn.title = pType.toUpperCase();
       btn.addEventListener("click", () => {
-        promoModal.hidden = true;
         const mv = pendingPromotion;
+        if (!mv) return;
         pendingPromotion = null;
-        if (mv) {
-          if (isThreePlayerMode()) applyMove3p(mv, pType, false);
-          else applyMove(mv, pType, false);
+        const prevTimer = modalCloseTimers.get(promoModal);
+        if (prevTimer) {
+          clearTimeout(prevTimer);
+          modalCloseTimers.delete(promoModal);
         }
+        promoModal.classList.remove("is-open");
+        promoModal.hidden = true;
+        if (isThreePlayerMode()) applyMove3p(mv, pType, false);
+        else applyMove(mv, pType, false);
       });
       promoChoices.appendChild(btn);
     }
-    promoModal.hidden = false;
+    openModalSheet(promoModal);
   }
 
   function onSquare3pClick(sector, row, col) {
@@ -3782,11 +4449,8 @@
       statusText.textContent = customText;
       return;
     }
-    if (isThreePlayerMode()) {
-      statusText.textContent = `${getDisplaySideName(turn)} to move [3Chess · 96 Hex Squares]`;
-    } else if (isFourPlayerMode()) {
-      const modeTag = isTeamsMode() ? `Teams (${TEAMS_4P[turn]})` : "FFA";
-      statusText.textContent = `${getDisplaySideName(turn)} to move [${modeTag}]`;
+    if (isThreePlayerMode() || isFourPlayerMode()) {
+      statusText.textContent = `${getDisplaySideName(turn)} to move`;
     } else {
       statusText.textContent = `${getDisplaySideName(turn)} to move`;
     }
@@ -3849,12 +4513,190 @@
       }
     }
     const claimInfo = canClaimVictory4pFfa(isWifiMode() && mySeat ? mySeat : null);
-    if (claimWinBtn) {
-      claimWinBtn.hidden = !claimInfo.eligible;
-    }
     if (dockClaimBtn) {
       dockClaimBtn.hidden = !claimInfo.eligible;
     }
+  }
+
+  function captureUndoSnapshot() {
+    return {
+      mode,
+      fourPlayerVariant,
+      size,
+      turn,
+      board: cloneBoard(board),
+      sectorBoard: cloneSectorBoard(sectorBoard),
+      castlingRights: JSON.parse(JSON.stringify(castlingRights)),
+      enPassantTarget: enPassantTarget ? { ...enPassantTarget } : null,
+      halfmoveClock,
+      positionCounts: new Map(positionCounts),
+      scores4p: { ...scores4p },
+      eliminated4p: { ...eliminated4p },
+      eliminationReason4p: { ...eliminationReason4p },
+      resigned4p: { ...resigned4p },
+      autoKing4p: { ...autoKing4p },
+      castling4p: JSON.parse(JSON.stringify(castling4p)),
+      ep4p: ep4p ? JSON.parse(JSON.stringify(ep4p)) : null,
+      halfmoveClock4p,
+      positionCounts4p: new Map(positionCounts4p),
+      awardedCheckBonusKeys: new Set(awardedCheckBonusKeys),
+      eliminated3p: { ...eliminated3p },
+      eliminationReason3p: { ...eliminationReason3p },
+      eliminationOrder3p: [...eliminationOrder3p],
+      resigned3p: { ...resigned3p },
+      castling3p: JSON.parse(JSON.stringify(castling3p)),
+      ep3p: ep3p ? JSON.parse(JSON.stringify(ep3p)) : null,
+      halfmoveClock3p,
+      positionCounts3p: new Map(positionCounts3p),
+      finalScores3p: { ...finalScores3p },
+      lastEndReason3p,
+      lastEndSummary,
+      lastMove: lastMove ? JSON.parse(JSON.stringify(lastMove)) : null,
+      moveHistory: [...moveHistory],
+      moveRecords: moveRecords.map((r) => ({ ...r })),
+      statusMessage: statusText ? statusText.textContent : "",
+      gameOver,
+      winnerSide,
+      clocks: { ...clocks },
+    };
+  }
+
+  function pushUndoSnapshot() {
+    undoStack.push(captureUndoSnapshot());
+    redoStack = [];
+  }
+
+  function restoreUndoSnapshot(snap) {
+    if (!snap) return;
+    mode = snap.mode;
+    fourPlayerVariant = snap.fourPlayerVariant;
+    size = snap.size;
+    turn = snap.turn;
+    board = cloneBoard(snap.board);
+    sectorBoard = cloneSectorBoard(snap.sectorBoard);
+    castlingRights = JSON.parse(JSON.stringify(snap.castlingRights));
+    enPassantTarget = snap.enPassantTarget ? { ...snap.enPassantTarget } : null;
+    halfmoveClock = snap.halfmoveClock;
+    positionCounts = new Map(snap.positionCounts);
+    scores4p = { ...snap.scores4p };
+    eliminated4p = { ...snap.eliminated4p };
+    eliminationReason4p = { ...snap.eliminationReason4p };
+    resigned4p = { ...snap.resigned4p };
+    autoKing4p = { ...snap.autoKing4p };
+    castling4p = JSON.parse(JSON.stringify(snap.castling4p));
+    ep4p = snap.ep4p ? JSON.parse(JSON.stringify(snap.ep4p)) : null;
+    halfmoveClock4p = snap.halfmoveClock4p;
+    positionCounts4p = new Map(snap.positionCounts4p);
+    awardedCheckBonusKeys = new Set(snap.awardedCheckBonusKeys);
+    eliminated3p = { ...snap.eliminated3p };
+    eliminationReason3p = { ...snap.eliminationReason3p };
+    eliminationOrder3p = [...snap.eliminationOrder3p];
+    resigned3p = { ...snap.resigned3p };
+    castling3p = JSON.parse(JSON.stringify(snap.castling3p));
+    ep3p = snap.ep3p ? JSON.parse(JSON.stringify(snap.ep3p)) : null;
+    halfmoveClock3p = snap.halfmoveClock3p;
+    positionCounts3p = new Map(snap.positionCounts3p);
+    finalScores3p = { ...snap.finalScores3p };
+    lastEndReason3p = snap.lastEndReason3p;
+    lastEndSummary = snap.lastEndSummary;
+    lastMove = snap.lastMove ? JSON.parse(JSON.stringify(snap.lastMove)) : null;
+    moveHistory = [...snap.moveHistory];
+    moveRecords = snap.moveRecords.map((r) => ({ ...r }));
+    restoredStatusMessage = typeof snap.statusMessage === "string" ? snap.statusMessage : "";
+    gameOver = snap.gameOver;
+    winnerSide = snap.winnerSide;
+    clocks = { ...snap.clocks };
+  }
+
+  function syncUndoButtonState() {
+    if (!hasDom) return;
+    if (dockMovesBtn) {
+      dockMovesBtn.disabled = !(undoStack.length > 0 && !isWifiMode());
+    }
+    if (dockRedoBtn) {
+      dockRedoBtn.disabled = !(redoStack.length > 0 && !isWifiMode());
+    }
+  }
+
+  function finishHistoryStepTransition() {
+    selected = null;
+    legalMovesForSelected = [];
+
+    if (gameOver) {
+      stopClocks();
+      if (standingsBanner && lastEndSummary) {
+        standingsBanner.textContent = lastEndSummary;
+        standingsBanner.hidden = false;
+      }
+      updateStatus(restoredStatusMessage || lastEndSummary || "Game Over");
+    } else {
+      hideGameOverPopup();
+      if (standingsBanner) standingsBanner.hidden = true;
+      if (getActiveTimePreset()) {
+        lastTickTime = Date.now();
+        if (clockIntervalId === null) {
+          clockIntervalId = setInterval(stepClocks, 100);
+        }
+      }
+      const inCheck = isThreePlayerMode()
+        ? isKingInCheck3p(sectorBoard, turn)
+        : isKingInCheck(board, turn);
+      updateStatus(inCheck ? `${getDisplaySideName(turn)} is in check` : undefined);
+    }
+
+    renderHistory();
+    renderScores4p();
+    renderScores3p();
+    paintClocks();
+    render();
+    playSound("move");
+
+    if (!gameOver && mode === "1vbot" && turn === botSide) {
+      botTimer = setTimeout(makeBotMove, 260);
+    }
+  }
+
+  function undoLastMove() {
+    if (isWifiMode() || undoStack.length === 0) return;
+    clearBotTimer();
+    pendingPromotion = null;
+    if (promoModal && !promoModal.hidden) {
+      promoModal.classList.remove("is-open");
+      promoModal.hidden = true;
+    }
+
+    // In Solo vs. Engine, reverse both the engine's reply and the player's move when it's the player's turn.
+    const popCount =
+      mode === "1vbot" && turn === playerSide && undoStack.length >= 2 ? 2 : 1;
+
+    for (let i = 0; i < popCount && undoStack.length > 0; i++) {
+      redoStack.push(captureUndoSnapshot());
+      const prevSnap = undoStack.pop();
+      restoreUndoSnapshot(prevSnap);
+    }
+
+    finishHistoryStepTransition();
+  }
+
+  function redoLastMove() {
+    if (isWifiMode() || redoStack.length === 0) return;
+    clearBotTimer();
+    pendingPromotion = null;
+    if (promoModal && !promoModal.hidden) {
+      promoModal.classList.remove("is-open");
+      promoModal.hidden = true;
+    }
+
+    const redoCount =
+      mode === "1vbot" && turn === playerSide && redoStack.length >= 2 ? 2 : 1;
+
+    for (let i = 0; i < redoCount && redoStack.length > 0; i++) {
+      undoStack.push(captureUndoSnapshot());
+      const nextSnap = redoStack.pop();
+      restoreUndoSnapshot(nextSnap);
+    }
+
+    finishHistoryStepTransition();
   }
 
   function populateHistoryTarget(targetList) {
@@ -3876,21 +4718,117 @@
     targetList.scrollTop = targetList.scrollHeight;
   }
 
+  function populateHistoryTable(tbody, scrollWrap) {
+    if (!tbody) return;
+    tbody.innerHTML = "";
+    if (!moveRecords.length) {
+      const tr = document.createElement("tr");
+      tr.className = "history-table-empty";
+      const td = document.createElement("td");
+      td.colSpan = 2;
+      td.textContent = "No moves yet.";
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+      return;
+    }
+
+    const total = moveRecords.length;
+    for (let i = 0; i < total; i += 2) {
+      const moveNo = Math.floor(i / 2) + 1;
+      const whiteRec = moveRecords[i];
+      const blackRec = moveRecords[i + 1];
+
+      const tr = document.createElement("tr");
+
+      const tdW = document.createElement("td");
+      if (whiteRec) {
+        const numSpan = document.createElement("span");
+        numSpan.className = "move-num-inline";
+        numSpan.textContent = `${moveNo}.`;
+        tdW.appendChild(numSpan);
+        tdW.appendChild(document.createTextNode(whiteRec.shortText));
+        if (i === total - 1) tdW.classList.add("is-latest");
+      }
+      tr.appendChild(tdW);
+
+      const tdB = document.createElement("td");
+      if (blackRec) {
+        tdB.textContent = blackRec.shortText;
+        if (i + 1 === total - 1) tdB.classList.add("is-latest");
+      }
+      tr.appendChild(tdB);
+
+      tbody.appendChild(tr);
+    }
+
+    if (scrollWrap) {
+      scrollWrap.scrollTop = scrollWrap.scrollHeight;
+    }
+  }
+
+  function populateMobileHistoryStrip() {
+    if (!mobileHistoryStrip) return;
+    mobileHistoryStrip.innerHTML = "";
+    if (!moveRecords.length) {
+      const empty = document.createElement("span");
+      empty.className = "mobile-history-empty";
+      empty.textContent = "No moves yet";
+      mobileHistoryStrip.appendChild(empty);
+      return;
+    }
+
+    const total = moveRecords.length;
+    for (let i = 0; i < total; i++) {
+      const rec = moveRecords[i];
+      const chip = document.createElement("span");
+      chip.className = i === total - 1 ? "mobile-move-chip is-latest" : "mobile-move-chip";
+      const num = document.createElement("span");
+      num.className = "mobile-move-num";
+      num.textContent = `${i + 1}.`;
+      chip.appendChild(num);
+      chip.appendChild(document.createTextNode(rec.shortText));
+      mobileHistoryStrip.appendChild(chip);
+    }
+    mobileHistoryStrip.scrollLeft = mobileHistoryStrip.scrollWidth;
+  }
+
   function renderHistory() {
     if (!hasDom) return;
     if (moveCountLabel) {
       moveCountLabel.textContent = `${moveHistory.length} ${moveHistory.length === 1 ? "move" : "moves"}`;
     }
 
+    const useTwoColTable = size === 8 && !isThreePlayerMode() && !isFourPlayerMode();
+
+    populateMobileHistoryStrip();
+
     if (isThreePlayerMode()) {
       if (historyCard) historyCard.hidden = true;
       if (historyList) historyList.innerHTML = "";
+      if (historyTableBody) historyTableBody.innerHTML = "";
+    } else if (useTwoColTable) {
+      if (historyCard) historyCard.hidden = false;
+      if (historyTableWrap) historyTableWrap.hidden = false;
+      if (historyList) historyList.hidden = true;
+      populateHistoryTable(historyTableBody, historyTableWrap);
     } else {
       if (historyCard) historyCard.hidden = false;
+      if (historyTableWrap) historyTableWrap.hidden = true;
+      if (historyList) historyList.hidden = false;
       populateHistoryTarget(historyList);
     }
 
-    populateHistoryTarget(modalHistoryList);
+    if (useTwoColTable) {
+      if (modalHistoryTableWrap) modalHistoryTableWrap.hidden = false;
+      if (modalHistoryList) modalHistoryList.hidden = true;
+      populateHistoryTable(modalHistoryTableBody, modalHistoryTableWrap);
+    } else {
+      if (modalHistoryTableWrap) modalHistoryTableWrap.hidden = true;
+      if (modalHistoryList) modalHistoryList.hidden = false;
+      populateHistoryTarget(modalHistoryList);
+    }
+
+    syncUndoButtonState();
   }
 
   function openOptionsModal() {
@@ -3918,7 +4856,7 @@
       o.selected = opt.value === (modeSelect?.value || mode);
       mSel.appendChild(o);
     }
-    grid.appendChild(makeRow("Game Mode", mSel));
+    grid.appendChild(makeRow("Mode", mSel));
 
     const vSel = document.createElement("select");
     for (const opt of Array.from(fourPlayerVariantSelect?.options || [])) {
@@ -3928,7 +4866,7 @@
       o.selected = opt.value === (fourPlayerVariantSelect?.value || fourPlayerVariant);
       vSel.appendChild(o);
     }
-    const vWrap = makeRow("4-Player Ruleset", vSel);
+    const vWrap = makeRow("Format", vSel);
     vWrap.hidden = !(mSel.value === "4p" || mSel.value === "wifi4");
     grid.appendChild(vWrap);
 
@@ -3944,20 +4882,34 @@
     tWrap.hidden = mSel.value === "1vbot";
     grid.appendChild(tWrap);
 
-    const thSel = document.createElement("select");
-    for (const [val, txt] of [
-      ["dark", "Dark Theme"],
-      ["light", "Light Theme"],
-    ]) {
-      const o = document.createElement("option");
-      o.value = val;
-      o.textContent = txt;
-      o.selected = val === currentTheme;
-      thSel.appendChild(o);
-    }
-    grid.appendChild(makeRow("Theme", thSel));
-
     optionsModalBody.appendChild(grid);
+
+    const customTimePanel = document.createElement("div");
+    customTimePanel.className = "sub-panel";
+    customTimePanel.hidden = mSel.value === "1vbot" || tSel.value !== "custom";
+    const customGrid = document.createElement("div");
+    customGrid.className = "form-grid";
+
+    const customMinsInp = document.createElement("input");
+    customMinsInp.type = "number";
+    customMinsInp.min = "1";
+    customMinsInp.max = "180";
+    customMinsInp.step = "1";
+    customMinsInp.inputMode = "numeric";
+    customMinsInp.value = String(customTimeConfig.minutes);
+    customGrid.appendChild(makeRow("Minutes per side", customMinsInp));
+
+    const customIncInp = document.createElement("input");
+    customIncInp.type = "number";
+    customIncInp.min = "0";
+    customIncInp.max = "60";
+    customIncInp.step = "1";
+    customIncInp.inputMode = "numeric";
+    customIncInp.value = String(customTimeConfig.incSec);
+    customGrid.appendChild(makeRow("Increment (seconds)", customIncInp));
+
+    customTimePanel.appendChild(customGrid);
+    optionsModalBody.appendChild(customTimePanel);
 
     const botPanel = document.createElement("div");
     botPanel.className = "sub-panel";
@@ -3976,7 +4928,7 @@
       o.selected = val === (botSideSelect?.value || playerSide);
       sideSel.appendChild(o);
     }
-    botGrid.appendChild(makeRow("Play As", sideSel));
+    botGrid.appendChild(makeRow("Side", sideSel));
 
     const eloInp = document.createElement("input");
     eloInp.type = "range";
@@ -3988,7 +4940,7 @@
     eloLblWrap.className = "form-group";
     const eloLbl = document.createElement("label");
     const updateEloLbl = () => {
-      eloLbl.textContent = `Bot Strength: ${eloInp.value} ${getEloTierLabel(Number(eloInp.value))}`;
+      eloLbl.textContent = `Engine Strength: ${eloInp.value} Elo`;
     };
     updateEloLbl();
     eloInp.addEventListener("input", updateEloLbl);
@@ -3999,30 +4951,141 @@
     botPanel.appendChild(botGrid);
     optionsModalBody.appendChild(botPanel);
 
+    const onlinePanel = document.createElement("div");
+    onlinePanel.className = "sub-panel";
+    onlinePanel.hidden = !mSel.value.startsWith("wifi");
+    const onlineGrid = document.createElement("div");
+    onlineGrid.className = "form-grid";
+
+    const roomInp = document.createElement("input");
+    roomInp.type = "text";
+    roomInp.placeholder = "e.g. CHESS1";
+    roomInp.maxLength = 12;
+    roomInp.value = roomInput?.value || "";
+    onlineGrid.appendChild(makeRow("Room Code", roomInp));
+
+    const onlineSeatSel = document.createElement("select");
+    const populateOnlineSeats = (modeVal, preferredSeat) => {
+      onlineSeatSel.innerHTML = "";
+      const seats =
+        modeVal === "wifi3"
+          ? [
+              ["gold", "Gold"],
+              ["azure", "Azure"],
+              ["crimson", "Crimson"],
+            ]
+          : modeVal === "wifi4"
+            ? [
+                ["r", "Red"],
+                ["b", "Blue"],
+                ["y", "Yellow"],
+                ["g", "Green"],
+              ]
+            : [
+                ["w", "White"],
+                ["b", "Black"],
+              ];
+      for (const [val, label] of seats) {
+        const o = document.createElement("option");
+        o.value = val;
+        o.textContent = label;
+        onlineSeatSel.appendChild(o);
+      }
+      if (seats.some(([v]) => v === preferredSeat)) {
+        onlineSeatSel.value = preferredSeat;
+      }
+    };
+    populateOnlineSeats(mSel.value, seatSelect?.value);
+    onlineGrid.appendChild(makeRow("Seat", onlineSeatSel));
+    onlinePanel.appendChild(onlineGrid);
+
+    const mpActions = document.createElement("div");
+    mpActions.className = "mp-actions";
+    const connectBtn = document.createElement("button");
+    connectBtn.type = "button";
+    connectBtn.className = "btn btn-secondary";
+    connectBtn.textContent = "Connect to Room";
+    const inlineMpStatus = document.createElement("span");
+    inlineMpStatus.className = "mp-status";
+    inlineMpStatus.textContent = mpStatus?.textContent || "Ready to connect";
+    connectBtn.addEventListener("click", () => {
+      if (modeSelect) modeSelect.value = mSel.value;
+      if (fourPlayerVariantSelect) fourPlayerVariantSelect.value = vSel.value;
+      if (roomInput) roomInput.value = roomInp.value.trim().toUpperCase();
+      syncConfigUI();
+      if (seatSelect) seatSelect.value = onlineSeatSel.value;
+      connectWifiRoom();
+      if (mpStatus) inlineMpStatus.textContent = mpStatus.textContent;
+    });
+    mpActions.appendChild(connectBtn);
+    mpActions.appendChild(inlineMpStatus);
+    onlinePanel.appendChild(mpActions);
+    optionsModalBody.appendChild(onlinePanel);
+
     mSel.addEventListener("change", () => {
       const val = mSel.value;
       vWrap.hidden = !(val === "4p" || val === "wifi4");
       tWrap.hidden = val === "1vbot";
+      customTimePanel.hidden = val === "1vbot" || tSel.value !== "custom";
       botPanel.hidden = val !== "1vbot";
+      onlinePanel.hidden = !val.startsWith("wifi");
+      if (val.startsWith("wifi")) {
+        populateOnlineSeats(val, onlineSeatSel.value || seatSelect?.value);
+      }
+    });
+
+    tSel.addEventListener("change", () => {
+      customTimePanel.hidden = mSel.value === "1vbot" || tSel.value !== "custom";
     });
 
     optionsModal._readDraft = () => {
       if (modeSelect) modeSelect.value = mSel.value;
       if (fourPlayerVariantSelect) fourPlayerVariantSelect.value = vSel.value;
-      if (timeControlSelect && mSel.value !== "1vbot") timeControlSelect.value = tSel.value;
+      if (mSel.value !== "1vbot" && tSel.value === "custom") {
+        const rawMins = Number(customMinsInp.value);
+        const rawInc = Number(customIncInp.value);
+        if (
+          Number.isFinite(rawMins) &&
+          Number.isInteger(rawMins) &&
+          rawMins >= 1 &&
+          rawMins <= 180 &&
+          Number.isFinite(rawInc) &&
+          Number.isInteger(rawInc) &&
+          rawInc >= 0 &&
+          rawInc <= 60
+        ) {
+          customTimeConfig = { minutes: rawMins, incSec: rawInc };
+          if (typeof localStorage !== "undefined") {
+            try {
+              localStorage.setItem(CUSTOM_TIME_STORAGE_KEY, JSON.stringify(customTimeConfig));
+            } catch {
+              // Ignore storage errors
+            }
+          }
+          syncCustomTimeOption();
+        }
+      }
+      if (timeControlSelect && mSel.value !== "1vbot") {
+        activeTimeKey = tSel.value;
+        timeControlSelect.value = tSel.value;
+      }
+      if (mSel.value.startsWith("wifi")) {
+        if (roomInput) roomInput.value = roomInp.value.trim().toUpperCase();
+        syncConfigUI();
+        if (seatSelect) seatSelect.value = onlineSeatSel.value;
+      }
       if (botSideSelect) botSideSelect.value = sideSel.value;
       if (eloSlider) eloSlider.value = eloInp.value;
-      applyTheme(thSel.value, true);
       syncConfigUI();
     };
 
-    optionsModal.hidden = false;
+    openModalSheet(optionsModal);
   }
 
   function openMovesModal() {
     if (!hasDom || !movesModal) return;
-    populateHistoryTarget(modalHistoryList);
-    movesModal.hidden = false;
+    renderHistory();
+    openModalSheet(movesModal);
   }
 
   function getPieceBacklightClass(pieceColor) {
@@ -4173,7 +5236,7 @@
 
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "-248 -248 496 496");
+    svg.setAttribute("viewBox", "-268 -268 536 536");
     svg.setAttribute("class", "square-hex-svg");
     svg.setAttribute("data-square-count", "96");
     svg.setAttribute("data-wedge-count", "6");
@@ -4284,39 +5347,41 @@
           if (piece) {
             const wEdge = Math.hypot(p11.x - p01.x, p11.y - p01.y);
             const hEdge = Math.hypot(p01.x - p00.x, p01.y - p00.y);
-            const cellSpan = Math.max(14, Math.min(26, Math.min(wEdge, hEdge) * 0.78));
+            const cellSpan = Math.max(15, Math.min(26, Math.min(wEdge, hEdge) * 0.8));
             const pPal = SECTOR_PALETTE_3P[piece.color] || SECTOR_PALETTE_3P.gold;
             const glyph = PIECE_GLYPHS[piece.type] || piece.type.toUpperCase();
+            const tokenRadius = cellSpan * 0.44;
+            const tokenFill = piece.neutral ? "#cbd5e1" : pPal.tokenFill;
+            const tokenStroke = piece.neutral ? "#475569" : pPal.tokenStroke;
 
-            const imgEl = document.createElementNS(ns, "image");
-            const fallbackSvg = encodeURIComponent(
-              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
-                `<circle cx="32" cy="32" r="24" fill="${piece.neutral ? "#cbd5e1" : pPal.tokenFill}" ` +
-                `stroke="${piece.neutral ? "#475569" : pPal.tokenStroke}" stroke-width="4.5"/>` +
-                `<text x="32" y="42" text-anchor="middle" font-size="36" font-weight="bold" ` +
-                `font-family="sans-serif" fill="${piece.neutral ? "#334155" : pPal.tokenStroke}">${glyph}</text></svg>`
-            );
-            imgEl.setAttribute("href", getPieceAssetPath3p(piece.color, piece.type));
-            imgEl.addEventListener(
-              "error",
-              () => {
-                if (!imgEl.dataset.fallbackApplied) {
-                  imgEl.dataset.fallbackApplied = "1";
-                  imgEl.setAttribute("href", `data:image/svg+xml,${fallbackSvg}`);
-                }
-              },
-              { once: true }
-            );
-            imgEl.setAttribute("x", (cx - cellSpan / 2).toFixed(2));
-            imgEl.setAttribute("y", (cy - cellSpan / 2).toFixed(2));
-            imgEl.setAttribute("width", cellSpan.toFixed(2));
-            imgEl.setAttribute("height", cellSpan.toFixed(2));
-            imgEl.setAttribute(
+            const tokenG = document.createElementNS(ns, "g");
+            tokenG.setAttribute(
               "class",
               piece.neutral ? "sq-3p-piece-img neutral-piece" : "sq-3p-piece-img"
             );
-            imgEl.style.pointerEvents = "none";
-            sectorGroup.appendChild(imgEl);
+            tokenG.style.pointerEvents = "none";
+
+            const circle = document.createElementNS(ns, "circle");
+            circle.setAttribute("cx", cx.toFixed(2));
+            circle.setAttribute("cy", cy.toFixed(2));
+            circle.setAttribute("r", tokenRadius.toFixed(2));
+            circle.setAttribute("fill", tokenFill);
+            circle.setAttribute("stroke", tokenStroke);
+            circle.setAttribute("stroke-width", "1.9");
+            tokenG.appendChild(circle);
+
+            const text = document.createElementNS(ns, "text");
+            text.setAttribute("x", cx.toFixed(2));
+            text.setAttribute("y", (cy + tokenRadius * 0.42).toFixed(2));
+            text.setAttribute("text-anchor", "middle");
+            text.setAttribute("font-size", (cellSpan * 0.62).toFixed(2));
+            text.setAttribute("font-weight", "700");
+            text.setAttribute("font-family", "system-ui, -apple-system, sans-serif");
+            text.setAttribute("fill", tokenStroke);
+            text.textContent = glyph;
+            tokenG.appendChild(text);
+
+            sectorGroup.appendChild(tokenG);
           }
         }
       }
@@ -4553,12 +5618,19 @@
             gameOver = true;
             winnerSide = winner;
             stopClocks();
-            moveHistory.push(`${getDisplaySideName(msg.seat)} resigned`);
+            const resignText = `${getDisplaySideName(msg.seat)} resigned`;
+            moveHistory.push(resignText);
+            moveRecords.push({ side: msg.seat, pieceType: "k", text: resignText, shortText: "Resign" });
             updateStatus(`${getDisplaySideName(msg.seat)} resigned. ${getDisplaySideName(winner)} wins!`);
             playSound("checkmate");
             renderHistory();
             paintClocks();
             render();
+            showGameOverPopup({
+              reason: "Resignation",
+              title: `${getDisplaySideName(winner)} Wins`,
+              summary: `${getDisplaySideName(msg.seat)} resigned.`,
+            });
           }
         } else if (msg.type === "claim_victory" && msg.seat && isSeatValidForCurrentMode(msg.seat)) {
           claimVictory4pFfa(msg.seat);
@@ -4587,6 +5659,7 @@
     const targetSide = isWifiMode() && mySeat ? mySeat : turn;
     if (isThreePlayerMode()) {
       if (eliminated3p[targetSide]) return;
+      if (!isWifiMode()) pushUndoSnapshot();
       eliminatePlayer3p(targetSide, "resigned");
       const remaining = getActivePlayers3p();
       if (remaining.length === 1) {
@@ -4600,22 +5673,32 @@
       paintClocks();
       render();
     } else if (isFourPlayerMode()) {
+      if (resigned4p[targetSide] || eliminated4p[targetSide]) return;
+      if (!isWifiMode()) pushUndoSnapshot();
       handleResignation4p(targetSide);
       renderHistory();
       renderScores4p();
       paintClocks();
       render();
     } else {
+      if (!isWifiMode()) pushUndoSnapshot();
       const winner = targetSide === "w" ? "b" : "w";
       gameOver = true;
       winnerSide = winner;
       stopClocks();
-      moveHistory.push(`${getDisplaySideName(targetSide)} resigned`);
+      const resignText = `${getDisplaySideName(targetSide)} resigned`;
+      moveHistory.push(resignText);
+      moveRecords.push({ side: targetSide, pieceType: "k", text: resignText, shortText: "Resign" });
       updateStatus(`${getDisplaySideName(targetSide)} resigned. ${getDisplaySideName(winner)} wins!`);
       playSound("checkmate");
       renderHistory();
       paintClocks();
       render();
+      showGameOverPopup({
+        reason: "Resignation",
+        title: `${getDisplaySideName(winner)} Wins`,
+        summary: `${getDisplaySideName(targetSide)} resigned.`,
+      });
     }
     if (isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
       ws.send(JSON.stringify({ type: "resign", seat: targetSide }));
@@ -4671,6 +5754,182 @@
       }
     });
 
+    const launchMatchNow = () => {
+      getAudioContext();
+      syncConfigUI();
+      showScreen("match");
+      resetMatch();
+    };
+
+    const goToSetup = () => {
+      stopClocks();
+      clearBotTimer();
+      closeAllModalSheets();
+      showScreen("config");
+    };
+
+    // Landing Settings Sheet (Preferences Only)
+    const openPreferencesSheet = () => openModalSheet(preferencesModal);
+    const closePreferencesSheet = () => closeModalSheet(preferencesModal);
+    openConfigBtn?.addEventListener("click", openPreferencesSheet);
+    closePreferencesModalBtn?.addEventListener("click", closePreferencesSheet);
+    donePreferencesModalBtn?.addEventListener("click", closePreferencesSheet);
+
+    // Adjust Mode Sheet (Match Configuration Only)
+    const openConfigSheet = () => openModalSheet(configModal);
+    const closeConfigSheet = () => {
+      syncConfigUI();
+      closeModalSheet(configModal);
+    };
+    openConfigInlineBtn?.addEventListener("click", openConfigSheet);
+    closeConfigModalBtn?.addEventListener("click", closeConfigSheet);
+    doneConfigModalBtn?.addEventListener("click", closeConfigSheet);
+
+    // 8-Tile Even Timer Grid
+    if (timerGrid) {
+      const tiles = timerGrid.querySelectorAll("[data-time-preset]");
+      for (const tile of tiles) {
+        tile.addEventListener("click", () => {
+          const preset = tile.getAttribute("data-time-preset");
+          if (preset === "custom") {
+            openCustomTimeSheet();
+          } else {
+            openConfirmMatchSheet(preset);
+          }
+        });
+      }
+    }
+
+    // Solo vs. Engine Minimal Launch
+    soloStartTriggerBtn?.addEventListener("click", () => {
+      openConfirmMatchSheet("none");
+    });
+
+    // Custom Time Control Sheet
+    customMinutesInput?.addEventListener("input", syncCustomTimePreview);
+    customIncrementInput?.addEventListener("input", syncCustomTimePreview);
+    const closeCustomSheet = () => closeModalSheet(customTimeModal);
+    closeCustomTimeBtn?.addEventListener("click", closeCustomSheet);
+    cancelCustomTimeBtn?.addEventListener("click", closeCustomSheet);
+    applyCustomTimeBtn?.addEventListener("click", () => {
+      const rawMins = Number(customMinutesInput?.value);
+      const rawInc = Number(customIncrementInput?.value);
+      if (
+        !Number.isFinite(rawMins) ||
+        rawMins < 1 ||
+        rawMins > 180 ||
+        !Number.isInteger(rawMins) ||
+        !Number.isFinite(rawInc) ||
+        rawInc < 0 ||
+        rawInc > 60 ||
+        !Number.isInteger(rawInc)
+      ) {
+        if (customTimeError) {
+          customTimeError.textContent = "Enter whole minutes (1–180) and increment seconds (0–60).";
+          customTimeError.hidden = false;
+        }
+        return;
+      }
+
+      customTimeConfig = { minutes: rawMins, incSec: rawInc };
+      if (typeof localStorage !== "undefined") {
+        try {
+          localStorage.setItem(CUSTOM_TIME_STORAGE_KEY, JSON.stringify(customTimeConfig));
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      activeTimeKey = "custom";
+      if (timeControlSelect) timeControlSelect.value = "custom";
+      syncCustomTimeOption();
+      syncTimerGridUI();
+      closeModalSheet(customTimeModal, () => {
+        openConfirmMatchSheet("custom");
+      });
+    });
+
+    // Match Confirmation Sheet
+    const closeConfirmSheet = () => closeModalSheet(confirmMatchModal);
+    closeConfirmModalBtn?.addEventListener("click", closeConfirmSheet);
+    cancelConfirmBtn?.addEventListener("click", closeConfirmSheet);
+    confirmStartBtn?.addEventListener("click", () => {
+      closeModalSheet(confirmMatchModal, launchMatchNow);
+    });
+
+    // New Match Confirmation Sheet (for Bottom Dock New button)
+    const closeConfirmNewGameSheet = () => closeModalSheet(confirmNewGameModal);
+    closeConfirmNewGameBtn?.addEventListener("click", closeConfirmNewGameSheet);
+    cancelNewGameBtn?.addEventListener("click", closeConfirmNewGameSheet);
+    confirmNewGameBtn?.addEventListener("click", () => {
+      closeModalSheet(confirmNewGameModal, () => triggerNewGameAction());
+    });
+
+    // Resign Confirmation Sheet
+    const openConfirmResignSheet = () => {
+      if (gameOver) return;
+      const targetSide = isWifiMode() && mySeat ? mySeat : turn;
+      if (confirmResignText) {
+        confirmResignText.textContent = `Are you sure you want to resign as ${getDisplaySideName(targetSide)}?`;
+      }
+      openModalSheet(confirmResignModal);
+    };
+    const closeConfirmResignSheet = () => closeModalSheet(confirmResignModal);
+    closeConfirmResignBtn?.addEventListener("click", closeConfirmResignSheet);
+    cancelResignBtn?.addEventListener("click", closeConfirmResignSheet);
+    confirmResignBtn?.addEventListener("click", () => {
+      closeModalSheet(confirmResignModal, () => triggerResignAction());
+    });
+
+    // Centered Game Over / Result Popup
+    const closeGameOverSheet = () => closeModalSheet(gameOverModal);
+    closeGameOverBtn?.addEventListener("click", closeGameOverSheet);
+    gameOverRematchBtn?.addEventListener("click", () => {
+      triggerNewGameAction();
+    });
+    gameOverConfigureBtn?.addEventListener("click", () => {
+      closeModalSheet(gameOverModal, goToSetup);
+    });
+
+    // Backdrop click-to-dismiss for all non-mandatory sheets
+    for (const [sheetEl, onClose] of [
+      [preferencesModal, closePreferencesSheet],
+      [configModal, closeConfigSheet],
+      [customTimeModal, closeCustomSheet],
+      [confirmMatchModal, closeConfirmSheet],
+      [confirmNewGameModal, closeConfirmNewGameSheet],
+      [confirmResignModal, closeConfirmResignSheet],
+      [gameOverModal, closeGameOverSheet],
+      [optionsModal, () => closeModalSheet(optionsModal)],
+      [movesModal, () => closeModalSheet(movesModal)],
+    ]) {
+      sheetEl?.addEventListener("click", (ev) => {
+        if (ev.target === sheetEl) onClose();
+      });
+    }
+
+    // Escape key closes topmost open sheet
+    document?.addEventListener("keydown", (ev) => {
+      if (ev.key !== "Escape") return;
+      const orderedSheets = [
+        [confirmResignModal, closeConfirmResignSheet],
+        [confirmNewGameModal, closeConfirmNewGameSheet],
+        [gameOverModal, closeGameOverSheet],
+        [confirmMatchModal, closeConfirmSheet],
+        [customTimeModal, closeCustomSheet],
+        [preferencesModal, closePreferencesSheet],
+        [configModal, closeConfigSheet],
+        [optionsModal, () => closeModalSheet(optionsModal)],
+        [movesModal, () => closeModalSheet(movesModal)],
+      ];
+      for (const [el, handler] of orderedSheets) {
+        if (el && !el.hidden) {
+          ev.preventDefault();
+          handler();
+          break;
+        }
+      }
+    });
+
     window?.addEventListener("popstate", () => {
       const inMatch = Boolean(matchScreen && !matchScreen.hidden);
       backGuardActive = false;
@@ -4682,8 +5941,7 @@
           hideBackExitToast();
           stopClocks();
           clearBotTimer();
-          if (optionsModal) optionsModal.hidden = true;
-          if (movesModal) movesModal.hidden = true;
+          closeAllModalSheets();
           showScreen("config");
         } else {
           lastBackPressAt = now;
@@ -4693,77 +5951,57 @@
       } else if (inMatch) {
         stopClocks();
         clearBotTimer();
-        if (optionsModal) optionsModal.hidden = true;
-        if (movesModal) movesModal.hidden = true;
+        closeAllModalSheets();
         showScreen("config");
       }
     });
 
     window?.addEventListener("resize", () => {
       applyResponsiveViewportSizing();
-      if (matchScreen && !matchScreen.hidden) {
-        const isMobile = (window.innerWidth || 1200) <= 820;
-        if (appHeader) appHeader.hidden = isMobile;
-      }
     });
+
     modeSelect?.addEventListener("change", syncConfigUI);
     fourPlayerVariantSelect?.addEventListener("change", syncConfigUI);
-    timeControlSelect?.addEventListener("change", syncGuidingHudVisibility);
+    timeControlSelect?.addEventListener("change", () => {
+      if (timeControlSelect.value) {
+        activeTimeKey = timeControlSelect.value;
+      }
+      syncTimerGridUI();
+      syncGuidingHudVisibility();
+    });
     botSideSelect?.addEventListener("change", syncConfigUI);
     eloSlider?.addEventListener("input", () => {
       if (eloValue) eloValue.textContent = eloSlider.value;
-      if (eloTier) eloTier.textContent = getEloTierLabel(Number(eloSlider.value));
+      syncTimerGridUI();
     });
 
     joinBtn?.addEventListener("click", connectWifiRoom);
 
-    startMatchBtn?.addEventListener("click", () => {
-      getAudioContext();
-      syncConfigUI();
-      showScreen("match");
-      resetMatch();
-    });
+    startMatchBtn?.addEventListener("click", launchMatchNow);
 
-    const goToSetup = () => {
-      stopClocks();
-      clearBotTimer();
-      if (optionsModal) optionsModal.hidden = true;
-      if (movesModal) movesModal.hidden = true;
-      showScreen("config");
-    };
-
-    backToConfigBtn?.addEventListener("click", goToSetup);
-    mobileSetupBtn?.addEventListener("click", goToSetup);
+    brandHomeBtn?.addEventListener("click", goToSetup);
 
     flipBtn?.addEventListener("click", triggerFlipAction);
-    dockFlipBtn?.addEventListener("click", triggerFlipAction);
 
-    claimWinBtn?.addEventListener("click", triggerClaimAction);
     dockClaimBtn?.addEventListener("click", triggerClaimAction);
 
-    resignBtn?.addEventListener("click", triggerResignAction);
-    dockResignBtn?.addEventListener("click", triggerResignAction);
+    dockResignBtn?.addEventListener("click", openConfirmResignSheet);
 
-    newGameBtn?.addEventListener("click", triggerNewGameAction);
-    dockNewBtn?.addEventListener("click", triggerNewGameAction);
+    dockNewBtn?.addEventListener("click", () => openModalSheet(confirmNewGameModal));
 
-    statusOptionsBtn?.addEventListener("click", openOptionsModal);
+    matchSettingsHeaderBtn?.addEventListener("click", openPreferencesSheet);
     dockOptionsBtn?.addEventListener("click", openOptionsModal);
-    closeOptionsModalBtn?.addEventListener("click", () => {
-      if (optionsModal) optionsModal.hidden = true;
-    });
+    closeOptionsModalBtn?.addEventListener("click", () => closeModalSheet(optionsModal));
     applyOptionsBtn?.addEventListener("click", () => {
       if (optionsModal?._readDraft) optionsModal._readDraft();
-      if (optionsModal) optionsModal.hidden = true;
-      resetMatch();
+      closeModalSheet(optionsModal, () => resetMatch());
     });
     fullSetupFromModalBtn?.addEventListener("click", goToSetup);
 
     statusMovesBtn?.addEventListener("click", openMovesModal);
-    dockMovesBtn?.addEventListener("click", openMovesModal);
-    closeMovesModalBtn?.addEventListener("click", () => {
-      if (movesModal) movesModal.hidden = true;
-    });
+    dockMovesBtn?.addEventListener("click", undoLastMove);
+    dockRedoBtn?.addEventListener("click", redoLastMove);
+    closeMovesModalBtn?.addEventListener("click", () => closeModalSheet(movesModal));
 
     syncConfigUI();
     showScreen("config");
