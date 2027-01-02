@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Chesspot</string>
+    <string name="title_activity_main">Chesspot</string>
+    <string name="package_name">com.chesspot.app</string>
+    <string name="custom_url_scheme">com.chesspot.app</string>
+</resources>
