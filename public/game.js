@@ -14,6 +14,89 @@
     p: "♟",
   };
 
+  // Handcrafted offline vector piece sets (normalized 100x100 viewBox).
+  // Rendered with explicit fill + stroke contrast so they stay sharp on every mode & color.
+  const CUSTOM_PIECE_SVGS = {
+    staunton: {
+      k: [
+        '<rect x="46" y="8" width="8" height="20" rx="1.5"/>',
+        '<rect x="39" y="14" width="22" height="7" rx="1.5"/>',
+        '<path d="M50 28 C37 28 28 35 28 45 C28 53 33 59 38 63 L34 74 L66 74 L62 63 C67 59 72 53 72 45 C72 35 63 28 50 28 Z"/>',
+        '<rect x="30" y="73" width="40" height="7" rx="3.5"/>',
+        '<path d="M23 80 L77 80 C80 80 82 83 82 86 L82 89 L18 89 L18 86 C18 83 20 80 23 80 Z"/>',
+      ].join(""),
+      q: [
+        '<circle cx="17" cy="28" r="5"/>',
+        '<circle cx="33" cy="18" r="5"/>',
+        '<circle cx="50" cy="14" r="5.5"/>',
+        '<circle cx="67" cy="18" r="5"/>',
+        '<circle cx="83" cy="28" r="5"/>',
+        '<path d="M19 32 L30 62 L70 62 L81 32 L67 47 L66 23 L54 46 L50 20 L46 46 L34 23 L33 47 Z"/>',
+        '<rect x="29" y="62" width="42" height="8" rx="4"/>',
+        '<path d="M26 70 L74 70 L76 79 L24 79 Z"/>',
+        '<path d="M21 79 L79 79 C82 79 84 82 84 85 L84 89 L16 89 L16 85 C16 82 18 79 21 79 Z"/>',
+      ].join(""),
+      r: [
+        '<path d="M22 18 L34 18 L34 29 L44 29 L44 18 L56 18 L56 29 L66 29 L66 18 L78 18 L78 38 L70 44 L70 68 L76 74 L24 74 L30 68 L30 44 L22 38 Z"/>',
+        '<rect x="27" y="40" width="46" height="5" rx="2"/>',
+        '<rect x="22" y="73" width="56" height="7" rx="3"/>',
+        '<path d="M18 80 L82 80 C84 80 86 82 86 85 L86 89 L14 89 L14 85 C14 82 16 80 18 80 Z"/>',
+      ].join(""),
+      b: [
+        '<circle cx="50" cy="14" r="5.5"/>',
+        '<path fill-rule="evenodd" d="M50 20 C36 28 29 41 29 52 C29 61 34 67 40 71 L37 74 L63 74 L60 71 C66 67 71 61 71 52 C71 41 64 28 50 20 Z M55 34 L43 49 L47 52 L59 37 Z"/>',
+        '<rect x="33" y="69" width="34" height="6" rx="3"/>',
+        '<path d="M25 76 L75 76 C79 76 81 79 81 83 L81 89 L19 89 L19 83 C19 79 21 76 25 76 Z"/>',
+      ].join(""),
+      n: [
+        '<path d="M62 15 L56 24 C45 25 36 30 28 40 L20 53 C18 57 19 62 24 63 L31 64 L35 55 L42 54 C39 63 32 70 28 74 L74 74 C76 58 78 39 71 26 L68 15 Z"/>',
+        '<circle data-eye="1" cx="37" cy="40" r="3" stroke="none"/>',
+        '<rect x="25" y="73" width="52" height="7" rx="3"/>',
+        '<path d="M20 80 L80 80 C83 80 85 83 85 86 L85 89 L15 89 L15 86 C15 83 17 80 20 80 Z"/>',
+      ].join(""),
+      p: [
+        '<circle cx="50" cy="27" r="13"/>',
+        '<rect x="33" y="41" width="34" height="7" rx="3.5"/>',
+        '<path d="M40 48 L60 48 C62 60 66 67 71 73 L29 73 C34 67 38 60 40 48 Z"/>',
+        '<path d="M24 73 L76 73 C80 73 83 76 83 80 L83 89 L17 89 L17 80 C17 76 20 73 24 73 Z"/>',
+      ].join(""),
+    },
+    bauhaus: {
+      k: [
+        '<rect x="45" y="9" width="10" height="22" rx="1"/>',
+        '<rect x="36" y="15" width="28" height="9" rx="1"/>',
+        '<rect x="31" y="34" width="38" height="22" rx="3"/>',
+        '<rect x="40" y="56" width="20" height="19"/>',
+        '<rect x="19" y="75" width="62" height="13" rx="2"/>',
+      ].join(""),
+      q: [
+        '<circle cx="50" cy="18" r="9"/>',
+        '<polygon points="22,30 39,45 50,28 61,45 78,30 69,58 31,58"/>',
+        '<rect x="37" y="58" width="26" height="17"/>',
+        '<rect x="18" y="75" width="64" height="13" rx="2"/>',
+      ].join(""),
+      r: [
+        '<path d="M20 18 L34 18 L34 31 L43 31 L43 18 L57 18 L57 31 L66 31 L66 18 L80 18 L80 42 L68 42 L68 75 L32 75 L32 42 L20 42 Z"/>',
+        '<rect x="17" y="75" width="66" height="13" rx="2"/>',
+      ].join(""),
+      b: [
+        '<polygon points="50,12 72,38 50,60 28,38"/>',
+        '<rect x="41" y="57" width="18" height="18"/>',
+        '<rect x="21" y="75" width="58" height="13" rx="2"/>',
+      ].join(""),
+      n: [
+        '<polygon points="23,46 42,16 68,16 74,40 74,75 43,75 43,48 23,54"/>',
+        '<rect x="19" y="75" width="62" height="13" rx="2"/>',
+      ].join(""),
+      p: [
+        '<circle cx="50" cy="29" r="14"/>',
+        '<rect x="31" y="47" width="38" height="8" rx="2"/>',
+        '<polygon points="39,55 61,55 68,75 32,75"/>',
+        '<rect x="22" y="75" width="56" height="13" rx="2"/>',
+      ].join(""),
+    },
+  };
+
   const PIECE_VALUES = {
     p: 1,
     n: 3,
@@ -96,9 +179,9 @@
     "1vbot": "Solo vs. Engine",
     "3p": "Three Players · Local",
     "4p": "Four Players · Local",
-    wifi2: "Online Room · Two Players",
-    wifi3: "Online Room · Three Players",
-    wifi4: "Online Room · Four Players",
+    wifi2: "Hotspot / LAN · Two Players",
+    wifi3: "Hotspot / LAN · Three Players",
+    wifi4: "Hotspot / LAN · Four Players",
   };
 
   const MODE_BADGES = {
@@ -106,9 +189,9 @@
     "1vbot": "Solo",
     "3p": "Triad",
     "4p": "Quartet",
-    wifi2: "Online",
-    wifi3: "Online",
-    wifi4: "Online",
+    wifi2: "Hotspot",
+    wifi3: "Hotspot",
+    wifi4: "Hotspot",
   };
 
   const TIMER_LABELS = {
@@ -122,6 +205,8 @@
   };
 
   const THEME_STORAGE_KEY = "chesspot_theme";
+  const BOARD_STYLE_STORAGE_KEY = "chesspot_board_style";
+  const PIECE_STYLE_STORAGE_KEY = "chesspot_piece_style";
   const DOUBLE_TAP_STORAGE_KEY = "chesspot_double_tap_exit";
   const CUSTOM_TIME_STORAGE_KEY = "chesspot_custom_time";
 
@@ -139,6 +224,9 @@
   const matchHeaderStatus = safeEl("matchHeaderStatus");
   const matchSettingsHeaderBtn = safeEl("matchSettingsHeaderBtn");
   const brandHomeBtn = safeEl("brandHomeBtn");
+  const backToConfigBtn = safeEl("backToConfigBtn");
+  const mobileSetupBtn = safeEl("mobileSetupBtn");
+  const statusOptionsBtn = safeEl("statusOptionsBtn");
   const statusMovesBtn = safeEl("statusMovesBtn");
   const startMatchBtn = safeEl("startMatchBtn");
 
@@ -159,8 +247,21 @@
   const customTimerTileValue = safeEl("customTimerTileValue");
   const customTimerTileLabel = safeEl("customTimerTileLabel");
   const soloLaunchSection = safeEl("soloLaunchSection");
+  const eloGrid = safeEl("eloGrid");
   const soloMetaText = safeEl("soloMetaText");
   const soloStartTriggerBtn = safeEl("soloStartTriggerBtn");
+
+  const ELO_LEVELS = [600, 800, 1000, 1100, 1300, 1500, 1700, 1900];
+  const ELO_STORAGE_KEY = "chesspot_elo";
+  let selectedElo = 1100;
+  let playerSidePref = "w"; // "w" | "b" | "random"
+  function getActiveElo() {
+    return Number.isFinite(selectedElo) && selectedElo > 0 ? selectedElo : 1100;
+  }
+  function getSoloSidePrefLabel() {
+    if (playerSidePref === "random") return "Random Side";
+    return playerSidePref === "b" ? "Playing Black" : "Playing White";
+  }
 
   const customTimeModal = safeEl("customTimeModal");
   const closeCustomTimeBtn = safeEl("closeCustomTimeBtn");
@@ -190,6 +291,12 @@
   const themeLightBtn = safeEl("themeLightBtn");
   const themeDarkBtn = safeEl("themeDarkBtn");
   const themeSelect = safeEl("themeSelect");
+  const boardStyleGroup = safeEl("boardStyleGroup");
+  const pieceStyleGroup = safeEl("pieceStyleGroup");
+  const landingSideGroup = safeEl("landingSideGroup");
+  const landingFormatGroup = safeEl("landingFormatGroup");
+  const modeTileList = safeEl("modeTileList");
+  const configFooterActions = safeEl("configFooterActions");
   const doubleTapExitToggle = safeEl("doubleTapExitToggle");
   const backExitToast = safeEl("backExitToast");
 
@@ -198,20 +305,37 @@
   const fourPlayerVariantSelect = safeEl("fourPlayerVariantSelect");
   const eloBox = safeEl("eloBox");
   const botSideSelect = safeEl("botSideSelect");
-  const eloSlider = safeEl("eloSlider");
-  const eloValue = safeEl("eloValue");
   const timeControlGroup = safeEl("timeControlGroup");
   const timeControlSelect = safeEl("timeControlSelect");
 
   const mpBox = safeEl("mpBox");
+  const hotspotLandingBanner = safeEl("hotspotLandingBanner");
+  const hotspotBannerDot = safeEl("hotspotBannerDot");
+  const hotspotBannerText = safeEl("hotspotBannerText");
+  const mpRoleHostBtn = safeEl("mpRoleHostBtn");
+  const mpRoleJoinBtn = safeEl("mpRoleJoinBtn");
+  const mpHostPanel = safeEl("mpHostPanel");
+  const mpJoinPanel = safeEl("mpJoinPanel");
+  const hostServerBtn = safeEl("hostServerBtn");
+  const hostServerStateBadge = safeEl("hostServerStateBadge");
+  const hostInfoCard = safeEl("hostInfoCard");
+  const hostAddressDisplay = safeEl("hostAddressDisplay");
+  const copyHostIpBtn = safeEl("copyHostIpBtn");
+  const hostBrowserUrlHint = safeEl("hostBrowserUrlHint");
+  const mpHostNote = safeEl("mpHostNote");
+  const hostAddressInput = safeEl("hostAddressInput");
   const roomInput = safeEl("roomInput");
   const seatSelect = safeEl("seatSelect");
   const joinBtn = safeEl("joinBtn");
+  const mpStatusDot = safeEl("mpStatusDot");
   const mpStatus = safeEl("mpStatus");
 
   const netBadge = safeEl("netBadge");
   const rulesetBadge = safeEl("rulesetBadge");
   const flipBtn = safeEl("flipBtn");
+  const claimWinBtn = safeEl("claimWinBtn");
+  const resignBtn = safeEl("resignBtn");
+  const newGameBtn = safeEl("newGameBtn");
   const statusText = safeEl("statusText");
   const checkIndicator = safeEl("checkIndicator");
   const scoresBar = safeEl("scoresBar");
@@ -253,6 +377,13 @@
   const confirmResignBtn = safeEl("confirmResignBtn");
   const confirmResignText = safeEl("confirmResignText");
 
+  const confirmExitModal = safeEl("confirmExitModal");
+  const confirmExitTitle = safeEl("confirmExitTitle");
+  const confirmExitText = safeEl("confirmExitText");
+  const closeConfirmExitBtn = safeEl("closeConfirmExitBtn");
+  const cancelExitBtn = safeEl("cancelExitBtn");
+  const confirmExitBtn = safeEl("confirmExitBtn");
+
   const gameOverModal = safeEl("gameOverModal");
   const closeGameOverBtn = safeEl("closeGameOverBtn");
   const gameOverReason = safeEl("gameOverReason");
@@ -279,6 +410,7 @@
 
   const promoModal = safeEl("promoModal");
   const promoChoices = safeEl("promoChoices");
+  const cancelPromoBtn = safeEl("cancelPromoBtn");
 
   let customTimeConfig = { minutes: 7, incSec: 3 };
   let activeTimeKey = "5+5";
@@ -300,10 +432,13 @@
   let moveRecords = [];
   let undoStack = [];
   let redoStack = [];
-  let restoredStatusMessage = "";
   let gameOver = false;
   let winnerSide = null;
   let pendingPromotion = null;
+  let pendingMoveAnim = null;
+  let skipNextMoveAnim = false;
+  let dragState = null;
+  let suppressClickUntil = 0;
   let botTimer = null;
   let lastEndSummary = null;
 
@@ -357,9 +492,112 @@
   let audioCtx = null;
 
   let currentTheme = "dark";
+  let currentBoardStyle = "classic"; // "classic" | "emerald" | "slate" | "midnight"
+  let currentPieceStyle = "classic"; // "classic" | "staunton" | "bauhaus"
   let backGuardActive = false;
   let lastBackPressAt = 0;
   let backToastTimer = null;
+  let confirmExitAction = "exit";
+  let allowNextBackExit = false;
+  let exitGuardDepth = 0;
+  let gestureGuardDone = false;
+
+  const VALID_BOARD_STYLES = ["classic", "emerald", "slate", "midnight"];
+  const VALID_PIECE_STYLES = ["classic", "staunton", "bauhaus"];
+  const modalOpenRafs = new WeakMap();
+
+  const PIECE_PALETTE_2P4P = {
+    w: { fill: "#f8fafc", stroke: "#1f2937" },
+    b: { fill: "#1e293b", stroke: "#0f172a" },
+    r: { fill: "#dc2626", stroke: "#450a0a" },
+    b4: { fill: "#2563eb", stroke: "#172554" },
+    y: { fill: "#facc15", stroke: "#422006" },
+    g: { fill: "#16a34a", stroke: "#052e16" },
+    gold: { fill: "#facc15", stroke: "#3b2504" },
+    azure: { fill: "#2563eb", stroke: "#0b1e40" },
+    crimson: { fill: "#dc2626", stroke: "#3f090e" },
+    neutral: { fill: "#64748b", stroke: "#1e293b" },
+  };
+
+  function getPiecePalette2p4p(pieceColor) {
+    const key = isFourPlayerMode() && pieceColor === "b" ? "b4" : pieceColor;
+    return PIECE_PALETTE_2P4P[key] || PIECE_PALETTE_2P4P.w;
+  }
+
+  function isCustomSvgPieceStyle(style = currentPieceStyle) {
+    return style === "staunton" || style === "bauhaus";
+  }
+
+  function getCustomPieceInnerSvg(type, style, eyeColor) {
+    const set = CUSTOM_PIECE_SVGS[style];
+    if (!set || !set[type]) return "";
+    return set[type].replace('data-eye="1"', `fill="${eyeColor}"`);
+  }
+
+  function buildCustomPieceSvgHtml(type, style, fill, stroke, strokeWidth = 3.2, extraClass = "") {
+    const eyeColor = fill === "#1e293b" || stroke === "#0f172a" ? "#cbd5e1" : stroke;
+    const inner = getCustomPieceInnerSvg(type, style, eyeColor);
+    if (!inner) return "";
+    const cls = extraClass ? `piece-svg ${extraClass}` : "piece-svg";
+    return `<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true" focusable="false"><g fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linejoin="round" stroke-linecap="round">${inner}</g></svg>`;
+  }
+
+  function getPieceGlyphForStyle(type) {
+    if (!type) return "";
+    return PIECE_GLYPHS[type] ? `${PIECE_GLYPHS[type]}\uFE0E` : "";
+  }
+
+  function applyBoardStyle(nextStyle, persist = true) {
+    const normalized = VALID_BOARD_STYLES.includes(nextStyle) ? nextStyle : "classic";
+    currentBoardStyle = normalized;
+    if (hasDom && document.documentElement) {
+      document.documentElement.dataset.boardStyle = normalized;
+    }
+    if (boardStyleGroup) {
+      const btns = boardStyleGroup.querySelectorAll("[data-board-style-choice]");
+      for (const btn of btns) {
+        const isActive = btn.getAttribute("data-board-style-choice") === normalized;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+      }
+    }
+    if (persist && hasDom && typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(BOARD_STYLE_STORAGE_KEY, normalized);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    if (hasDom && boardEl && (isThreePlayerMode() ? sectorBoard.size > 0 : board.length === size)) {
+      render();
+    }
+  }
+
+  function applyPieceStyle(nextStyle, persist = true) {
+    const normalized = VALID_PIECE_STYLES.includes(nextStyle) ? nextStyle : "classic";
+    currentPieceStyle = normalized;
+    if (hasDom && document.documentElement) {
+      document.documentElement.dataset.pieceStyle = normalized;
+    }
+    if (pieceStyleGroup) {
+      const btns = pieceStyleGroup.querySelectorAll("[data-piece-style-choice]");
+      for (const btn of btns) {
+        const isActive = btn.getAttribute("data-piece-style-choice") === normalized;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+      }
+    }
+    if (persist && hasDom && typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(PIECE_STYLE_STORAGE_KEY, normalized);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    if (hasDom && boardEl && (isThreePlayerMode() ? sectorBoard.size > 0 : board.length === size)) {
+      render();
+    }
+  }
 
   function applyTheme(nextTheme, persist = true) {
     const normalized = nextTheme === "light" ? "light" : "dark";
@@ -388,11 +626,21 @@
   function initThemeAndPreferences() {
     if (!hasDom) return;
     let savedTheme = document.documentElement?.dataset?.theme || "dark";
+    let savedBoardStyle = "classic";
+    let savedPieceStyle = "classic";
     if (typeof localStorage !== "undefined") {
       try {
         const stored = localStorage.getItem(THEME_STORAGE_KEY);
         if (stored === "light" || stored === "dark") {
           savedTheme = stored;
+        }
+        const storedBoard = localStorage.getItem(BOARD_STYLE_STORAGE_KEY);
+        if (VALID_BOARD_STYLES.includes(storedBoard)) {
+          savedBoardStyle = storedBoard;
+        }
+        const storedPiece = localStorage.getItem(PIECE_STYLE_STORAGE_KEY);
+        if (VALID_PIECE_STYLES.includes(storedPiece)) {
+          savedPieceStyle = storedPiece;
         }
         const storedDoubleTap = localStorage.getItem(DOUBLE_TAP_STORAGE_KEY);
         if (doubleTapExitToggle && storedDoubleTap !== null) {
@@ -419,6 +667,8 @@
       }
     }
     applyTheme(savedTheme, false);
+    applyBoardStyle(savedBoardStyle, false);
+    applyPieceStyle(savedPieceStyle, false);
     syncCustomTimeOption();
   }
 
@@ -429,10 +679,29 @@
       clearTimeout(prevTimer);
       modalCloseTimers.delete(el);
     }
+    const prevRaf = modalOpenRafs.get(el);
+    if (prevRaf && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(prevRaf);
+      modalOpenRafs.delete(el);
+    }
+    el.classList.remove("is-closing");
     el.hidden = false;
-    // Force reflow so bottom-up slide transition always runs cleanly
-    void el.offsetWidth;
-    el.classList.add("is-open");
+    el.classList.remove("is-open");
+    // Double rAF guarantees the browser paints the initial off-screen frame before sliding in
+    if (typeof requestAnimationFrame === "function") {
+      const raf1 = requestAnimationFrame(() => {
+        const raf2 = requestAnimationFrame(() => {
+          modalOpenRafs.delete(el);
+          if (!el.hidden) {
+            el.classList.add("is-open");
+          }
+        });
+        modalOpenRafs.set(el, raf2);
+      });
+      modalOpenRafs.set(el, raf1);
+    } else {
+      el.classList.add("is-open");
+    }
   }
 
   function closeModalSheet(el, onClosed) {
@@ -440,20 +709,27 @@
       if (typeof onClosed === "function") onClosed();
       return;
     }
+    const prevRaf = modalOpenRafs.get(el);
+    if (prevRaf && typeof cancelAnimationFrame === "function") {
+      cancelAnimationFrame(prevRaf);
+      modalOpenRafs.delete(el);
+    }
     if (el.hidden) {
-      el.classList.remove("is-open");
+      el.classList.remove("is-open", "is-closing");
       if (typeof onClosed === "function") onClosed();
       return;
     }
     const prevTimer = modalCloseTimers.get(el);
     if (prevTimer) clearTimeout(prevTimer);
 
+    el.classList.add("is-closing");
     el.classList.remove("is-open");
     const timer = setTimeout(() => {
       el.hidden = true;
+      el.classList.remove("is-closing");
       modalCloseTimers.delete(el);
       if (typeof onClosed === "function") onClosed();
-    }, 360);
+    }, 340);
     modalCloseTimers.set(el, timer);
   }
 
@@ -465,6 +741,7 @@
       confirmMatchModal,
       confirmNewGameModal,
       confirmResignModal,
+      confirmExitModal,
       gameOverModal,
       optionsModal,
       movesModal,
@@ -474,10 +751,18 @@
         closeModalSheet(modalEl);
       }
     }
+    pendingPromotion = null;
   }
 
   function showGameOverPopup({ reason = "Game Over", title = "Match Complete", summary = "" } = {}) {
+    clearAllDisconnectGrace();
+    cancelActiveDrag(false);
+    pendingPromotion = null;
     if (!hasDom || !gameOverModal) return;
+    if (promoModal && !promoModal.hidden) {
+      promoModal.classList.remove("is-open");
+      promoModal.hidden = true;
+    }
     if (confirmResignModal && !confirmResignModal.hidden) {
       closeModalSheet(confirmResignModal);
     }
@@ -498,7 +783,6 @@
   }
 
   function isDoubleTapExitEnabled() {
-    if (doubleTapExitToggle) return Boolean(doubleTapExitToggle.checked);
     return true;
   }
 
@@ -524,12 +808,201 @@
   }
 
   function armBackNavigationGuard() {
-    if (!hasDom || typeof window === "undefined" || !window.history || backGuardActive) return;
+    if (
+      !hasDom ||
+      typeof window === "undefined" ||
+      !window.history ||
+      backGuardActive ||
+      allowNextBackExit
+    ) {
+      return;
+    }
     try {
-      window.history.pushState({ chesspotMatchGuard: true }, "", window.location.href);
+      window.history.pushState({ chesspotGuard: true }, "", window.location.href);
       backGuardActive = true;
+      exitGuardDepth += 1;
     } catch {
       // Ignore history API restrictions
+    }
+  }
+
+  function leaveMatchToHome() {
+    const leavingActiveOnlineMatch = isWifiMode() && isInActiveMatchScreen() && !gameOver;
+    stopClocks();
+    clearBotTimer();
+    cancelActiveDrag(false);
+    clearAllDisconnectGrace();
+    pendingPromotion = null;
+    pendingMoveAnim = null;
+    if (leavingActiveOnlineMatch && ws) {
+      closeSocketSafely();
+      mySeat = null;
+      setMpStatus("Left the match.", "idle");
+      syncHotspotUI();
+    }
+    closeAllModalSheets();
+    showScreen("config");
+  }
+
+  function openConfirmExitSheet(action = "exit") {
+    if (!hasDom) return false;
+    const isLeaveMatch = action === "leave_match";
+    const titleStr = isLeaveMatch ? "Leave Match?" : "Exit Chesspot?";
+    const bodyStr = isLeaveMatch
+      ? isWifiMode() && !gameOver
+        ? "Return to the home screen? Your opponent will win after 1 minute if you don't reconnect."
+        : "Return to the home screen? Your current match progress will be lost."
+      : "Are you sure you want to exit the app?";
+    const confirmStr = isLeaveMatch ? "Leave" : "Exit";
+
+    if (!confirmExitModal) {
+      // Fallback if index.html is missing #confirmExitModal so Back never silently traps the user.
+      if (typeof window !== "undefined" && typeof window.confirm === "function") {
+        if (window.confirm(`${titleStr}\n${bodyStr}`)) {
+          confirmExitAction = action;
+          confirmExitOrLeave();
+          return isLeaveMatch;
+        }
+        return true;
+      }
+      confirmExitAction = action;
+      confirmExitOrLeave();
+      return isLeaveMatch;
+    }
+    confirmExitAction = action;
+    if (confirmExitTitle) {
+      confirmExitTitle.textContent = titleStr;
+    }
+    if (confirmExitText) {
+      confirmExitText.textContent = bodyStr;
+    }
+    if (cancelExitBtn) {
+      cancelExitBtn.textContent = "Stay";
+    }
+    if (confirmExitBtn) {
+      confirmExitBtn.textContent = confirmStr;
+    }
+    openModalSheet(confirmExitModal);
+    return true;
+  }
+
+  function closeConfirmExitSheet() {
+    if (!hasDom || !confirmExitModal) return;
+    closeModalSheet(confirmExitModal);
+    armBackNavigationGuard();
+  }
+
+  function confirmExitOrLeave() {
+    if (confirmExitAction === "leave_match") {
+      confirmExitAction = "exit";
+      allowNextBackExit = false;
+      if (confirmExitModal) {
+        closeModalSheet(confirmExitModal);
+      }
+      leaveMatchToHome();
+      armBackNavigationGuard();
+      return;
+    }
+
+    hideBackExitToast();
+    lastBackPressAt = 0;
+    allowNextBackExit = true;
+    stopClocks();
+    clearBotTimer();
+    if (confirmExitModal) {
+      closeModalSheet(confirmExitModal);
+    }
+
+    // 1. Optional native MainActivity @JavascriptInterface bridge
+    const nativeBridge =
+      typeof window !== "undefined" ? window.ChesspotNative : null;
+    if (nativeBridge && typeof nativeBridge.exitApp === "function") {
+      try {
+        nativeBridge.exitApp();
+        return;
+      } catch {
+        // Fall through
+      }
+    }
+
+    // 2. Capacitor @capacitor/app plugin
+    const capApp =
+      typeof window !== "undefined" ? window.Capacitor?.Plugins?.App : null;
+    if (capApp && typeof capApp.exitApp === "function") {
+      try {
+        capApp.exitApp();
+        return;
+      } catch {
+        // Fall through
+      }
+    }
+
+    // 3. Cordova / legacy WebView exitApp
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.app &&
+      typeof navigator.app.exitApp === "function"
+    ) {
+      try {
+        navigator.app.exitApp();
+        return;
+      } catch {
+        // Fall through
+      }
+    }
+
+    // 4. Standard browser history back past all pushed guard entries
+    if (typeof window !== "undefined" && window.history) {
+      const stepsBack = Math.max(1, exitGuardDepth + 1);
+      if (window.history.length > stepsBack) {
+        window.history.go(-stepsBack);
+      } else if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        allowNextBackExit = false;
+      }
+    }
+  }
+
+  function getTopmostClosableSheet() {
+    const ordered = [
+      promoModal,
+      confirmResignModal,
+      confirmNewGameModal,
+      gameOverModal,
+      confirmMatchModal,
+      customTimeModal,
+      preferencesModal,
+      configModal,
+      optionsModal,
+      movesModal,
+    ];
+    for (const el of ordered) {
+      if (el && !el.hidden) return el;
+    }
+    return null;
+  }
+
+  function handleBackButtonAction() {
+    if (!hasDom || allowNextBackExit) return;
+    // 1. If the exit/leave confirmation popup is already open, dismiss it safely.
+    if (confirmExitModal && !confirmExitModal.hidden) {
+      closeConfirmExitSheet();
+      return;
+    }
+    // 2. If any other modal/sheet is open, close only the topmost sheet.
+    const topSheet = getTopmostClosableSheet();
+    if (topSheet) {
+      if (topSheet === promoModal) pendingPromotion = null;
+      closeModalSheet(topSheet);
+      armBackNavigationGuard();
+      return;
+    }
+    // 3. During a match, ask to return to the landing page instead of exiting the app.
+    const nextAction = isInActiveMatchScreen() ? "leave_match" : "exit";
+    const shouldRearm = openConfirmExitSheet(nextAction);
+    if (shouldRearm) {
+      armBackNavigationGuard();
     }
   }
 
@@ -538,23 +1011,66 @@
     return SEAT_NAMES[side] || String(side).toUpperCase();
   }
 
-  // Real wooden chess piece foley (trimmed & normalized mono MP3, embedded as base64
-  // so sounds work offline and with zero extra server routes).
-  // Credits:
-  // - move (546119), capture (546120), slide (546118): el_boss on Freesound (CC0 1.0)
-  // - check (815629), checkmate (815624): Nicholas Judy / designerschoice on Freesound (CC BY 4.0)
-  // See SOUNDS_CREDITS.md for full attribution and source links.
+  // Warm, velvet studio wooden chess foley (100% CC0 1.0 Public Domain recordings,
+  // layered, EQ-sculpted for walnut/rosewood body warmth, and embedded as base64 MP3).
+  // Played through a subtle intimate wooden-study room reflection (ConvolverNode).
+  // Sources:
+  // - mh2o (Freesound 351518 — chess_move_on_alabaster.wav, CC0 1.0)
+  // - zachrau (Freesound 556387 — Moving piece on a boardgame, Olympus LS-14, CC0 1.0)
+  // - Alnotreally (Freesound 801349 — Chess piece setting 1, CC0 1.0)
+  // See SOUNDS_CREDITS.md for full details.
   const WOOD_SOUND_DATA = {
-    move: "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAAYAAAW1AEhISEhISEhISEhISEhISEhtbW1tbW1tbW1tbW1tbW1tbZKSkpKSkpKSkpKSkpKSkpK2tra2tra2tra2tra2tra2ttvb29vb29vb29vb29vb29vb/////////////////////wAAAABMYXZmAAAAAAAAAAAAAAAAAAAAAAAkAkAAAAAAAAAFtQ9p74oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//tQxAAACHS7PBQ0AAGqli+3MJACQuu7vHOJhwMDYXPQwaCsBcBcRxouLi58EUHYAAAIYWLn3uKGbvCJIoKV3/on+iIe+ib2guL3Cc2gufYgqB9+Iz/D/L663RkkoEkokkttuW0AV0EdK1V+4FVjhaiiuGhzu4wDQBxYBbNMRkwVQmwbBtPDyqZZInuehSLzwrIOIm7RwgKj0lpWSwyHX3IfWU3Ril7/8KnUF9jNk8eQbbPgPIq1DzyZcUaFnUKQd4uJVd3WySQASnHhgKJJmv/7UsQGAItwq2+9gwARgZ8tNPYha0ScoIa2wm28EnfnB6oPgubiwniHsSDJJwABxx5po04s7bG9H0EHA6DsIfLqt1m1u6HK7NW61er/ZsONg0BMNFRcw9TAKtwiCYKhr/yy3Jkb7G0QA7uLDnExJWqR0ps7WM9E6jwlOw6JByVX0/2MeStl2jNMYeVJqTxTjDuAWiYQhi0KNK6M129XPY7Gt0dr1XNUldfDNxCNBB2I99JKQxTe83sNvG1x+ln//wZUQ0bOujZIAAABTuFdlpE5//tSxAYAi4zLX6wka9Fsmaq8xI9AS+VNiZ+yhiTE392D4KlAgIyAKER8oiH1JJLhYfRyeFR1uZ1KpkRiSZxG5dtaLVUciCAw2VEqDCL/CakcM2C5Z9ciVVC5EK3kH96Tmv+WWNMQyOZgAAD3AwVEck1A4EZNCImDyzUAU1EUQR/B8cESqp4tUnCYnFoMDAfycsjgEsdT2tVyHCZj2SjJxezaC3biNTKxaTKxTiiRxyKMh/3Ew8v+VUbVMd86SunJ2ksSIhAAAAAO4DEpSkx5/GL/+1LECAGMEK1N57BUyWsb6Tz0opAxoccT8ntEjIO5Bk+HA1oFFx1KLKhRpkyN9BB5SFY6DVeVyEPq9ISh75QcDWbOieWTW6lr24XzO7kuGnfBSw4xkenBsIO7/4ScVhbdZl7du6SZYhnAHuYxfB6WEyjuohysVSqN5LNxzoazvW1uhH4/mFdbnx/G6JYgkWJ1QiaKxUFrSErAXDvOE+SlaFgKiohBtdEe9CA+iPqr+s20i+v+5uZgijnWuLYpbIlqEaBAAAAAdAH02uG1MomNof/7UsQIAIw4zTunsHhBRhAk6BCwCgk5o6dP0hJwr4sJKThXQ5QYIaLrJUCEnQZRxHaLSuQzjXZo09GlxgPihBkwExbPcepHfTlkAUKTkxOY63qJBiTULVZvXKqX/tV4/B2AjOkpWJWFUASckjBUJNTD0bJkYSj6uklMNpBGKZN5mAxpGHIBS4bk1pCVc8VSbRcylLOfOrarfmvNPbVmwdCQlnlnced5UiMFzv/xL/2olZK/7MqN/+RqOXKvTEFNRTMuMTAxqqqqqqqqqqqqqqqq//tSxAwDwGACAA6AACAAADSAAAAEqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqo=",
-    capture: "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAAkAAAgoADMzMzMzMzMzMzMzTExMTExMTExMTExmZmZmZmZmZmZmZn9/f39/f39/f39/mZmZmZmZmZmZmZmzs7Ozs7Ozs7Ozs8zMzMzMzMzMzMzM5ubm5ubm5ubm5ub//////////////wAAAABMYXZmAAAAAAAAAAAAAAAAAAAAAAAkAkAAAAAAAAAIKIQ+W1kAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//tQxAAACeDfSbQUAAGKlm+3HpAAcIUZAAAAAUAALGO8xjeaf8JTigpTvcJpX6Ikigom7vfv/CVKVLwQKCkhwKVwQKGFgKB4ou5ANA8UGgeGV3wKA3F7RN3gXPsgt4Pvk1v/l7ZJW22kiSQAAAAgbQKPmArYzhtRvs7un1We45pSUk8wDNABQtrpYTiYs2qxNdG3i4xcIokEMepCNdvt3GmKhMkiyWTOJNf7VxbYhbtYT1VQHG1hI8Gayye9uo4c4MjXB3//UpHrUSQCACpfgv/7UsQEgAs8z3e88wAReyAuNPSNOvpcYsh5CRxoxKSYltUp4ncf608XZIBBZeOBI4kgcm9V9x1aiWfOSaqrbcfG7VXbWrPU12Y6VN3sMc/rZj/Cv2O9SyQaI/jXooOt+oPe/+RVJXSWElAAAFXCEJkkyQohTodIeRPS4SeINMGR4SxNnT9sTUjSuCOGJw//yGEq4ebEhRi4yBTE+EuvnrFGyLQOCB9ZrKoIilczk7eUv//8gxAxYmg2AB4IjgFngtExl2xV0ebIAAAABdDCG4Y9//tSxAYAi4TJaaewx9F0Hu009JX6nxJyWIkUWNSihDk6N3S+SXUbzE9q5l6DoBK5AUz/bQTAgkFMSCFebpu3DWRTZqN18l2SLQFJbelnpKSeI+7O5vzOkecqM9IwVWae+pnGnvVdrKUCApRCE7AXFaH8dIo0aW8uzYXyIiFZDNJQti2q0vEoshXVYkRahv57lUxKkpIhbL7U8ZzqwZjSc2Ima6z5zjtPTzaK0lENWZdFMVDMrIj0f/JgUFQE1GyvtbWq8lkJCAAALlBDwjDFhMz/+1LEBwCMBPlpqDzBkXgaLHT0matBhK3SJxtR/WP5zUinQkDQXA409OiFlScGEHt9/mbJFKyTAgfc7u7D9zy0iSW722X2+llXJ4l2zJdpmK7s5wPcYTvs0f633/9++pEoVSktZQW36tyEAgOUKUdpcFLVSn3PATqSTtEiqQ+SlsMORCFet1loiOHhonQJ7V/Chw+2Q8gpBLFkjugx2RDFxt57jMjIK7FokqfvtV8nf/2FnGHh28DiGTVfLUAYEcvQiP5f4dX7W5ooAAAu4SmkWP/7UsQFgIrtA2mnjLMRfZ9rtPSV8tZLcJiQZIn4WM8ybwVAdbtTrKiXM11H6xaR0gSATf/TJBPQ4gxVhH9JVvLE39BOrOwIdEK7o+noPHMYc3arf4hFDIZ1GNHC6LnFDjl3SOEgAqUYJKfpo6HmPGK+IUXI5WpC1CkD+PAWH8VZQS1CkbJFliw21XrxconBy1EIgIyTxqF5dJxnNxyUOxR0YUiMJGERIaQUNOh6pmcMY5o6iqzv/2co7FmuVebVCCHf7REoAAAq4NxcmwvKnIpX//tSxAgAiqylYaeYcJFxn2o89gn4pYnpCVg/LkzbUMZVmZVSMRMU0HeKJJLJvn18MOIoiOhg/DL6wxVI44P/b3YE3Mc4JzLxgdgkFzp+93oXHnXOGBcKPfEFKw7wogAAHgPYydwzRHlOxl7NN02mTo/UPMgiRNMM1pYcFh7ZQG4UnMzM41vozgCRivECN/n5atSzD5KXrmncMX6+/Ew3Ds4wxBhAIdStpHQe2ZE3lKz2/1mOJbYtaodEEAIAAAbwN0QD5gOQicgSIKK6svHQ4tn/+1LEDQCKwMlR5gzcQUAXaXz0jfgtC91ra0l46907IXT871NOFq8ebeSkz97XgjnnWkVqu0TQvMsTOGPBnzQflItenvPGmnA5W086spHtAg04l4cgAAC4HrR4tDiNpQsaRYVDBeorDecoZAyppmeYWU1YQojREia8qTqWOJp6ga3u10r/sKLXsVGqj3bnbjjyW5OZbP2LIG4agKL/zoNn6QR1iWEkAAAGYCZ+xdAqHuCeFQ5ASXiSVykZGRjE0c43RI9s95yie6ZrbLNHROj2Z//7UsQYAIpEzUHmGHhBQpWjADCxARtftj4aCqBgqvcvS6MVIMGH1rTZxKr8oD/sTCmFujQoCxLtSMBQ1qePgJGIlI7mJSA8qZUnQ8o6Lnmj4qqDKjy1hcShGTg1jq0dGT2rU3FU1Mkql5l3zFYfQsHxyhUuOI6j0OzNmYaPMuwoqU3JLwJN/5VMQU1FMy4xMDFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//tSxCSDwAABpAAAACAAADSAAAAEVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=",
-    slide: "data:audio/mpeg;base64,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",
-    check: "data:audio/mpeg;base64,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RhEQYEA04saXTKhmJCKXCIEnkkjVaRw4l684clOf+Wr1tV+aRz+Zav5ysp2p5z+qfAYKJEQkVDQcLA3/+1LESwAKOM0xTYzTgUmT45m0mNh///rOySh63fnjv/+W9SoAEGMw5fiTU4WA5xahENPBcTev6ICxlwWUBgZlw7OxZcH4sLsrFRb+LM1C/FhX/8Ub//xYXZiot/FRI/U3/4rVTEFNRTMuMTAxVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVf/7UsRWg8fkOt5s4MDAAAA0gAAABFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
-    checkmate: "data:audio/mpeg;base64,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",
+    move: "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAAUAAATkAFVVVVVVVVVVVVVVVVVVVVVVVVV/f39/f39/f39/f39/f39/f39/f6qqqqqqqqqqqqqqqqqqqqqqqqqq1dXV1dXV1dXV1dXV1dXV1dXV1dX//////////////////////////wAAAABMYXZmAAAAAAAAAAAAAAAAAAAAAAAkAkAAAAAAAAAE5ASBFskAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//tQxAAACfBxMjWMAAF+FaxfMPACBAvAppIXbcuR1JKgnMxgMRekBs7i8QlqPZmIDgPKuddcSUwYItMxCBwG8cNx5phjLINSEU0kErl9yGIcquxDljPPVJY3SUg0cCAkDHDHKOBAPbdo+GAAAAZ8kwwkR4hoRwLttMNKINLWw23ix0ESf7KoeaxJBSg4mxcrkw09NAwseROl1QUXOcW3WvFCfypULEyP8f6//QkyUk9bWpPY3b1///SKJRDe3vH+v0mTSQC4AADAo3CyHM6Fs//7UsQGA0v0izh9zAARY45lzcyk+S+MwSLjMVvN6JsBLgiK7IjAYWMADNEV3jEIUMGj5axg0HHeJdIIzGlDU+y0ObJWzOtK5JFZdErWMhjNBVleq2sLmNzPLPuP/l3f9tb/HnPv4picyAHhIWmLxyZGDB1A4mYyYZveBmNBGHQEeX48STUmtSE8nduTEjUKjqagd4aDKNSFQQmYAaDbyPy/Zetrs5Dj+tq1GmrkBswWD51aEfN89v31ouifV9QflZ2lAcABxfBI0IN0/0iONPAo//tSxAeDS6htJk3pJ8l+keSNvRk54mGFZizQQyjEPTMkDxkjPwxRkbF+Z4QYYuYsyLDyfaZoAnOuEgLKbiyNJBaq0Ui1Hl3rqWvC5ZZCwlIGgQOlBWIaJVMbzXxssmnmzKKCQAYZ91GJgZkg0a0yGZghjpsY4NgAPKi0FyE4Ec6wY3x05TE2Fc+J0HPAaJOEEHFkLQkKXg4aTC2JNNL/p5J9QUtWHIbguAq3tOY9GuzNeMAlm5Xbb3OZGM0v8+rP0+mOABgAAPCnMCuECoOzI1v/+1LEBwPLuJMmbW0NSXMM4sG8bFEDSqEYZPkHDzGDhKS1ERjTROw0HCgoZSNmEGhmYjSA0EJBoAAKEUCoImusSUBksNMrgCcxs5wzCX0mZuUzojlBR3Up+r6W7dKfriWGu4CqbNoiQykNhhjl1ZKsGVORRYJVY0oKlBrrgFoU3IvGR80IoNbQhpvMjQjg1wwAXBwyZKmGEi4KCWmKZoDlMqZoiYTGW8d6ZvO0yqRLSSKbaOwLGYduQ1R3hp2rwhVIqgAlE0waoBWXs0l4Hzay7v/7UsQHgkkARQxsPTABLpGKZAM8oL1MNU1UWLRMPLMlUQOklqu8yDUMXGaAEJRth0PgzSImfYiFTJ0kHK3e2sFZH/K5L/U//EXJf8t/lQSWz7MnGnFlHoB1EnUUiV5dsDOeBYSDE9KI+T0P9DEecRon8dp8JNEIejC8lyL6dxmnob5oHmZQ9I+h2kaIGSAnZNCSj1D5JkvrhT1MQU1FMy4xMDFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV",
+    capture: "data:audio/mpeg;base64,SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYzLjEuMTAyAAAAAAAAAAAAAAD/+1DAAAAAAAAAAAAAAAAAAAAAAABJbmZvAAAADwAAAAYAAAW1AEhISEhISEhISEhISEhISEhtbW1tbW1tbW1tbW1tbW1tbZKSkpKSkpKSkpKSkpKSkpK2tra2tra2tra2tra2tra2ttvb29vb29vb29vb29vb29vb/////////////////////wAAAABMYXZmAAAAAAAAAAAAAAAAAAAAAAAkAkAAAAAAAAAFtTr0SCUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//tQxAAAChCFMjT8AAGEle83MPJDBBOIYrKn+LeJuS9iIOQtR2YFYyHeAlmgwKI5qt6m8WXI2iaZmMBkOYytl8SWEXQ9ZchFCBJXG6zsO5Ms4cScr29UlJuMSzmeesMN0ljnBDlE8lAEAQGlG5aPwAAAAICWoQ5hwCcJkvoMMfoVVDKYzQVN07m7u0+zGWwHMJlWCuy/pirdlqe6LiSE6nsS9ZaVrUmrNKrYTUzYx/v/rlCYUOK8ktGhfH//6neqyHmB1dVFMgAA/4gAAADC3//7UsQEgAuMdT7ZrIABeJLq5zWQABYQNLIsEF1jvASFgQdMoXEBEAhTehjPjjmgjCiAEaNIdM0xbRq2g0Q5wBCKmIsE6bJBYVxl1W4JeurR338a09M9EK8q1GpdhrkQl9TnxWvoUD3zOAAAGGBJ4YAACl7ptKV4BCho8slbCre0cQmAVDdWdgd9jNFi/danhbkAuM03ak9hQy2H1bAYKidYww/DKcza2lUwWMf//96n7bwbWYo5Vf////5Y33P5bS2Qqe/WKroAO4ABjQXExQVM//tSxAUDS7SRUH28ABljkecNvI07SCQaDh4aSg4WJzFg1oiFyCxELDIUYiMAYHL2sdbABQacEAHByXhiMOypnT9U3Y9FsrW/rWvuU2Val5rLLv///vm9ZWrWP6ypu41aUa/RvIorEF/QAUMhKjQjstWdc/GNHx8qUbTDBBQYYYTwKhFiQ7oPsIXVhCg4AkGJcZ6JcWDAYCDAlTqmk6hqznTlVeUQ46+5PBMM00/T2qtxhwzHS/dw5Udjb4rwe4ammroAKgAAxZFNmCTDJw58JMj/+1LEB4NLpI8wbeUpiXYSZcmnmlMHjXBsLp5jQMaGTAYzYaDUDUqNdICdnuEsgBngAE/bQxIZMZMoaCkG2aIvtN5ocGy6MrnXVeltCp7AwRsacQHfW197W5cISyvsW8ZleoUA5taoFDmV6nMyGaAFHYcEjqYyZMAnTMIAFtCq88R0csg5iYkcYE2h4Z2AYIOjgARxhgpdAINAvyVuwfqhSBrnUynz4yDTDpRsLKqUxOQdrPU7TW//j7uiU85TY1zVACoAAPNdMeWNIBMvjGmD8P/7UsQIA0wUmyptbG1BX42lDawyCWFENPMY1Cw8OCGvFmIFKBmjTnDhhh5oY0HmBlJhgRHDAwRNQQgSODtNKBoHFV9wYu6CKCrLr3v44MjkdeMSIBcDK8EtkYZWw9ReVlFsq0Oc2ADDk9BEDA0UBhi8IyAUVEYgvWXtMIBNCOMIKMkeWufVkCSRiFZh1Z0gqZiXoMsEqWDdFI163BpH7cBUDJeqfVRiUYg2WsPnxVWRu7V3Qq+gxKDfU0C/iKUQDc3MBo5RgsSJEqZNzcwYDAwS//tSxAmCCYhnGCzpiwCthKIcMIxEX5tdnMfmGJGZCnU2nIIgQOXaddMVKQyqo2aAOFRNYVpz+0rKQOg1BqTTEyPi6WbM0XLna7VbUqdkgtz3yzBqjprKa7KhiQxE6FTLa/xQCp1uW4sSZH/+gK/9AUNaiP//aP/dsGJMQU1FMy4xMDGqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqo=",
+    slide: "data:audio/mpeg;base64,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",
+    check: "data:audio/mpeg;base64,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",
+    checkmate: "data:audio/mpeg;base64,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",
   };
 
   const woodAudioBuffers = new Map();
   let woodAudioDecoding = false;
   let woodAudioDecodedCtx = null;
+  let woodRoomBus = null;
+  let woodRoomCtx = null;
+
+  function getWoodOutputBus(ctx) {
+    if (woodRoomBus && woodRoomCtx === ctx) return woodRoomBus;
+    woodRoomCtx = ctx;
+    const input = ctx.createGain();
+    const dry = ctx.createGain();
+    dry.gain.value = 0.9;
+
+    // Subtle 0.20s warm study-room reflection for cohesive, natural wooden depth
+    const len = Math.floor(ctx.sampleRate * 0.2);
+    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        const env = Math.pow(1 - i / len, 2.8);
+        const white = (Math.random() * 2 - 1) * env;
+        lp = lp * 0.72 + white * 0.28;
+        d[i] = lp;
+      }
+    }
+    const convolver = ctx.createConvolver();
+    convolver.buffer = ir;
+    const wetFilter = ctx.createBiquadFilter();
+    wetFilter.type = "lowpass";
+    wetFilter.frequency.value = 1750;
+    const wet = ctx.createGain();
+    wet.gain.value = 0.16;
+
+    input.connect(dry);
+    dry.connect(ctx.destination);
+    input.connect(convolver);
+    convolver.connect(wetFilter);
+    wetFilter.connect(wet);
+    wet.connect(ctx.destination);
+
+    woodRoomBus = input;
+    return input;
+  }
 
   function dataUriToArrayBuffer(dataUri) {
     const comma = dataUri.indexOf(",");
@@ -620,7 +1136,7 @@
     );
   }
 
-  function playWoodFallback(key, volume = 0.85, playbackRate = 1.0) {
+  function playWoodFallback(key, volume = 0.8, playbackRate = 1.0) {
     try {
       const uri = WOOD_SOUND_DATA[key];
       if (!uri || typeof Audio === "undefined") return;
@@ -633,7 +1149,7 @@
     }
   }
 
-  function playWoodSample(key, { gain = 0.85, playbackRate = 1.0, delaySec = 0, lowpassHz = 0 } = {}) {
+  function playWoodSample(key, { gain = 0.82, playbackRate = 1.0, delaySec = 0, lowpassHz = 0 } = {}) {
     try {
       const ctx = getAudioContext();
       if (!ctx) {
@@ -653,6 +1169,7 @@
       const t = ctx.currentTime + delaySec;
       env.gain.setValueAtTime(gain, t);
 
+      const dest = getWoodOutputBus(ctx);
       if (lowpassHz > 0) {
         const lp = ctx.createBiquadFilter();
         lp.type = "lowpass";
@@ -662,8 +1179,47 @@
       } else {
         src.connect(env);
       }
-      env.connect(ctx.destination);
+      env.connect(dest);
       src.start(t);
+    } catch {
+      // Ignore audio errors
+    }
+  }
+
+  function playFeltBloom(freq, { gain = 0.032, attack = 0.012, decay = 0.28, delaySec = 0, lowpassHz = 1350 } = {}) {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const t = ctx.currentTime + delaySec;
+      const osc = ctx.createOscillator();
+      const overtone = ctx.createOscillator();
+      const oGain = ctx.createGain();
+      const lp = ctx.createBiquadFilter();
+      const env = ctx.createGain();
+
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      overtone.type = "triangle";
+      overtone.frequency.setValueAtTime(freq * 2, t);
+      oGain.gain.value = 0.18;
+
+      lp.type = "lowpass";
+      lp.frequency.setValueAtTime(lowpassHz, t);
+
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.linearRampToValueAtTime(gain, t + attack);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + decay);
+
+      osc.connect(lp);
+      overtone.connect(oGain);
+      oGain.connect(lp);
+      lp.connect(env);
+      env.connect(getWoodOutputBus(ctx));
+
+      osc.start(t);
+      overtone.start(t);
+      osc.stop(t + decay + 0.03);
+      overtone.stop(t + decay + 0.03);
     } catch {
       // Ignore audio errors
     }
@@ -673,44 +1229,44 @@
     if (!hasDom) return;
     switch (kind) {
       case "move":
-        // Real wooden piece placement on wood board (subtle pitch micro-variation)
+        // Plush, velvety weighted wooden piece thock with gentle pitch nuance
         playWoodSample("move", {
           gain: 0.78,
           playbackRate: 0.96 + Math.random() * 0.08,
         });
         break;
       case "capture":
-        // Real louder wooden piece capture clack
+        // Warm two-part weighted wood capture
         playWoodSample("capture", {
-          gain: 0.92,
+          gain: 0.88,
           playbackRate: 0.97 + Math.random() * 0.06,
         });
         break;
       case "castle":
-        // Real wooden piece slide followed by crisp rook placement
-        playWoodSample("slide", { gain: 0.7, playbackRate: 1.08, delaySec: 0 });
-        playWoodSample("move", { gain: 0.76, playbackRate: 0.98, delaySec: 0.095 });
+        // Gentle paired wooden settles (king + rook)
+        playWoodSample("slide", {
+          gain: 0.82,
+          playbackRate: 1.0,
+        });
         break;
       case "check":
-        // Real firm single wooden piece placement onto board
-        playWoodSample("check", {
-          gain: 0.95,
-          playbackRate: 1.0,
-        });
+        // Poised wooden placement with a whisper-soft warm felt overtone
+        playWoodSample("check", { gain: 0.84, playbackRate: 1.0 });
+        playFeltBloom(587.33, { gain: 0.032, attack: 0.012, decay: 0.28, delaySec: 0.012, lowpassHz: 1400 });
         break;
       case "checkmate":
-        // Real chess piece knocking another piece down
-        playWoodSample("checkmate", {
-          gain: 0.98,
-          playbackRate: 1.0,
-        });
+        // Dignified weighted wooden settle with a warm resonant D-major resolve
+        playWoodSample("checkmate", { gain: 0.86, playbackRate: 1.0 });
+        playFeltBloom(293.66, { gain: 0.038, attack: 0.018, decay: 0.68, delaySec: 0.03, lowpassHz: 1100 });
+        playFeltBloom(440.0, { gain: 0.03, attack: 0.022, decay: 0.64, delaySec: 0.075, lowpassHz: 1200 });
+        playFeltBloom(587.33, { gain: 0.024, attack: 0.028, decay: 0.72, delaySec: 0.13, lowpassHz: 1250 });
         break;
       case "invalid":
-        // Soft damped wooden tap for illegal/invalid selection
+        // Very soft muted felt tap
         playWoodSample("move", {
-          gain: 0.34,
-          playbackRate: 0.68,
-          lowpassHz: 520,
+          gain: 0.28,
+          playbackRate: 0.72,
+          lowpassHz: 480,
         });
         break;
       default:
@@ -721,6 +1277,20 @@
   let ws = null;
   let wsSessionId = 0;
   let mySeat = null;
+  const HOTSPOT_HOST_KEY = "chesspot_hotspot_host";
+  const HOTSPOT_ROLE_KEY = "chesspot_hotspot_role";
+  const HOTSPOT_DEFAULT_PORT = 3000;
+  let mpRole = "host"; // "host" | "join"
+  let hotspotServerRunning = false;
+  let hotspotHostInfo = null; // { primaryIp, port, wsUrl, httpUrl, ips }
+  let roomPlayersCount = 0;
+  let roomTakenSeats = [];
+  let currentRoomCode = "";
+  let mpConnectionState = "idle"; // "idle" | "connecting" | "connected" | "error"
+  let mpStatusMessage = "Ready";
+  const DISCONNECT_FORFEIT_MS = 60 * 1000;
+  const disconnectGrace = new Map(); // seat -> expiresAt timestamp (ms)
+  let disconnectTickId = null;
 
   function formatSquareCoord(r, c) {
     if (size === 8) {
@@ -850,6 +1420,20 @@
     }
   }
 
+  function setActiveElo(eloValueNum) {
+    const parsed = Number(eloValueNum);
+    if (!Number.isFinite(parsed) || parsed <= 0) return;
+    selectedElo = parsed;
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(ELO_STORAGE_KEY, String(parsed));
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    syncTimerGridUI();
+  }
+
   function syncTimerGridUI() {
     if (!hasDom) return;
     const isSolo = mode === "1vbot";
@@ -857,12 +1441,47 @@
     if (soloLaunchSection) soloLaunchSection.hidden = !isSolo;
 
     if (landingHeading) {
-      landingHeading.textContent = isSolo ? "Ready to play" : "Select a time control";
+      landingHeading.textContent = isSolo ? "Select engine strength" : "Select a time control";
+    }
+
+    if (landingSideGroup) {
+      landingSideGroup.hidden = !isSolo;
+      const sideBtns = landingSideGroup.querySelectorAll("[data-bot-side-choice]");
+      for (const btn of sideBtns) {
+        const isActive = btn.getAttribute("data-bot-side-choice") === playerSidePref;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+      }
+    }
+
+    if (landingFormatGroup) {
+      landingFormatGroup.hidden = !isFourPlayerMode();
+      const fmtBtns = landingFormatGroup.querySelectorAll("[data-format-choice]");
+      for (const btn of fmtBtns) {
+        const isActive = btn.getAttribute("data-format-choice") === fourPlayerVariant;
+        btn.classList.toggle("active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+      }
+    }
+
+    if (modeTileList) {
+      const mTiles = modeTileList.querySelectorAll("[data-mode-choice]");
+      for (const tile of mTiles) {
+        const isActive = tile.getAttribute("data-mode-choice") === mode;
+        tile.classList.toggle("is-active", isActive);
+        tile.setAttribute("aria-pressed", String(isActive));
+      }
+    }
+
+    if (configFooterActions) {
+      configFooterActions.hidden = !isWifiMode();
     }
 
     const modeName = MODE_LABELS[mode] || mode;
     if (landingSummary) {
-      if (isFourPlayerMode()) {
+      if (isSolo) {
+        landingSummary.textContent = `${modeName} · ${getSoloSidePrefLabel()}`;
+      } else if (isFourPlayerMode()) {
         const formatLabel = isTeamsMode() ? "Partnership" : "Free-for-All";
         landingSummary.textContent = `${modeName} · ${formatLabel}`;
       } else {
@@ -870,10 +1489,19 @@
       }
     }
 
+    const activeElo = getActiveElo();
     if (isSolo && soloMetaText) {
-      const elo = eloSlider ? Number(eloSlider.value) : 1100;
-      const sideLabel = playerSide === "b" ? "Black" : "White";
-      soloMetaText.textContent = `Playing ${sideLabel} · ${elo} Elo`;
+      soloMetaText.textContent = `${getSoloSidePrefLabel()} · ${activeElo} Elo`;
+    }
+
+    if (eloGrid) {
+      const eloTiles = eloGrid.querySelectorAll("[data-elo]");
+      for (const tile of eloTiles) {
+        const tileElo = Number(tile.getAttribute("data-elo"));
+        const isActive = tileElo === activeElo;
+        tile.classList.toggle("is-selected", isActive);
+        tile.setAttribute("aria-pressed", String(isActive));
+      }
     }
 
     if (timerGrid) {
@@ -944,7 +1572,7 @@
     if (confirmSoloRow) {
       confirmSoloRow.hidden = !isSolo;
       if (confirmSoloValue) {
-        const elo = eloSlider ? Number(eloSlider.value) : 1100;
+        const elo = getActiveElo();
         const sideLabel = playerSide === "b" ? "Black" : "White";
         confirmSoloValue.textContent = `${sideLabel} · ${elo} Elo`;
       }
@@ -977,6 +1605,18 @@
       clearTimeout(botTimer);
       botTimer = null;
     }
+  }
+
+  function scheduleBotMove(isOpeningMove = false) {
+    clearBotTimer();
+    if (gameOver || mode !== "1vbot" || turn !== botSide) return;
+    // Leave room for engine search time so total perceived pause stays natural.
+    const delayMs = isOpeningMove ? 450 : 500 + Math.floor(Math.random() * 300);
+    botTimer = setTimeout(makeBotMove, delayMs);
+  }
+
+  function getEloTierLabel() {
+    return "";
   }
 
   function sync2pClockOrder() {
@@ -1025,13 +1665,16 @@
 
   function applyResponsiveViewportSizing() {
     if (!hasDom || typeof window === "undefined") return;
-    const vw = window.innerWidth || 1200;
+    const vw = Math.min(
+      window.innerWidth || 1200,
+      (document.documentElement && document.documentElement.clientWidth) || 1200
+    );
     const vh = window.innerHeight || 800;
     const isMobile = vw <= 820;
 
     if (gameStage) {
-      gameStage.style.width = "100%";
-      gameStage.style.maxWidth = isMobile ? "100vw" : "920px";
+      gameStage.style.width = isMobile ? "100%" : "auto";
+      gameStage.style.maxWidth = isMobile ? "100vw" : "none";
       gameStage.style.margin = "0 auto";
     }
 
@@ -1041,25 +1684,41 @@
       const is4p = isFourPlayerMode();
       const show2pClocks = !is3p && !is4p && hasClock;
       const show4pClocks = is4p && hasClock;
+      if (matchScreen) {
+        matchScreen.classList.toggle("mobile-full-board", is3p || is4p);
+        matchScreen.classList.toggle("desktop-side-hud", !isMobile && (is3p || is4p));
+      }
       const reservedHeight = isMobile
         ? show2pClocks
           ? 270
           : show4pClocks
-            ? 290
+            ? 226
             : is3p
-              ? 248
+              ? 224
               : 220
         : show2pClocks
-          ? 252
+          ? 246
           : show4pClocks
-            ? 282
+            ? 166
             : is3p
-              ? 250
-              : 196;
-      const horizPad = isMobile ? (show4pClocks ? 72 : 20) : (show4pClocks ? 430 : 360);
+              ? 166
+              : 162;
+      // On mobile, 4P clocks sit inside the empty 3x3 corner voids and 3P clocks hug the
+      // tightened hexagon viewBox, so both modes can use ~100% of the screen width.
+      // On desktop, 3P/4P scores sit vertically on the left and 4P clocks sit inside the
+      // empty 3x3 corner voids, letting both boards expand to fill the full screen height.
+      const horizPad = isMobile
+        ? is3p || is4p
+          ? 4
+          : 16
+        : is3p
+          ? 440
+          : is4p
+            ? 560
+            : 548;
       const availH = Math.max(240, vh - reservedHeight);
       const availW = Math.max(240, vw - horizPad);
-      const maxCap = is3p ? 660 : 620;
+      const maxCap = is3p ? 840 : is4p ? 820 : 780;
       const dim = Math.floor(Math.max(220, Math.min(availW, availH, maxCap)));
 
       boardEl.style.width = `${dim}px`;
@@ -1077,17 +1736,18 @@
     if (!hasDom || !modeSelect) return;
     mode = modeSelect.value;
     fourPlayerVariant = fourPlayerVariantSelect?.value === "teams" ? "teams" : "ffa";
-    playerSide = botSideSelect?.value === "b" ? "b" : "w";
-    botSide = playerSide === "w" ? "b" : "w";
+    const sideVal = botSideSelect?.value;
+    playerSidePref = sideVal === "b" ? "b" : sideVal === "random" ? "random" : "w";
+    if (playerSidePref !== "random") {
+      playerSide = playerSidePref;
+      botSide = playerSide === "w" ? "b" : "w";
+    }
 
     if (fourPlayerVariantGroup) {
       fourPlayerVariantGroup.hidden = !isFourPlayerMode();
     }
 
     if (eloBox) eloBox.hidden = mode !== "1vbot";
-    if (eloSlider && eloValue) {
-      eloValue.textContent = eloSlider.value;
-    }
 
     if (timeControlSelect) {
       if (mode === "1vbot") {
@@ -1125,7 +1785,8 @@
       for (const [val, label] of seats) {
         const opt = document.createElement("option");
         opt.value = val;
-        opt.textContent = label;
+        const takenByOther = roomTakenSeats.includes(val) && val !== mySeat;
+        opt.textContent = takenByOther ? `${label} (taken)` : label;
         seatSelect.appendChild(opt);
       }
       if (seats.some(([v]) => v === prevSeat)) {
@@ -1138,6 +1799,7 @@
       rulesetBadge.hidden = !isFourPlayerMode();
       rulesetBadge.textContent = isTeamsMode() ? "Teams" : "Free-for-All";
     }
+    syncHotspotUI();
     syncCustomTimeOption();
     syncTimerGridUI();
     syncGuidingHudVisibility();
@@ -1166,8 +1828,15 @@
     if (incoming) {
       incoming.hidden = false;
       incoming.classList.remove("is-active");
-      void incoming.offsetWidth;
-      incoming.classList.add("is-active");
+      if (typeof requestAnimationFrame === "function") {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            if (!incoming.hidden) incoming.classList.add("is-active");
+          });
+        });
+      } else {
+        incoming.classList.add("is-active");
+      }
     }
 
     if (landingHeaderActions) landingHeaderActions.hidden = isMatch;
@@ -1181,13 +1850,12 @@
     lastBackPressAt = 0;
     if (isMatch) {
       syncGuidingHudVisibility();
-      armBackNavigationGuard();
     } else {
       stopClocks();
       clearBotTimer();
-      backGuardActive = false;
       syncTimerGridUI();
     }
+    armBackNavigationGuard();
     applyResponsiveViewportSizing();
   }
 
@@ -1205,6 +1873,12 @@
       clockIntervalId = null;
     }
     lastTickTime = 0;
+  }
+
+  function resumeClocks() {
+    if (gameOver || !getActiveTimePreset() || clockIntervalId !== null) return;
+    lastTickTime = Date.now();
+    clockIntervalId = setInterval(stepClocks, 100);
   }
 
   function paintClocks() {
@@ -1492,30 +2166,41 @@
   function getDiagonalSteps3p(sector, row, col, dRow, dCol) {
     if (!isValid3pCoord(sector, row, col)) return [];
     const results = [];
-
     const nr = row + dRow;
     const nc = col + dCol;
 
+    // 1. Standard in-sector diagonal step (preserves square color).
     if (nr >= 0 && nr < SECTOR_ROWS && nc >= 0 && nc < SECTOR_COLS) {
       results.push({ sector, row: nr, col: nc, dir: { dRow, dCol } });
-    } else if (nr < 0 && nc >= 0 && nc < SECTOR_COLS) {
+      return results;
+    }
+
+    // 2. Diagonal crossing across the straight center seam (row 0 -> neighboring sector row 0).
+    // Because the neighboring sector's column order runs opposite across the seam, the
+    // straightest outward continuation flips dCol (-dCol) and preserves square color.
+    if (nr < 0 && nc >= 0 && nc < SECTOR_COLS) {
       const crossed = crossCenterRank3p(sector, nc);
       if (crossed) {
-        const outDirC = crossed.col > 3 ? 1 : -1;
-        results.push({ ...crossed, dir: { dRow: 1, dCol: outDirC } });
+        results.push({ ...crossed, dir: { dRow: 1, dCol: -dCol } });
       }
     }
 
-    if (isCenterHub3p(sector, row, col)) {
-      const hubTargets = [];
-      for (const s of THREE_ORDER) {
-        if (s === sector) continue;
-        hubTargets.push({ sector: s, row: 0, col: 3, dir: { dRow: 1, dCol: 1 } });
-        hubTargets.push({ sector: s, row: 0, col: 4, dir: { dRow: 1, dCol: -1 } });
-      }
-      for (const ht of hubTargets) {
-        if (!results.some((r) => sameCoord3p(r, ht))) {
-          results.push(ht);
+    // 3. Central 6-square rosette vertex (0, 0):
+    // Only triggered when moving diagonally INTO the center vertex from a hub square:
+    //   - col 3 (DARK) moving (-1, +1) -> exits to the other 2 DARK hub squares (col 3) going (+1, -1)
+    //   - col 4 (LIGHT) moving (-1, -1) -> exits to the other 2 LIGHT hub squares (col 4) going (+1, +1)
+    if (row === 0 && dRow === -1) {
+      if (col === 3 && dCol === 1) {
+        for (const s of THREE_ORDER) {
+          if (s === sector) continue;
+          const ht = { sector: s, row: 0, col: 3, dir: { dRow: 1, dCol: -1 } };
+          if (!results.some((r) => sameCoord3p(r, ht))) results.push(ht);
+        }
+      } else if (col === 4 && dCol === -1) {
+        for (const s of THREE_ORDER) {
+          if (s === sector) continue;
+          const ht = { sector: s, row: 0, col: 4, dir: { dRow: 1, dCol: 1 } };
+          if (!results.some((r) => sameCoord3p(r, ht))) results.push(ht);
         }
       }
     }
@@ -1747,9 +2432,10 @@
         [1, -1],
         [1, 1],
       ]) {
-        const step = getDiagonalSteps3p(sector, row, col, dr, dc)[0];
-        if (step && step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
-          return true;
+        for (const step of getDiagonalSteps3p(sector, row, col, dr, dc)) {
+          if (step && step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
+            return true;
+          }
         }
       }
     }
@@ -1758,10 +2444,12 @@
       const p = sb.get(square3pKey(sector, row, col));
       if (!canAtt(p) || p.type !== "p") continue;
       const fwd = getPawnForwardDir3p(attackerColor, sector, row);
+      if (fwd.dRow === 0) continue;
       for (const capDc of [-1, 1]) {
-        const step = getDiagonalSteps3p(sector, row, col, fwd.dRow, capDc)[0];
-        if (step && step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
-          return true;
+        for (const step of getDiagonalSteps3p(sector, row, col, fwd.dRow, capDc)) {
+          if (step && step.sector === targetSector && step.row === targetRow && step.col === targetCol) {
+            return true;
+          }
         }
       }
     }
@@ -1861,7 +2549,8 @@
 
     const moves = [];
     const color = piece.color;
-    const isHostile = (target) => target && !target.neutral && target.color !== color;
+    // Eliminated players' pieces turn neutral and stay on the board as capturable blockers.
+    const isHostile = (target) => Boolean(target && (target.neutral || target.color !== color));
 
     if (piece.type === "p") {
       const fwd = getPawnForwardDir3p(color, sector, row);
@@ -1892,37 +2581,44 @@
         }
       }
 
-      for (const capDc of [-1, 1]) {
-        const capSq = getDiagonalSteps3p(sector, row, col, fwd.dRow, capDc)[0];
-        if (!capSq) continue;
-        const target = sb.get(square3pKey(capSq.sector, capSq.row, capSq.col));
-        if (isHostile(target)) {
-          moves.push({
-            from: { sector, row, col },
-            to: { sector: capSq.sector, row: capSq.row, col: capSq.col },
-            capture: { ...target },
-            promotion: isPawnPromotionSquare3p(color, capSq.sector, capSq.row),
-          });
-        } else if (
-          ep3p &&
-          !ep3p.expired &&
-          ep3p.eligibleCapturers.includes(color) &&
-          ep3p.capturer !== color &&
-          !eliminated3p[ep3p.capturer] &&
-          sameCoord3p(ep3p.captureCell, capSq)
-        ) {
-          const victim = sb.get(
-            square3pKey(ep3p.landing.sector, ep3p.landing.row, ep3p.landing.col)
-          );
-          if (victim && !victim.neutral && victim.type === "p" && victim.color === ep3p.capturer) {
-            moves.push({
-              from: { sector, row, col },
-              to: { sector: capSq.sector, row: capSq.row, col: capSq.col },
-              enPassant: true,
-              epVictimCoord: { ...ep3p.landing },
-              capture: { ...victim },
-              promotion: isPawnPromotionSquare3p(color, capSq.sector, capSq.row),
-            });
+      if (fwd.dRow !== 0) {
+        const seenCapKeys = new Set();
+        for (const capDc of [-1, 1]) {
+          for (const capSq of getDiagonalSteps3p(sector, row, col, fwd.dRow, capDc)) {
+            if (!capSq) continue;
+            const capKey = square3pKey(capSq.sector, capSq.row, capSq.col);
+            if (seenCapKeys.has(capKey)) continue;
+            seenCapKeys.add(capKey);
+            const target = sb.get(capKey);
+            if (isHostile(target)) {
+              moves.push({
+                from: { sector, row, col },
+                to: { sector: capSq.sector, row: capSq.row, col: capSq.col },
+                capture: { ...target },
+                promotion: isPawnPromotionSquare3p(color, capSq.sector, capSq.row),
+              });
+            } else if (
+              ep3p &&
+              !ep3p.expired &&
+              ep3p.eligibleCapturers.includes(color) &&
+              ep3p.capturer !== color &&
+              !eliminated3p[ep3p.capturer] &&
+              sameCoord3p(ep3p.captureCell, capSq)
+            ) {
+              const victim = sb.get(
+                square3pKey(ep3p.landing.sector, ep3p.landing.row, ep3p.landing.col)
+              );
+              if (victim && !victim.neutral && victim.type === "p" && victim.color === ep3p.capturer) {
+                moves.push({
+                  from: { sector, row, col },
+                  to: { sector: capSq.sector, row: capSq.row, col: capSq.col },
+                  enPassant: true,
+                  epVictimCoord: { ...ep3p.landing },
+                  capture: { ...victim },
+                  promotion: isPawnPromotionSquare3p(color, capSq.sector, capSq.row),
+                });
+              }
+            }
           }
         }
       }
@@ -1943,6 +2639,7 @@
     }
 
     if (piece.type === "k") {
+      const seenKingKeys = new Set();
       for (const [dr, dc] of [
         [-1, 0],
         [1, 0],
@@ -1951,7 +2648,10 @@
       ]) {
         const step = getOrthogonalSteps3p(sector, row, col, dr, dc)[0];
         if (!step) continue;
-        const target = sb.get(square3pKey(step.sector, step.row, step.col));
+        const stepKey = square3pKey(step.sector, step.row, step.col);
+        if (seenKingKeys.has(stepKey)) continue;
+        seenKingKeys.add(stepKey);
+        const target = sb.get(stepKey);
         if (!target) {
           moves.push({
             from: { sector, row, col },
@@ -1972,20 +2672,24 @@
         [1, -1],
         [1, 1],
       ]) {
-        const step = getDiagonalSteps3p(sector, row, col, dr, dc)[0];
-        if (!step) continue;
-        const target = sb.get(square3pKey(step.sector, step.row, step.col));
-        if (!target) {
-          moves.push({
-            from: { sector, row, col },
-            to: { sector: step.sector, row: step.row, col: step.col },
-          });
-        } else if (isHostile(target)) {
-          moves.push({
-            from: { sector, row, col },
-            to: { sector: step.sector, row: step.row, col: step.col },
-            capture: { ...target },
-          });
+        for (const step of getDiagonalSteps3p(sector, row, col, dr, dc)) {
+          if (!step) continue;
+          const stepKey = square3pKey(step.sector, step.row, step.col);
+          if (seenKingKeys.has(stepKey)) continue;
+          seenKingKeys.add(stepKey);
+          const target = sb.get(stepKey);
+          if (!target) {
+            moves.push({
+              from: { sector, row, col },
+              to: { sector: step.sector, row: step.row, col: step.col },
+            });
+          } else if (isHostile(target)) {
+            moves.push({
+              from: { sector, row, col },
+              to: { sector: step.sector, row: step.row, col: step.col },
+              capture: { ...target },
+            });
+          }
         }
       }
 
@@ -2287,12 +2991,20 @@
 
     const scores = { gold: 0, azure: 0, crimson: 0 };
     if (winner) scores[winner] = THREE_PLAYER_SCORING.checkmateWinner;
+    const eliminatedNonWinners = eliminationOrder3p.filter((s) => s !== winner);
     for (const side of THREE_ORDER) {
       if (side !== winner) {
-        scores[side] =
-          side === loser
-            ? THREE_PLAYER_SCORING.checkmateLoser
-            : THREE_PLAYER_SCORING.checkmateThird;
+        if (eliminatedNonWinners.length >= 2) {
+          scores[side] =
+            side === eliminatedNonWinners[0]
+              ? THREE_PLAYER_SCORING.checkmateLoser
+              : THREE_PLAYER_SCORING.checkmateThird;
+        } else {
+          scores[side] =
+            side === loser
+              ? THREE_PLAYER_SCORING.checkmateLoser
+              : THREE_PLAYER_SCORING.checkmateThird;
+        }
       }
     }
     finalScores3p = scores;
@@ -2376,7 +3088,7 @@
 
     if (fromRemote && isWifiMode() && mySeat && actor === mySeat) return;
 
-    pushUndoSnapshot();
+    if (!isWifiMode()) pushUndoSnapshot();
 
     if (movingPiece.type === "k") {
       castling3p[actor].k = false;
@@ -2417,6 +3129,12 @@
     }
 
     lastMove = { from: { ...move.from }, to: { ...move.to } };
+    if (skipNextMoveAnim) {
+      pendingMoveAnim = null;
+      skipNextMoveAnim = false;
+    } else {
+      pendingMoveAnim = { from: { ...move.from }, to: { ...move.to }, is3p: true };
+    }
     selected = null;
     legalMovesForSelected = [];
 
@@ -2458,23 +3176,43 @@
     } else {
       let candidate = nextActiveSide3p(actor);
       const skippedStalemated = [];
-      let checkmatedSide = null;
-      let checkmatedBy = null;
+      const newlyCheckmated = [];
       let guard = 0;
 
-      while (guard < 4) {
+      while (guard < 6) {
+        const currentActive = getActivePlayers3p();
+        if (currentActive.length <= 1) {
+          const lastWinner = currentActive[0] || actor;
+          const lastLoser = newlyCheckmated[newlyCheckmated.length - 1] || null;
+          conclude3pLastPlayerWin(lastWinner, lastLoser, "last player standing");
+          playSound("checkmate");
+          break;
+        }
+
         const canMove = getAllLegalMoves3pForSide(candidate, sectorBoard).length > 0;
         const checkers = getCheckingOpponents3p(sectorBoard, candidate);
 
         if (!canMove && checkers.length > 0) {
-          checkmatedSide = candidate;
-          checkmatedBy = resolveCheckmateWinner3p(checkers, candidate);
-          break;
+          eliminatePlayer3p(candidate, "checkmated");
+          newlyCheckmated.push(candidate);
+          moveHistory.push(`${getDisplaySideName(candidate)} eliminated (checkmated)`);
+          const afterElim = getActivePlayers3p();
+          if (afterElim.length <= 1) {
+            conclude3pLastPlayerWin(afterElim[0] || actor, candidate, "last player standing");
+            playSound("checkmate");
+            break;
+          }
+          const nextCand = nextActiveSide3p(candidate);
+          if (nextCand === candidate) break;
+          candidate = nextCand;
+          guard += 1;
+          continue;
         }
 
         if (!canMove && checkers.length === 0) {
-          if (activePlayers.length <= 2) {
+          if (currentActive.length <= 2) {
             conclude3pDraw("stalemate in two-player endgame");
+            playSound("move");
             break;
           }
           skippedStalemated.push(candidate);
@@ -2488,11 +3226,7 @@
         break;
       }
 
-      if (checkmatedSide) {
-        eliminatePlayer3p(checkmatedSide, "checkmated");
-        conclude3pCheckmate(checkmatedBy || actor, checkmatedSide, "checkmate");
-        playSound("checkmate");
-      } else if (!gameOver) {
+      if (!gameOver) {
         if (skippedStalemated.length >= getActivePlayers3p().length) {
           conclude3pDraw("stalemate");
           playSound("move");
@@ -2510,16 +3244,21 @@
           } else {
             turn = candidate;
             const nowChecked = isKingInCheck3p(sectorBoard, turn);
-            const skipNote =
-              skippedStalemated.length > 0
-                ? ` (${skippedStalemated.map((s) => getDisplaySideName(s)).join(", ")} stalemated — turn skipped)`
-                : "";
+            const notes = [];
+            if (newlyCheckmated.length > 0) {
+              notes.push(`${newlyCheckmated.map((s) => getDisplaySideName(s)).join(", ")} checkmated`);
+            }
+            if (skippedStalemated.length > 0) {
+              notes.push(`${skippedStalemated.map((s) => getDisplaySideName(s)).join(", ")} stalemated — turn skipped`);
+            }
+            const suffix = notes.length > 0 ? ` (${notes.join("; ")})` : "";
             updateStatus(
               nowChecked
-                ? `${getDisplaySideName(turn)} is in check${skipNote}`
-                : `${getDisplaySideName(turn)} to move${skipNote}`
+                ? `${getDisplaySideName(turn)} is in check${suffix}`
+                : `${getDisplaySideName(turn)} to move${suffix}`
             );
-            if (nowChecked) playSound("check");
+            if (newlyCheckmated.length > 0) playSound("checkmate");
+            else if (nowChecked) playSound("check");
             else if (captured) playSound("capture");
             else if (move.castle) playSound("castle");
             else playSound("move");
@@ -2678,6 +3417,7 @@
 
   function resetMatch() {
     clearBotTimer();
+    clearAllDisconnectGrace();
     selected = null;
     legalMovesForSelected = [];
     lastMove = null;
@@ -2685,10 +3425,12 @@
     moveRecords = [];
     undoStack = [];
     redoStack = [];
-    restoredStatusMessage = "";
     gameOver = false;
     winnerSide = null;
     pendingPromotion = null;
+    pendingMoveAnim = null;
+    skipNextMoveAnim = false;
+    cancelActiveDrag();
     lastEndSummary = null;
     if (hasDom) {
       hideGameOverPopup();
@@ -2708,10 +3450,14 @@
     } else {
       init2pBoard();
       if (mode === "1vbot") {
+        if (playerSidePref === "random") {
+          playerSide = Math.random() < 0.5 ? "w" : "b";
+        } else {
+          playerSide = playerSidePref === "b" ? "b" : "w";
+        }
+        botSide = playerSide === "w" ? "b" : "w";
         rotated = playerSide === "b";
-      } else if (isWifiMode() && mySeat === "b") {
-        rotated = true;
-      } else {
+      } else if (isWifiMode()) {
         rotated = false;
       }
     }
@@ -2726,7 +3472,7 @@
     render();
 
     if (mode === "1vbot" && turn === botSide) {
-      botTimer = setTimeout(makeBotMove, 260);
+      scheduleBotMove(true);
     }
   }
 
@@ -2754,7 +3500,8 @@
 
   function isEliminatedPiece4p(piece) {
     if (!piece) return false;
-    return Boolean(eliminated4p[piece.color] && !autoKing4p[piece.color]);
+    if (!eliminated4p[piece.color]) return false;
+    return !(piece.type === "k" && autoKing4p[piece.color]);
   }
 
   function isPieceActive4p(piece) {
@@ -3535,11 +4282,23 @@
       });
       lastEndSummary = note ? `${note} — ${lines.join(" | ")}` : lines.join(" | ");
     } else {
-      const ranked = [...FOUR_ORDER].sort((a, b) => (scores4p[b] || 0) - (scores4p[a] || 0));
-      const lines = ranked.map(
-        (s, i) =>
-          `#${i + 1} ${getDisplaySideName(s)}: ${scores4p[s] || 0} pts (${eliminated4p[s] ? eliminationReason4p[s] || "eliminated" : "active"})`
-      );
+      const isDrawNote = /^draw/i.test(note || "");
+      const ranked = [...FOUR_ORDER].sort((a, b) => {
+        if (!isDrawNote && winnerSide) {
+          if (a === winnerSide) return -1;
+          if (b === winnerSide) return 1;
+        }
+        return (scores4p[b] || 0) - (scores4p[a] || 0);
+      });
+      const lines = ranked.map((s, i) => {
+        const stateTag =
+          !isDrawNote && winnerSide === s
+            ? "winner"
+            : eliminated4p[s]
+              ? eliminationReason4p[s] || "eliminated"
+              : "active";
+        return `#${i + 1} ${getDisplaySideName(s)}: ${scores4p[s] || 0} pts (${stateTag})`;
+      });
       lastEndSummary = note ? `${note} — ${lines.join(" | ")}` : lines.join(" | ");
     }
 
@@ -3564,7 +4323,8 @@
   }
 
   function concludeFfaGameByThreeEliminations() {
-    if (gameOver || !isFfaMode()) return true;
+    if (gameOver) return true;
+    if (!isFfaMode()) return false;
     const remaining = FOUR_ORDER.filter((s) => !eliminated4p[s]);
     if (remaining.length <= 1) {
       gameOver = true;
@@ -3573,26 +4333,12 @@
       winnerSide = lastPlayer;
 
       if (lastPlayer) {
-        for (const other of FOUR_ORDER) {
-          if (other === lastPlayer) continue;
-          const kPos = findKing(board, other);
-          if (kPos && autoKing4p[other] && !eliminated4p[other]) {
-            scores4p[lastPlayer] = (scores4p[lastPlayer] || 0) + FFA_SCORING.king;
-          }
-        }
-        const sortedByScore = [...FOUR_ORDER].sort(
-          (a, b) => (scores4p[b] || 0) - (scores4p[a] || 0)
-        );
-        const topPlayer = sortedByScore[0];
-        winnerSide = topPlayer;
-        updateStatus(
-          `FFA Complete! ${getDisplaySideName(topPlayer)} leads with ${scores4p[topPlayer]} pts (${getDisplaySideName(lastPlayer)} last remaining).`
-        );
+        updateStatus(`${getDisplaySideName(lastPlayer)} wins — last player standing!`);
       } else {
         updateStatus("FFA Complete!");
       }
 
-      buildFinalStandings4p("Three players eliminated");
+      buildFinalStandings4p("Last player standing");
       return true;
     }
     return false;
@@ -3754,7 +4500,7 @@
       return;
     }
 
-    eliminatePlayer4p(side, "resigned", { keepKingActive: true });
+    eliminatePlayer4p(side, "resigned", { keepKingActive: false });
     if (concludeFfaGameByThreeEliminations()) return;
 
     if (turn === side) {
@@ -3788,7 +4534,7 @@
       return;
     }
 
-    eliminatePlayer4p(flaggedSide, "timed out", { keepKingActive: true });
+    eliminatePlayer4p(flaggedSide, "timed out", { keepKingActive: false });
     if (concludeFfaGameByThreeEliminations()) return;
 
     if (turn === flaggedSide) {
@@ -3904,7 +4650,7 @@
     if (fromRemote && isWifiMode() && mySeat && actor === mySeat) return;
 
     clearBotTimer();
-    pushUndoSnapshot();
+    if (!isWifiMode()) pushUndoSnapshot();
 
     if (size === 8) {
       if (movingPiece.type === "k") {
@@ -3992,6 +4738,12 @@
 
     board = simulateBoardMove(board, move, effectivePromo, activeEp2p);
     lastMove = { from: { ...move.from }, to: { ...move.to } };
+    if (skipNextMoveAnim) {
+      pendingMoveAnim = null;
+      skipNextMoveAnim = false;
+    } else {
+      pendingMoveAnim = { from: { ...move.from }, to: { ...move.to }, is3p: false };
+    }
     selected = null;
     legalMovesForSelected = [];
 
@@ -4177,13 +4929,22 @@
             const inCheckCandidate = isKingInCheck(board, candidate);
 
             if (legalForCandidate.length === 0) {
+              const candKingPos = findKing(board, candidate);
+              const checkingSides = candKingPos
+                ? getActiveAttackersForKing(candidate).filter((att) =>
+                    isSquareAttacked(board, candKingPos.r, candKingPos.c, att)
+                  )
+                : [];
               if (isTeamsMode()) {
                 if (inCheckCandidate) {
-                  const winningTeam = TEAMS_4P[actor];
+                  const winningTeam = TEAMS_4P[candidate] === "RY" ? "BG" : "RY";
                   eliminatePlayer4p(candidate, "checkmated", { keepKingActive: false });
                   gameOver = true;
                   stopClocks();
-                  winnerSide = FOUR_ORDER.find((s) => TEAMS_4P[s] === winningTeam) || actor;
+                  winnerSide =
+                    (checkingSides.find((s) => TEAMS_4P[s] === winningTeam)) ||
+                    FOUR_ORDER.find((s) => TEAMS_4P[s] === winningTeam) ||
+                    actor;
                   updateStatus(
                     `Checkmate on ${getDisplaySideName(candidate)}! ${TEAM_NAMES[winningTeam]} wins!`
                   );
@@ -4200,14 +4961,29 @@
                 }
               } else {
                 if (inCheckCandidate) {
-                  scores4p[actor] = (scores4p[actor] || 0) + FFA_SCORING.checkmateBonus;
-                  eliminatePlayer4p(candidate, "checkmated", { keepKingActive: false });
+                  const creditSides = checkingSides.includes(actor)
+                    ? [actor]
+                    : checkingSides.length > 0
+                      ? checkingSides
+                      : [actor];
+                  const baseShare = Math.floor(FFA_SCORING.checkmateBonus / creditSides.length);
+                  let remainder = FFA_SCORING.checkmateBonus - baseShare * creditSides.length;
+                  const creditNotes = [];
+                  for (const cs of creditSides) {
+                    const pts = baseShare + (remainder > 0 ? 1 : 0);
+                    if (remainder > 0) remainder -= 1;
+                    scores4p[cs] = (scores4p[cs] || 0) + pts;
+                    creditNotes.push(`+${pts} ${getDisplaySideName(cs)}`);
+                  }
+                  eliminatePlayer4p(candidate, `checkmated; ${creditNotes.join(", ")}`, {
+                    keepKingActive: false,
+                  });
                 } else {
                   if (candidate === actor) {
                     scores4p[actor] = (scores4p[actor] || 0) + FFA_SCORING.selfStalemateBonus;
                   } else {
                     for (const s of FOUR_ORDER) {
-                      if (!eliminated4p[s]) {
+                      if (s !== candidate && !eliminated4p[s]) {
                         scores4p[s] = (scores4p[s] || 0) + FFA_SCORING.opponentStalemateEachBonus;
                       }
                     }
@@ -4262,8 +5038,1187 @@
     render();
 
     if (!gameOver && mode === "1vbot" && turn === botSide) {
-      botTimer = setTimeout(makeBotMove, 260);
+      scheduleBotMove(false);
     }
+  }
+
+  // =========================================================================
+  // Strong Self-Contained Chess Engine (PeSTO + Iterative-Deepening Alpha-Beta
+  // + Quiescence + Transposition Table + Null-Move Pruning + Opening Book)
+  // Zero external dependencies; runs 100% offline inside WebView & browsers.
+  // =========================================================================
+  const ENG_PHASE_INC = [0, 0, 1, 1, 2, 4, 0];
+  const ENG_MG_VAL = [0, 82, 337, 365, 477, 1025, 0];
+  const ENG_EG_VAL = [0, 94, 281, 297, 512, 936, 0];
+  const ENG_MVV_VAL = [0, 100, 320, 330, 500, 950, 20000];
+  const ENG_MATE = 30000;
+
+  // PeSTO piece-square tables from White's perspective (index 0 = a8, 63 = h1)
+  const ENG_MG_PST = [
+    null,
+    [
+        0,   0,   0,   0,   0,   0,   0,   0,
+       98, 134,  61,  95,  68, 126,  34, -11,
+       -6,   7,  26,  31,  65,  56,  25, -20,
+      -14,  13,   6,  21,  23,  12,  17, -23,
+      -27,  -2,  -5,  12,  17,   6,  10, -25,
+      -26,  -4,  -4, -10,   3,   3,  33, -12,
+      -35,  -1, -20, -23, -15,  24,  38, -22,
+        0,   0,   0,   0,   0,   0,   0,   0,
+    ],
+    [
+      -167, -89, -34, -49,  61, -97, -15,-107,
+       -73, -41,  72,  36,  23,  62,   7, -17,
+       -47,  60,  37,  65,  84, 129,  73,  44,
+        -9,  17,  19,  53,  37,  69,  18,  22,
+       -13,   4,  16,  13,  28,  19,  21,  -8,
+       -23,  -9,  12,  10,  19,  17,  25, -16,
+       -29, -53, -12,  -3,  -1,  18, -14, -19,
+      -105, -21, -58, -33, -17, -28, -19, -23,
+    ],
+    [
+      -29,   4, -82, -37, -25, -42,   7,  -8,
+      -26,  16, -18, -13,  30,  59,  18, -47,
+      -16,  37,  43,  40,  35,  50,  37,  -2,
+       -4,   5,  19,  50,  37,  37,   7,  -2,
+       -6,  13,  13,  26,  34,  12,  10,   4,
+        0,  15,  15,  15,  14,  27,  18,  10,
+        4,  15,  16,   0,   7,  21,  33,   1,
+      -33,  -3, -14, -21, -13, -12, -39, -21,
+    ],
+    [
+       32,  42,  32,  51,  63,   9,  31,  43,
+       27,  32,  58,  62,  80,  67,  26,  44,
+       -5,  19,  26,  36,  17,  45,  61,  16,
+      -24, -11,   7,  26,  24,  35,  -8, -20,
+      -36, -26, -12,  -1,   9,  -7,   6, -23,
+      -45, -25, -16, -17,   3,   0,  -5, -33,
+      -44, -16, -20,  -9,  -1,  11,  -6, -71,
+      -19, -13,   1,  17,  16,   7, -37, -26,
+    ],
+    [
+      -28,   0,  29,  12,  59,  44,  43,  45,
+      -24, -39,  -5,   1, -16,  57,  28,  54,
+      -13, -17,   7,   8,  29,  56,  47,  57,
+      -27, -27, -16, -16,  -1,  17,  -2,   1,
+       -9, -26,  -9, -10,  -2,  -4,   3,  -3,
+      -14,   2, -11,  -2,  -5,   2,  14,   5,
+      -35,  -8,  11,   2,   8,  15,  -3,   1,
+       -1, -18,  -9,  10, -15, -25, -31, -50,
+    ],
+    [
+      -65,  23,  16, -15, -56, -34,   2,  13,
+       29,  -1, -20,  -7,  -8,  -4, -38, -29,
+       -9,  24,   2, -16, -20,   6,  22, -22,
+      -17, -20, -12, -27, -30, -25, -14, -36,
+      -49,  -1, -27, -39, -46, -44, -33, -51,
+      -14, -14, -22, -46, -44, -30, -15, -27,
+        1,   7,  -8, -64, -43, -16,   9,   8,
+      -15,  36,  12, -54,   8, -28,  24,  14,
+    ],
+  ];
+
+  const ENG_EG_PST = [
+    null,
+    [
+        0,   0,   0,   0,   0,   0,   0,   0,
+      178, 173, 158, 134, 147, 132, 165, 187,
+       94, 100,  85,  67,  56,  53,  82,  84,
+       32,  24,  13,   5,  -2,   4,  17,  17,
+       13,   9,  -3,  -7,  -7,  -8,   3,  -1,
+        4,   7,  -6,   1,   0,  -5,  -1,  -8,
+       13,   8,   8,  10,  13,   0,   2,  -7,
+        0,   0,   0,   0,   0,   0,   0,   0,
+    ],
+    [
+      -58, -38, -13, -28, -31, -27, -63, -99,
+      -25,  -8, -25,  -2,  -9, -25, -24, -52,
+      -24, -20,  10,   9,  -1,  -9, -19, -41,
+      -17,   3,  22,  22,  22,  11,   8, -18,
+      -18,  -6,  16,  25,  16,  17,   4, -18,
+      -23,  -3,  -1,  15,  10,  -3, -20, -22,
+      -42, -20, -10,  -5,  -2, -20, -23, -44,
+      -29, -51, -23, -15, -22, -18, -50, -64,
+    ],
+    [
+      -14, -21, -11,  -8,  -7,  -9, -17, -24,
+       -8,  -4,   7, -12,  -3, -13,  -4, -14,
+        2,  -8,   0,  -1,  -2,   6,   0,   4,
+       -3,   9,  12,   9,  14,  10,   3,   2,
+       -6,   3,  13,  19,   7,  10,  -3,  -9,
+      -12,  -3,   8,  10,  13,   3,  -7, -15,
+      -14, -18,  -7,  -1,   4,  -9, -15, -27,
+      -23,  -9, -23,  -5,  -9, -16,  -5, -17,
+    ],
+    [
+       13,  10,  18,  15,  12,  12,   8,   5,
+       11,  13,  13,  11,  -3,   3,   8,   3,
+        7,   7,   7,   5,   4,  -3,  -5,  -3,
+        4,   3,  13,   1,   2,   1,  -1,   2,
+        3,   5,   8,   4,  -5,  -6,  -8, -11,
+       -4,   0,  -5,  -1,  -7, -12,  -8, -16,
+       -6,  -6,   0,   2,  -9,  -9, -11,  -3,
+       -9,   2,   3,  -1,  -5, -13,   4, -20,
+    ],
+    [
+       -9,  22,  22,  27,  27,  19,  10,  20,
+      -17,  20,  32,  41,  58,  25,  30,   0,
+      -20,   6,   9,  49,  47,  35,  19,   9,
+        3,  22,  24,  45,  57,  40,  57,  36,
+      -18,  28,  19,  47,  31,  34,  39,  23,
+      -16, -27,  15,   6,   9,  17,  10,   5,
+      -22, -23, -30, -16, -16, -23, -36, -32,
+      -33, -28, -22, -43,  -5, -32, -20, -41,
+    ],
+    [
+      -74, -35, -18, -18, -11,  15,   4, -17,
+      -12,  17,  14,  17,  17,  38,  23,  11,
+       10,  17,  23,  15,  20,  45,  44,  13,
+       -8,  22,  24,  27,  26,  33,  26,   3,
+      -18,  -4,  21,  24,  27,  23,   9, -11,
+      -19,  -3,  11,  21,  23,  16,   7,  -9,
+      -27, -11,   4,  13,  14,   4,  -5, -17,
+      -53, -34, -21, -11, -28, -14, -24, -43,
+    ],
+  ];
+
+  // Compact opening book (UCI space-separated move lines -> next candidate moves)
+  const ENG_OPENING_BOOK = {
+    "": ["e2e4", "d2d4", "c2c4", "g1f3"],
+    "e2e4": ["e7e5", "c7c5", "e7e6", "c7c6"],
+    "d2d4": ["d7d5", "g8f6", "e7e6"],
+    "c2c4": ["e7e5", "g8f6", "c7c5"],
+    "g1f3": ["d7d5", "g8f6", "c7c5"],
+    "e2e4 e7e5": ["g1f3", "f1c4"],
+    "e2e4 e7e5 g1f3": ["b8c6", "g8f6"],
+    "e2e4 e7e5 g1f3 b8c6": ["f1b5", "f1c4", "d2d4"],
+    "e2e4 e7e5 g1f3 b8c6 f1b5": ["a7a6", "g8f6"],
+    "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6": ["b5a4"],
+    "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4": ["g8f6"],
+    "e2e4 e7e5 g1f3 b8c6 f1c4": ["f8c5", "g8f6"],
+    "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5": ["c2c3", "d2d3", "b1c3"],
+    "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6": ["d2d3", "b1c3"],
+    "e2e4 e7e5 g1f3 g8f6": ["f3e5", "b1c3", "d2d4"],
+    "e2e4 c7c5": ["g1f3", "b1c3"],
+    "e2e4 c7c5 g1f3": ["d7d6", "b8c6", "e7e6"],
+    "e2e4 c7c5 g1f3 d7d6": ["d2d4", "f1b5"],
+    "e2e4 c7c5 g1f3 d7d6 d2d4": ["c5d4"],
+    "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4": ["f3d4"],
+    "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4": ["g8f6"],
+    "e2e4 c7c5 g1f3 b8c6": ["d2d4", "f1b5"],
+    "e2e4 e7e6": ["d2d4"],
+    "e2e4 e7e6 d2d4": ["d7d5"],
+    "e2e4 e7e6 d2d4 d7d5": ["b1c3", "b1d2", "e4e5"],
+    "e2e4 c7c6": ["d2d4"],
+    "e2e4 c7c6 d2d4": ["d7d5"],
+    "e2e4 c7c6 d2d4 d7d5": ["b1c3", "b1d2", "e4e5"],
+    "d2d4 d7d5": ["c2c4", "g1f3"],
+    "d2d4 d7d5 c2c4": ["e7e6", "c7c6", "d5c4"],
+    "d2d4 d7d5 c2c4 e7e6": ["b1c3", "g1f3"],
+    "d2d4 d7d5 c2c4 c7c6": ["g1f3", "b1c3"],
+    "d2d4 d7d5 g1f3": ["g8f6", "e7e6"],
+    "d2d4 d7d5 g1f3 g8f6": ["c2c4", "c1f4"],
+    "d2d4 g8f6": ["c2c4", "g1f3"],
+    "d2d4 g8f6 c2c4": ["e7e6", "g7g6"],
+    "d2d4 g8f6 c2c4 e7e6": ["b1c3", "g1f3"],
+    "d2d4 g8f6 c2c4 g7g6": ["b1c3"],
+    "d2d4 g8f6 c2c4 g7g6 b1c3": ["f8g7", "d7d5"],
+  };
+
+  // Deterministic Zobrist keys (dual 32-bit for low collision rate without BigInt)
+  let engZobrist = null;
+  function initEngZobrist() {
+    if (engZobrist) return engZobrist;
+    let seed = 0x9e3779b9;
+    const next = () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return (t ^ (t >>> 14)) >>> 0;
+    };
+    const mk = (n) => {
+      const a = new Int32Array(n);
+      for (let i = 0; i < n; i++) a[i] = next() | 0;
+      return a;
+    };
+    engZobrist = {
+      p1: mk(13 * 64),
+      p2: mk(13 * 64),
+      c1: mk(16),
+      c2: mk(16),
+      e1: mk(65),
+      e2: mk(65),
+      s1: next() | 0,
+      s2: next() | 0,
+    };
+    return engZobrist;
+  }
+
+  const ENG_TT_SIZE = 1 << 16;
+  const ENG_TT_MASK = ENG_TT_SIZE - 1;
+  const engTTK1 = new Int32Array(ENG_TT_SIZE);
+  const engTTK2 = new Int32Array(ENG_TT_SIZE);
+  const engTTScore = new Int32Array(ENG_TT_SIZE);
+  const engTTMove = new Int32Array(ENG_TT_SIZE);
+  const engTTDepth = new Int8Array(ENG_TT_SIZE);
+  const engTTFlag = new Int8Array(ENG_TT_SIZE); // 0=empty, 1=exact, 2=lower, 3=upper
+
+  const ENG_KNIGHT_D = [
+    [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+    [1, -2], [1, 2], [2, -1], [2, 1],
+  ];
+  const ENG_BISHOP_D = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+  const ENG_ROOK_D = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  const ENG_KING_D = [
+    [-1, -1], [-1, 0], [-1, 1], [0, -1],
+    [0, 1], [1, -1], [1, 0], [1, 1],
+  ];
+
+  // Move bit layout: from(0..5) | to(6..11) | flag(12..15) | promo(16..18)
+  // flags: 0=normal, 1=ep, 2=castle, 3=promo
+  const encMove = (from, to, flag = 0, promo = 0) =>
+    (from & 63) | ((to & 63) << 6) | ((flag & 15) << 12) | ((promo & 7) << 16);
+
+  function engCreateState(b, sideStr, castleObj, epObj) {
+    const z = initEngZobrist();
+    const sq = new Int8Array(64);
+    const typeMap = { p: 1, n: 2, b: 3, r: 4, q: 5, k: 6 };
+    let wk = -1;
+    let bk = -1;
+    let h1 = 0;
+    let h2 = 0;
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const piece = b[r]?.[c];
+        if (!piece) continue;
+        const t = typeMap[piece.type] || 0;
+        const v = piece.color === "w" ? t : -t;
+        const i = r * 8 + c;
+        sq[i] = v;
+        if (v === 6) wk = i;
+        else if (v === -6) bk = i;
+        const idx = (v + 6) * 64 + i;
+        h1 ^= z.p1[idx];
+        h2 ^= z.p2[idx];
+      }
+    }
+    let castle = 0;
+    if (castleObj?.w?.k) castle |= 1;
+    if (castleObj?.w?.q) castle |= 2;
+    if (castleObj?.b?.k) castle |= 4;
+    if (castleObj?.b?.q) castle |= 8;
+    const ep = epObj && epObj.r >= 0 && epObj.r < 8 && epObj.c >= 0 && epObj.c < 8
+      ? epObj.r * 8 + epObj.c
+      : -1;
+    const side = sideStr === "w" ? 1 : -1;
+    h1 ^= z.c1[castle] ^ z.e1[ep < 0 ? 64 : ep];
+    h2 ^= z.c2[castle] ^ z.e2[ep < 0 ? 64 : ep];
+    if (side === -1) {
+      h1 ^= z.s1;
+      h2 ^= z.s2;
+    }
+    return { sq, side, castle, ep, wk, bk, h1: h1 | 0, h2: h2 | 0, z };
+  }
+
+  function engIsAttacked(st, idx, bySide) {
+    const sq = st.sq;
+    const r = idx >> 3;
+    const c = idx & 7;
+
+    // Pawns
+    const pr = bySide === 1 ? r + 1 : r - 1;
+    if (pr >= 0 && pr < 8) {
+      const pVal = bySide;
+      if (c > 0 && sq[pr * 8 + c - 1] === pVal) return true;
+      if (c < 7 && sq[pr * 8 + c + 1] === pVal) return true;
+    }
+
+    // Knights
+    const nVal = bySide * 2;
+    for (let i = 0; i < 8; i++) {
+      const nr = r + ENG_KNIGHT_D[i][0];
+      const nc = c + ENG_KNIGHT_D[i][1];
+      if (nr >= 0 && nr < 8 && nc >= 0 && nc < 8 && sq[nr * 8 + nc] === nVal) {
+        return true;
+      }
+    }
+
+    // King
+    const kVal = bySide * 6;
+    for (let i = 0; i < 8; i++) {
+      const kr = r + ENG_KING_D[i][0];
+      const kc = c + ENG_KING_D[i][1];
+      if (kr >= 0 && kr < 8 && kc >= 0 && kc < 8 && sq[kr * 8 + kc] === kVal) {
+        return true;
+      }
+    }
+
+    // Bishops / Queens
+    const bVal = bySide * 3;
+    const qVal = bySide * 5;
+    for (let i = 0; i < 4; i++) {
+      const dr = ENG_BISHOP_D[i][0];
+      const dc = ENG_BISHOP_D[i][1];
+      let rr = r + dr;
+      let cc = c + dc;
+      while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) {
+        const v = sq[rr * 8 + cc];
+        if (v !== 0) {
+          if (v === bVal || v === qVal) return true;
+          break;
+        }
+        rr += dr;
+        cc += dc;
+      }
+    }
+
+    // Rooks / Queens
+    const rVal = bySide * 4;
+    for (let i = 0; i < 4; i++) {
+      const dr = ENG_ROOK_D[i][0];
+      const dc = ENG_ROOK_D[i][1];
+      let rr = r + dr;
+      let cc = c + dc;
+      while (rr >= 0 && rr < 8 && cc >= 0 && cc < 8) {
+        const v = sq[rr * 8 + cc];
+        if (v !== 0) {
+          if (v === rVal || v === qVal) return true;
+          break;
+        }
+        rr += dr;
+        cc += dc;
+      }
+    }
+
+    return false;
+  }
+
+  function engInCheck(st, side) {
+    const kIdx = side === 1 ? st.wk : st.bk;
+    if (kIdx < 0) return false;
+    return engIsAttacked(st, kIdx, -side);
+  }
+
+  function engGenMoves(st, out, capturesOnly) {
+    let count = 0;
+    const sq = st.sq;
+    const side = st.side;
+    const dir = side === 1 ? -1 : 1;
+    const startRank = side === 1 ? 6 : 1;
+    const promoRank = side === 1 ? 0 : 7;
+
+    for (let i = 0; i < 64; i++) {
+      const p = sq[i];
+      if (p === 0 || (p > 0 ? 1 : -1) !== side) continue;
+      const t = p > 0 ? p : -p;
+      const r = i >> 3;
+      const c = i & 7;
+
+      if (t === 1) {
+        const nr = r + dir;
+        if (nr >= 0 && nr < 8) {
+          // Push
+          const fwd = nr * 8 + c;
+          if (sq[fwd] === 0) {
+            if (nr === promoRank) {
+              out[count++] = encMove(i, fwd, 3, 5);
+              if (!capturesOnly) {
+                out[count++] = encMove(i, fwd, 3, 4);
+                out[count++] = encMove(i, fwd, 3, 3);
+                out[count++] = encMove(i, fwd, 3, 2);
+              }
+            } else if (!capturesOnly) {
+              out[count++] = encMove(i, fwd, 0, 0);
+              if (r === startRank) {
+                const fwd2 = (r + dir * 2) * 8 + c;
+                if (sq[fwd2] === 0) out[count++] = encMove(i, fwd2, 0, 0);
+              }
+            }
+          }
+          // Captures
+          for (const dc of [-1, 1]) {
+            const nc = c + dc;
+            if (nc < 0 || nc > 7) continue;
+            const to = nr * 8 + nc;
+            const target = sq[to];
+            if (target !== 0 && (target > 0 ? 1 : -1) === -side) {
+              if (nr === promoRank) {
+                out[count++] = encMove(i, to, 3, 5);
+                if (!capturesOnly) {
+                  out[count++] = encMove(i, to, 3, 2);
+                }
+              } else {
+                out[count++] = encMove(i, to, 0, 0);
+              }
+            } else if (to === st.ep) {
+              out[count++] = encMove(i, to, 1, 0);
+            }
+          }
+        }
+      } else if (t === 2) {
+        for (let k = 0; k < 8; k++) {
+          const nr = r + ENG_KNIGHT_D[k][0];
+          const nc = c + ENG_KNIGHT_D[k][1];
+          if (nr < 0 || nr > 7 || nc < 0 || nc > 7) continue;
+          const to = nr * 8 + nc;
+          const target = sq[to];
+          if (target === 0) {
+            if (!capturesOnly) out[count++] = encMove(i, to, 0, 0);
+          } else if ((target > 0 ? 1 : -1) === -side) {
+            out[count++] = encMove(i, to, 0, 0);
+          }
+        }
+      } else if (t === 3 || t === 4 || t === 5) {
+        const dirs = t === 3 ? ENG_BISHOP_D : t === 4 ? ENG_ROOK_D : ENG_KING_D;
+        for (let k = 0; k < dirs.length; k++) {
+          const dr = dirs[k][0];
+          const dc = dirs[k][1];
+          let nr = r + dr;
+          let nc = c + dc;
+          while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+            const to = nr * 8 + nc;
+            const target = sq[to];
+            if (target === 0) {
+              if (!capturesOnly) out[count++] = encMove(i, to, 0, 0);
+            } else {
+              if ((target > 0 ? 1 : -1) === -side) out[count++] = encMove(i, to, 0, 0);
+              break;
+            }
+            nr += dr;
+            nc += dc;
+          }
+        }
+      } else if (t === 6) {
+        for (let k = 0; k < 8; k++) {
+          const nr = r + ENG_KING_D[k][0];
+          const nc = c + ENG_KING_D[k][1];
+          if (nr < 0 || nr > 7 || nc < 0 || nc > 7) continue;
+          const to = nr * 8 + nc;
+          const target = sq[to];
+          if (target === 0) {
+            if (!capturesOnly) out[count++] = encMove(i, to, 0, 0);
+          } else if ((target > 0 ? 1 : -1) === -side) {
+            out[count++] = encMove(i, to, 0, 0);
+          }
+        }
+        // Castling
+        if (!capturesOnly) {
+          if (side === 1 && i === 60) {
+            if (
+              (st.castle & 1) &&
+              sq[61] === 0 && sq[62] === 0 && sq[63] === 4 &&
+              !engIsAttacked(st, 60, -1) &&
+              !engIsAttacked(st, 61, -1) &&
+              !engIsAttacked(st, 62, -1)
+            ) {
+              out[count++] = encMove(60, 62, 2, 0);
+            }
+            if (
+              (st.castle & 2) &&
+              sq[59] === 0 && sq[58] === 0 && sq[57] === 0 && sq[56] === 4 &&
+              !engIsAttacked(st, 60, -1) &&
+              !engIsAttacked(st, 59, -1) &&
+              !engIsAttacked(st, 58, -1)
+            ) {
+              out[count++] = encMove(60, 58, 2, 0);
+            }
+          } else if (side === -1 && i === 4) {
+            if (
+              (st.castle & 4) &&
+              sq[5] === 0 && sq[6] === 0 && sq[7] === -4 &&
+              !engIsAttacked(st, 4, 1) &&
+              !engIsAttacked(st, 5, 1) &&
+              !engIsAttacked(st, 6, 1)
+            ) {
+              out[count++] = encMove(4, 6, 2, 0);
+            }
+            if (
+              (st.castle & 8) &&
+              sq[3] === 0 && sq[2] === 0 && sq[1] === 0 && sq[0] === -4 &&
+              !engIsAttacked(st, 4, 1) &&
+              !engIsAttacked(st, 3, 1) &&
+              !engIsAttacked(st, 2, 1)
+            ) {
+              out[count++] = encMove(4, 2, 2, 0);
+            }
+          }
+        }
+      }
+    }
+    return count;
+  }
+
+  function engMakeMove(st, mv) {
+    const z = st.z;
+    const sq = st.sq;
+    const from = mv & 63;
+    const to = (mv >> 6) & 63;
+    const flag = (mv >> 12) & 15;
+    const promo = (mv >> 16) & 7;
+    const piece = sq[from];
+    const cap = sq[to];
+    const prevCastle = st.castle;
+    const prevEp = st.ep;
+    const prevH1 = st.h1;
+    const prevH2 = st.h2;
+    const prevWk = st.wk;
+    const prevBk = st.bk;
+    let epCapIdx = -1;
+    let epCapPiece = 0;
+
+    // Remove old castle/ep/side from hash
+    let h1 = st.h1 ^ z.c1[prevCastle] ^ z.e1[prevEp < 0 ? 64 : prevEp] ^ z.s1;
+    let h2 = st.h2 ^ z.c2[prevCastle] ^ z.e2[prevEp < 0 ? 64 : prevEp] ^ z.s2;
+
+    const fromIdx = (piece + 6) * 64 + from;
+    h1 ^= z.p1[fromIdx];
+    h2 ^= z.p2[fromIdx];
+    sq[from] = 0;
+
+    if (cap !== 0) {
+      const capIdx = (cap + 6) * 64 + to;
+      h1 ^= z.p1[capIdx];
+      h2 ^= z.p2[capIdx];
+    }
+
+    if (flag === 1) {
+      epCapIdx = st.side === 1 ? to + 8 : to - 8;
+      epCapPiece = sq[epCapIdx];
+      sq[epCapIdx] = 0;
+      const eIdx = (epCapPiece + 6) * 64 + epCapIdx;
+      h1 ^= z.p1[eIdx];
+      h2 ^= z.p2[eIdx];
+    }
+
+    const placed = flag === 3 ? st.side * promo : piece;
+    sq[to] = placed;
+    const toIdx = (placed + 6) * 64 + to;
+    h1 ^= z.p1[toIdx];
+    h2 ^= z.p2[toIdx];
+
+    if (piece === 6) st.wk = to;
+    else if (piece === -6) st.bk = to;
+
+    // Castling rook move
+    if (flag === 2) {
+      let rf = -1;
+      let rt = -1;
+      if (to === 62) { rf = 63; rt = 61; }
+      else if (to === 58) { rf = 56; rt = 59; }
+      else if (to === 6) { rf = 7; rt = 5; }
+      else if (to === 2) { rf = 0; rt = 3; }
+      if (rf >= 0) {
+        const rp = sq[rf];
+        sq[rf] = 0;
+        sq[rt] = rp;
+        const rfIdx = (rp + 6) * 64 + rf;
+        const rtIdx = (rp + 6) * 64 + rt;
+        h1 ^= z.p1[rfIdx] ^ z.p1[rtIdx];
+        h2 ^= z.p2[rfIdx] ^ z.p2[rtIdx];
+      }
+    }
+
+    // Update castling rights
+    let nc = prevCastle;
+    if (from === 60 || to === 60) nc &= ~3;
+    if (from === 63 || to === 63) nc &= ~1;
+    if (from === 56 || to === 56) nc &= ~2;
+    if (from === 4 || to === 4) nc &= ~12;
+    if (from === 7 || to === 7) nc &= ~4;
+    if (from === 0 || to === 0) nc &= ~8;
+    st.castle = nc;
+
+    // Update en passant square
+    let nep = -1;
+    if ((piece === 1 && from - to === 16) || (piece === -1 && to - from === 16)) {
+      nep = (from + to) >> 1;
+    }
+    st.ep = nep;
+    st.side = -st.side;
+
+    h1 ^= z.c1[nc] ^ z.e1[nep < 0 ? 64 : nep];
+    h2 ^= z.c2[nc] ^ z.e2[nep < 0 ? 64 : nep];
+    st.h1 = h1 | 0;
+    st.h2 = h2 | 0;
+
+    return { mv, piece, cap, epCapIdx, epCapPiece, prevCastle, prevEp, prevH1, prevH2, prevWk, prevBk };
+  }
+
+  function engUnmakeMove(st, undo) {
+    const sq = st.sq;
+    const mv = undo.mv;
+    const from = mv & 63;
+    const to = (mv >> 6) & 63;
+    const flag = (mv >> 12) & 15;
+    st.side = -st.side;
+    sq[from] = undo.piece;
+    sq[to] = undo.cap;
+    if (flag === 1 && undo.epCapIdx >= 0) {
+      sq[undo.epCapIdx] = undo.epCapPiece;
+    } else if (flag === 2) {
+      if (to === 62) { sq[63] = sq[61]; sq[61] = 0; }
+      else if (to === 58) { sq[56] = sq[59]; sq[59] = 0; }
+      else if (to === 6) { sq[7] = sq[5]; sq[5] = 0; }
+      else if (to === 2) { sq[0] = sq[3]; sq[3] = 0; }
+    }
+    st.castle = undo.prevCastle;
+    st.ep = undo.prevEp;
+    st.h1 = undo.prevH1;
+    st.h2 = undo.prevH2;
+    st.wk = undo.prevWk;
+    st.bk = undo.prevBk;
+  }
+
+  function engEvaluate(st) {
+    const sq = st.sq;
+    let mgW = 0;
+    let mgB = 0;
+    let egW = 0;
+    let egB = 0;
+    let phase = 0;
+    let wBishops = 0;
+    let bBishops = 0;
+    const wPawnFiles = [0, 0, 0, 0, 0, 0, 0, 0];
+    const bPawnFiles = [0, 0, 0, 0, 0, 0, 0, 0];
+    const wPawnMinR = [8, 8, 8, 8, 8, 8, 8, 8];
+    const bPawnMaxR = [-1, -1, -1, -1, -1, -1, -1, -1];
+    const wRooks = [];
+    const bRooks = [];
+
+    for (let i = 0; i < 64; i++) {
+      const p = sq[i];
+      if (p === 0) continue;
+      const r = i >> 3;
+      const c = i & 7;
+      if (p > 0) {
+        mgW += ENG_MG_VAL[p] + ENG_MG_PST[p][i];
+        egW += ENG_EG_VAL[p] + ENG_EG_PST[p][i];
+        phase += ENG_PHASE_INC[p];
+        if (p === 1) {
+          wPawnFiles[c] += 1;
+          if (r < wPawnMinR[c]) wPawnMinR[c] = r;
+        } else if (p === 3) {
+          wBishops += 1;
+        } else if (p === 4) {
+          wRooks.push(c);
+        }
+      } else {
+        const t = -p;
+        const mi = i ^ 56;
+        mgB += ENG_MG_VAL[t] + ENG_MG_PST[t][mi];
+        egB += ENG_EG_VAL[t] + ENG_EG_PST[t][mi];
+        phase += ENG_PHASE_INC[t];
+        if (t === 1) {
+          bPawnFiles[c] += 1;
+          if (r > bPawnMaxR[c]) bPawnMaxR[c] = r;
+        } else if (t === 3) {
+          bBishops += 1;
+        } else if (t === 4) {
+          bRooks.push(c);
+        }
+      }
+    }
+
+    // Bishop pair
+    if (wBishops >= 2) { mgW += 32; egW += 48; }
+    if (bBishops >= 2) { mgB += 32; egB += 48; }
+
+    // Pawn structure & passed pawns
+    for (let c = 0; c < 8; c++) {
+      if (wPawnFiles[c] > 1) {
+        const pen = 14 * (wPawnFiles[c] - 1);
+        mgW -= pen; egW -= pen;
+      }
+      if (bPawnFiles[c] > 1) {
+        const pen = 14 * (bPawnFiles[c] - 1);
+        mgB -= pen; egB -= pen;
+      }
+      if (wPawnFiles[c] > 0) {
+        const adj = (c > 0 ? wPawnFiles[c - 1] : 0) + (c < 7 ? wPawnFiles[c + 1] : 0);
+        if (adj === 0) { mgW -= 12; egW -= 18; }
+        // Passed pawn bonus for most advanced white pawn on file
+        const wr = wPawnMinR[c];
+        let blocked = false;
+        for (let cc = Math.max(0, c - 1); cc <= Math.min(7, c + 1); cc++) {
+          if (bPawnMaxR[cc] > wr) { blocked = true; break; }
+        }
+        if (!blocked) {
+          const rankAdv = 6 - wr; // 0..5
+          const passBonus = [0, 8, 16, 30, 52, 90, 140][rankAdv] || 0;
+          mgW += passBonus >> 1;
+          egW += passBonus;
+        }
+      }
+      if (bPawnFiles[c] > 0) {
+        const adj = (c > 0 ? bPawnFiles[c - 1] : 0) + (c < 7 ? bPawnFiles[c + 1] : 0);
+        if (adj === 0) { mgB -= 12; egB -= 18; }
+        const br = bPawnMaxR[c];
+        let blocked = false;
+        for (let cc = Math.max(0, c - 1); cc <= Math.min(7, c + 1); cc++) {
+          if (wPawnMinR[cc] < br) { blocked = true; break; }
+        }
+        if (!blocked) {
+          const rankAdv = br - 1;
+          const passBonus = [0, 8, 16, 30, 52, 90, 140][rankAdv] || 0;
+          mgB += passBonus >> 1;
+          egB += passBonus;
+        }
+      }
+    }
+
+    // Rook on open / semi-open files
+    for (let i = 0; i < wRooks.length; i++) {
+      const c = wRooks[i];
+      if (wPawnFiles[c] === 0) {
+        mgW += bPawnFiles[c] === 0 ? 22 : 12;
+        egW += bPawnFiles[c] === 0 ? 12 : 6;
+      }
+    }
+    for (let i = 0; i < bRooks.length; i++) {
+      const c = bRooks[i];
+      if (bPawnFiles[c] === 0) {
+        mgB += wPawnFiles[c] === 0 ? 22 : 12;
+        egB += wPawnFiles[c] === 0 ? 12 : 6;
+      }
+    }
+
+    // Subtle king pawn shield during middlegame
+    if (st.wk >= 56) {
+      const kc = st.wk & 7;
+      if (kc >= 5) {
+        if (sq[53] === 1) mgW += 12;
+        if (sq[54] === 1) mgW += 14;
+        if (sq[55] === 1) mgW += 10;
+      } else if (kc <= 2) {
+        if (sq[48] === 1) mgW += 10;
+        if (sq[49] === 1) mgW += 14;
+        if (sq[50] === 1) mgW += 12;
+      }
+    }
+    if (st.bk >= 0 && st.bk <= 7) {
+      const kc = st.bk & 7;
+      if (kc >= 5) {
+        if (sq[13] === -1) mgB += 12;
+        if (sq[14] === -1) mgB += 14;
+        if (sq[15] === -1) mgB += 10;
+      } else if (kc <= 2) {
+        if (sq[8] === -1) mgB += 10;
+        if (sq[9] === -1) mgB += 14;
+        if (sq[10] === -1) mgB += 12;
+      }
+    }
+
+    const mgScore = mgW - mgB;
+    const egScore = egW - egB;
+    const clampedPhase = phase > 24 ? 24 : phase;
+    const score = ((mgScore * clampedPhase) + (egScore * (24 - clampedPhase))) / 24;
+    // Slight tempo bonus for side to move
+    return (st.side === 1 ? score : -score) + 8;
+  }
+
+  function engPickBestMove(elo, legalMoves) {
+    const numMoves = legalMoves.length;
+    if (numMoves === 1) return legalMoves[0];
+
+    // 1. Opening book for 950+ Elo (first ~8 plies)
+    if (elo >= 950 && moveRecords.length <= 8 && size === 8 && !isThreePlayerMode() && !isFourPlayerMode()) {
+      const played = [];
+      let validBook = true;
+      for (const rec of moveRecords) {
+        const m = String(rec.text || "").match(/([a-h][1-8])→([a-h][1-8])/);
+        if (!m) { validBook = false; break; }
+        played.push(`${m[1]}${m[2]}`);
+      }
+      if (validBook) {
+        const key = played.join(" ");
+        const bookOpts = ENG_OPENING_BOOK[key];
+        if (bookOpts && bookOpts.length) {
+          const candidates = [];
+          for (const uci of bookOpts) {
+            const fc = uci.charCodeAt(0) - 97;
+            const fr = 8 - (uci.charCodeAt(1) - 48);
+            const tc = uci.charCodeAt(2) - 97;
+            const tr = 8 - (uci.charCodeAt(3) - 48);
+            const found = legalMoves.find(
+              (mv) => mv.from.r === fr && mv.from.c === fc && mv.to.r === tr && mv.to.c === tc
+            );
+            if (found) candidates.push(found);
+          }
+          if (candidates.length) {
+            // Higher Elo favors sharper main-line book picks
+            const pick = elo >= 1550
+              ? candidates[Math.random() < 0.7 ? 0 : Math.floor(Math.random() * candidates.length)]
+              : candidates[Math.floor(Math.random() * candidates.length)];
+            return pick;
+          }
+        }
+      }
+    }
+
+    // 2. Calibrate search depth, quiescence, time budget, and human-like noise to Elo (600–1900)
+    let maxDepth = 4;
+    let qLimit = 6;
+    let timeBudgetMs = 420;
+    let noiseCp = 0;
+    let useNullMove = true;
+
+    if (elo <= 700) {
+      maxDepth = 1; qLimit = 0; timeBudgetMs = 80; noiseCp = 210; useNullMove = false;
+    } else if (elo <= 850) {
+      maxDepth = 2; qLimit = 1; timeBudgetMs = 110; noiseCp = 130; useNullMove = false;
+    } else if (elo <= 1000) {
+      maxDepth = 2; qLimit = 2; timeBudgetMs = 140; noiseCp = 75; useNullMove = false;
+    } else if (elo <= 1150) {
+      maxDepth = 2; qLimit = 3; timeBudgetMs = 160; noiseCp = 42; useNullMove = false;
+    } else if (elo <= 1300) {
+      maxDepth = 3; qLimit = 4; timeBudgetMs = 220; noiseCp = 24; useNullMove = false;
+    } else if (elo <= 1450) {
+      maxDepth = 3; qLimit = 5; timeBudgetMs = 280; noiseCp = 12; useNullMove = true;
+    } else if (elo <= 1600) {
+      maxDepth = 4; qLimit = 5; timeBudgetMs = 380; noiseCp = 5; useNullMove = true;
+    } else if (elo <= 1750) {
+      maxDepth = 4; qLimit = 6; timeBudgetMs = 520; noiseCp = 0; useNullMove = true;
+    } else {
+      maxDepth = 5; qLimit = 6; timeBudgetMs = 760; noiseCp = 0; useNullMove = true;
+    }
+
+    const st = engCreateState(board, botSide, castlingRights, enPassantTarget);
+
+    // Count non-pawn pieces so simplified endgames search deeper automatically!
+    let pieceCount = 0;
+    for (let i = 0; i < 64; i++) {
+      const a = Math.abs(st.sq[i]);
+      if (a >= 2 && a <= 5) pieceCount += 1;
+    }
+    if (elo >= 1450 && pieceCount <= 6) maxDepth += 1;
+    if (elo >= 1650 && pieceCount <= 4) maxDepth += 1;
+
+    // Clear TT occasionally between games
+    engTTFlag.fill(0);
+
+    const MAX_PLY = 24;
+    const moveLists = Array.from({ length: MAX_PLY }, () => new Int32Array(256));
+    const scoreLists = Array.from({ length: MAX_PLY }, () => new Int32Array(256));
+    const killer1 = new Int32Array(MAX_PLY);
+    const killer2 = new Int32Array(MAX_PLY);
+
+    let nodes = 0;
+    let aborted = false;
+    const deadline = (typeof performance !== "undefined" ? performance.now() : Date.now()) + timeBudgetMs;
+    const nowMs = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
+
+    const orderMoves = (moves, scores, count, ply, ttMove) => {
+      const sq = st.sq;
+      for (let i = 0; i < count; i++) {
+        const mv = moves[i];
+        if (mv === ttMove) {
+          scores[i] = 1000000;
+          continue;
+        }
+        const from = mv & 63;
+        const to = (mv >> 6) & 63;
+        const flag = (mv >> 12) & 15;
+        const promo = (mv >> 16) & 7;
+        let s = 0;
+        if (flag === 3) {
+          s = 90000 + promo * 1000;
+        } else if (flag === 1) {
+          s = 50900;
+        } else {
+          const cap = sq[to];
+          if (cap !== 0) {
+            const victim = cap > 0 ? cap : -cap;
+            const att = sq[from] > 0 ? sq[from] : -sq[from];
+            s = 50000 + ENG_MVV_VAL[victim] * 10 - ENG_MVV_VAL[att];
+          } else if (mv === killer1[ply]) {
+            s = 40000;
+          } else if (mv === killer2[ply]) {
+            s = 39000;
+          } else if (flag === 2) {
+            s = 3500;
+          } else {
+            // Mild center bias for quiet moves
+            const tr = to >> 3;
+            const tc = to & 7;
+            const dist = Math.abs(tr - 3.5) + Math.abs(tc - 3.5);
+            s = 100 - Math.round(dist * 10);
+          }
+        }
+        scores[i] = s;
+      }
+    };
+
+    const pickNextMove = (moves, scores, count, start) => {
+      let bestIdx = start;
+      let bestScore = scores[start];
+      for (let i = start + 1; i < count; i++) {
+        if (scores[i] > bestScore) {
+          bestScore = scores[i];
+          bestIdx = i;
+        }
+      }
+      if (bestIdx !== start) {
+        const tm = moves[start]; moves[start] = moves[bestIdx]; moves[bestIdx] = tm;
+        const ts = scores[start]; scores[start] = scores[bestIdx]; scores[bestIdx] = ts;
+      }
+      return moves[start];
+    };
+
+    const qsearch = (alpha, beta, ply, qLeft) => {
+      nodes += 1;
+      if ((nodes & 2047) === 0 && nowMs() >= deadline) {
+        aborted = true;
+        return 0;
+      }
+      const inCheck = engInCheck(st, st.side);
+      if (!inCheck) {
+        const standPat = engEvaluate(st);
+        if (standPat >= beta) return beta;
+        if (standPat > alpha) alpha = standPat;
+        if (qLeft <= 0 || ply >= MAX_PLY - 1) return standPat;
+        // Delta pruning guard (skip when promoting or very close)
+        if (standPat + 1100 < alpha) return alpha;
+      } else if (ply >= MAX_PLY - 1) {
+        return engEvaluate(st);
+      }
+
+      const moves = moveLists[ply];
+      const scores = scoreLists[ply];
+      const count = engGenMoves(st, moves, !inCheck);
+      orderMoves(moves, scores, count, ply, 0);
+
+      let legalCount = 0;
+      for (let i = 0; i < count; i++) {
+        const mv = pickNextMove(moves, scores, count, i);
+        const undo = engMakeMove(st, mv);
+        if (engInCheck(st, -st.side)) {
+          engUnmakeMove(st, undo);
+          continue;
+        }
+        legalCount += 1;
+        const sc = -qsearch(-beta, -alpha, ply + 1, qLeft - 1);
+        engUnmakeMove(st, undo);
+        if (aborted) return 0;
+        if (sc >= beta) return beta;
+        if (sc > alpha) alpha = sc;
+      }
+      if (inCheck && legalCount === 0) return -ENG_MATE + ply;
+      return alpha;
+    };
+
+    const negamax = (depth, alpha, beta, ply, allowNull, extLeft) => {
+      nodes += 1;
+      if ((nodes & 2047) === 0 && nowMs() >= deadline) {
+        aborted = true;
+        return 0;
+      }
+
+      const inCheck = engInCheck(st, st.side);
+      if (inCheck && extLeft > 0 && ply < MAX_PLY - 2) {
+        depth += 1;
+        extLeft -= 1;
+      }
+
+      if (depth <= 0 || ply >= MAX_PLY - 1) {
+        return qLimit > 0 ? qsearch(alpha, beta, ply, qLimit) : engEvaluate(st);
+      }
+
+      const origAlpha = alpha;
+      const ttIdx = ((st.h1 ^ (st.h2 >>> 1)) & ENG_TT_MASK);
+      let ttMove = 0;
+      if (engTTFlag[ttIdx] !== 0 && engTTK1[ttIdx] === st.h1 && engTTK2[ttIdx] === st.h2) {
+        ttMove = engTTMove[ttIdx];
+        if (engTTDepth[ttIdx] >= depth && ply > 0) {
+          let ttSc = engTTScore[ttIdx];
+          if (ttSc > ENG_MATE - 100) ttSc -= ply;
+          else if (ttSc < -ENG_MATE + 100) ttSc += ply;
+          const flag = engTTFlag[ttIdx];
+          if (flag === 1) return ttSc;
+          if (flag === 2 && ttSc > alpha) alpha = ttSc;
+          else if (flag === 3 && ttSc < beta) beta = ttSc;
+          if (alpha >= beta) return ttSc;
+        }
+      }
+
+      // Null-move pruning (safe guard: non-pawn material on board & not in check)
+      if (useNullMove && allowNull && !inCheck && depth >= 3 && ply > 0 && pieceCount >= 6) {
+        const z = st.z;
+        const prevEp = st.ep;
+        const prevH1 = st.h1;
+        const prevH2 = st.h2;
+        st.h1 = (st.h1 ^ z.e1[prevEp < 0 ? 64 : prevEp] ^ z.e1[64] ^ z.s1) | 0;
+        st.h2 = (st.h2 ^ z.e2[prevEp < 0 ? 64 : prevEp] ^ z.e2[64] ^ z.s2) | 0;
+        st.ep = -1;
+        st.side = -st.side;
+        const nmScore = -negamax(depth - 3, -beta, -beta + 1, ply + 1, false, extLeft);
+        st.side = -st.side;
+        st.ep = prevEp;
+        st.h1 = prevH1;
+        st.h2 = prevH2;
+        if (aborted) return 0;
+        if (nmScore >= beta && nmScore < ENG_MATE - 100) return beta;
+      }
+
+      const moves = moveLists[ply];
+      const scores = scoreLists[ply];
+      const count = engGenMoves(st, moves, false);
+      orderMoves(moves, scores, count, ply, ttMove);
+
+      let legalCount = 0;
+      let bestScore = -Infinity;
+      let bestMove = 0;
+
+      for (let i = 0; i < count; i++) {
+        const mv = pickNextMove(moves, scores, count, i);
+        const isQuiet = ((mv >> 12) & 15) === 0 && st.sq[(mv >> 6) & 63] === 0;
+        const undo = engMakeMove(st, mv);
+        if (engInCheck(st, -st.side)) {
+          engUnmakeMove(st, undo);
+          continue;
+        }
+        legalCount += 1;
+
+        let sc;
+        if (legalCount === 1) {
+          sc = -negamax(depth - 1, -beta, -alpha, ply + 1, true, extLeft);
+        } else {
+          // Late move reduction for quiet non-checking moves deep in list
+          let red = 0;
+          if (depth >= 3 && legalCount >= 6 && isQuiet && !inCheck && !engInCheck(st, st.side)) {
+            red = 1;
+          }
+          sc = -negamax(depth - 1 - red, -alpha - 1, -alpha, ply + 1, true, extLeft);
+          if (!aborted && sc > alpha && (red > 0 || sc < beta)) {
+            sc = -negamax(depth - 1, -beta, -alpha, ply + 1, true, extLeft);
+          }
+        }
+
+        engUnmakeMove(st, undo);
+        if (aborted) return 0;
+
+        if (sc > bestScore) {
+          bestScore = sc;
+          bestMove = mv;
+          if (sc > alpha) {
+            alpha = sc;
+            if (alpha >= beta) {
+              if (isQuiet) {
+                killer2[ply] = killer1[ply];
+                killer1[ply] = mv;
+              }
+              break;
+            }
+          }
+        }
+      }
+
+      if (legalCount === 0) {
+        return inCheck ? -ENG_MATE + ply : 0;
+      }
+
+      // Store in transposition table
+      let storeSc = bestScore;
+      if (storeSc > ENG_MATE - 100) storeSc += ply;
+      else if (storeSc < -ENG_MATE + 100) storeSc -= ply;
+      engTTK1[ttIdx] = st.h1;
+      engTTK2[ttIdx] = st.h2;
+      engTTScore[ttIdx] = storeSc | 0;
+      engTTMove[ttIdx] = bestMove;
+      engTTDepth[ttIdx] = depth;
+      engTTFlag[ttIdx] = bestScore <= origAlpha ? 3 : bestScore >= beta ? 2 : 1;
+
+      return bestScore;
+    };
+
+    // Root iterative deepening
+    const rootMoves = moveLists[0];
+    const rootScores = scoreLists[0];
+    const rawRootCount = engGenMoves(st, rootMoves, false);
+    const legalRoot = [];
+    for (let i = 0; i < rawRootCount; i++) {
+      const mv = rootMoves[i];
+      const undo = engMakeMove(st, mv);
+      const ok = !engInCheck(st, -st.side);
+      engUnmakeMove(st, undo);
+      if (ok) legalRoot.push(mv);
+    }
+    if (!legalRoot.length) return legalMoves[0];
+
+    let bestRootMove = legalRoot[0];
+    let lastScoredMoves = legalRoot.map((mv) => ({ mv, sc: 0 }));
+
+    for (let d = 1; d <= maxDepth; d++) {
+      aborted = false;
+      const scored = [];
+      const orderArr = new Int32Array(legalRoot.length);
+      const ordSc = new Int32Array(legalRoot.length);
+      for (let i = 0; i < legalRoot.length; i++) orderArr[i] = legalRoot[i];
+      orderMoves(orderArr, ordSc, legalRoot.length, 0, bestRootMove);
+
+      let alpha = -Infinity;
+      const beta = Infinity;
+      let iterBest = orderArr[0];
+      let iterBestSc = -Infinity;
+
+      for (let i = 0; i < legalRoot.length; i++) {
+        const mv = pickNextMove(orderArr, ordSc, legalRoot.length, i);
+        const undo = engMakeMove(st, mv);
+        const sc = -negamax(d - 1, -beta, -alpha, 1, true, 2);
+        engUnmakeMove(st, undo);
+        if (aborted) break;
+
+        scored.push({ mv, sc });
+        if (sc > iterBestSc) {
+          iterBestSc = sc;
+          iterBest = mv;
+          if (sc > alpha) alpha = sc;
+        }
+      }
+
+      if (!aborted && scored.length === legalRoot.length) {
+        bestRootMove = iterBest;
+        lastScoredMoves = scored;
+        // Stop early on forced mate found!
+        if (iterBestSc > ENG_MATE - 20) break;
+      } else {
+        break;
+      }
+      if (nowMs() >= deadline) break;
+    }
+
+    // Apply calibrated noise ONLY for lower Elo tiers (1600+ plays pure engine!)
+    let chosenCode = bestRootMove;
+    if (noiseCp > 0 && lastScoredMoves.length > 1) {
+      let bestSc = -Infinity;
+      for (const item of lastScoredMoves) {
+        if (item.sc > bestSc) bestSc = item.sc;
+      }
+      let bestNoisy = -Infinity;
+      for (const item of lastScoredMoves) {
+        // Don't randomly throw away forced checkmates even at medium Elo
+        if (bestSc > ENG_MATE - 50 && item.sc < ENG_MATE - 50 && elo >= 1000) continue;
+        const noisy = item.sc + (Math.random() * 2 - 1) * noiseCp;
+        if (noisy > bestNoisy) {
+          bestNoisy = noisy;
+          chosenCode = item.mv;
+        }
+      }
+    }
+
+    const fr = (chosenCode & 63) >> 3;
+    const fc = chosenCode & 7;
+    const tr = ((chosenCode >> 6) & 63) >> 3;
+    const tc = (chosenCode >> 6) & 7;
+    const flag = (chosenCode >> 12) & 15;
+    const promoIdx = (chosenCode >> 16) & 7;
+    const promoMap = { 2: "n", 3: "b", 4: "r", 5: "q" };
+    const promoStr = flag === 3 ? (promoMap[promoIdx] || "q") : "q";
+
+    const matched = legalMoves.find(
+      (mv) => mv.from.r === fr && mv.from.c === fc && mv.to.r === tr && mv.to.c === tc
+    );
+    if (matched) return { move: matched, promo: promoStr };
+    return { move: legalMoves[0], promo: "q" };
   }
 
   function makeBotMove() {
@@ -4272,27 +6227,11 @@
     const moves = getAllLegalMovesForSide(botSide);
     if (!moves.length) return;
 
-    const elo = eloSlider ? Number(eloSlider.value) : 1200;
-    const randomness = Math.max(0.08, Math.min(0.85, (1900 - elo) / 1400));
-
-    let chosen = moves[Math.floor(Math.random() * moves.length)];
-    if (Math.random() > randomness) {
-      let bestScore = -Infinity;
-      for (const mv of moves) {
-        let score = Math.random() * 0.4;
-        if (mv.capture || mv.enPassant) score += (PIECE_VALUES[mv.capture?.type || "p"] || 1) * 10;
-        if (mv.promotion) score += 8;
-        if (mv.castle) score += 3;
-        const sim = simulateBoardMove(board, mv, "q", enPassantTarget);
-        if (isKingInCheck(sim, playerSide)) score += 2.5;
-        if (score > bestScore) {
-          bestScore = score;
-          chosen = mv;
-        }
-      }
-    }
-
-    applyMove(chosen, "q", false);
+    const elo = getActiveElo();
+    const res = engPickBestMove(elo, moves);
+    const chosenMove = res && res.move ? res.move : res;
+    const chosenPromo = (res && res.promo) || "q";
+    applyMove(chosenMove, chosenPromo, false);
   }
 
   function shouldPromptPromotion4p(move) {
@@ -4304,38 +6243,369 @@
     pendingPromotion = move;
     if (!hasDom || !promoModal || !promoChoices) {
       if (move) {
+        pendingPromotion = null;
         if (isThreePlayerMode()) applyMove3p(move, "q", false);
         else applyMove(move, "q", false);
       }
       return;
     }
+    const PROMO_LABELS = { q: "Queen", r: "Rook", b: "Bishop", n: "Knight" };
+    const colorClass = isThreePlayerMode()
+      ? `p-${turn}`
+      : getPieceColorClass(turn);
     promoChoices.innerHTML = "";
     for (const pType of ["q", "r", "b", "n"]) {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "promo-btn";
-      btn.textContent = PIECE_GLYPHS[pType];
-      btn.title = pType.toUpperCase();
+      btn.title = PROMO_LABELS[pType];
+      btn.setAttribute("aria-label", `Promote to ${PROMO_LABELS[pType]}`);
+
+      const glyph = document.createElement("span");
+      glyph.className = `promo-glyph ${colorClass}`;
+      if (isCustomSvgPieceStyle()) {
+        const pal = isThreePlayerMode()
+          ? { fill: getSectorPalette3p(turn).pieceFill, stroke: getSectorPalette3p(turn).pieceStroke }
+          : getPiecePalette2p4p(turn);
+        glyph.innerHTML = buildCustomPieceSvgHtml(pType, currentPieceStyle, pal.fill, pal.stroke, 3.6);
+      } else {
+        glyph.textContent = getPieceGlyphForStyle(pType);
+      }
+
+      const lbl = document.createElement("span");
+      lbl.className = "promo-label";
+      lbl.textContent = PROMO_LABELS[pType];
+
+      btn.appendChild(glyph);
+      btn.appendChild(lbl);
       btn.addEventListener("click", () => {
         const mv = pendingPromotion;
-        if (!mv) return;
         pendingPromotion = null;
-        const prevTimer = modalCloseTimers.get(promoModal);
-        if (prevTimer) {
-          clearTimeout(prevTimer);
-          modalCloseTimers.delete(promoModal);
+        closeModalSheet(promoModal);
+        if (mv) {
+          if (isThreePlayerMode()) applyMove3p(mv, pType, false);
+          else applyMove(mv, pType, false);
         }
-        promoModal.classList.remove("is-open");
-        promoModal.hidden = true;
-        if (isThreePlayerMode()) applyMove3p(mv, pType, false);
-        else applyMove(mv, pType, false);
       });
       promoChoices.appendChild(btn);
     }
     openModalSheet(promoModal);
   }
 
+  function cancelActiveDrag(shouldRerender = false) {
+    if (!dragState) return;
+    const ds = dragState;
+    dragState = null;
+
+    if (typeof window !== "undefined") {
+      window.removeEventListener("pointermove", onWindowPointerMove);
+      window.removeEventListener("pointerup", onWindowPointerUp);
+      window.removeEventListener("pointercancel", onWindowPointerUp);
+      window.removeEventListener("blur", onWindowDragBlur);
+    }
+
+    if (ds.ghostEl && ds.ghostEl.parentNode) {
+      ds.ghostEl.parentNode.removeChild(ds.ghostEl);
+    }
+    if (ds.originEl) {
+      ds.originEl.classList.remove("is-drag-origin");
+    }
+    if (ds.hoverEl) {
+      ds.hoverEl.classList.remove("drag-over");
+    }
+    if (ds.tempDots && ds.tempDots.length) {
+      for (const dot of ds.tempDots) {
+        if (dot && dot.parentNode) dot.parentNode.removeChild(dot);
+      }
+    }
+    if (hasDom && document.body) {
+      document.body.classList.remove("is-dragging-piece");
+    }
+    if (shouldRerender && hasDom) {
+      render();
+    }
+  }
+
+  function onWindowDragBlur() {
+    cancelActiveDrag(true);
+  }
+
+  function canDrag2p4p(r, c) {
+    if (gameOver || Boolean(pendingPromotion) || isThreePlayerMode()) return false;
+    if (!inBounds(r, c)) return false;
+    if (mode === "1vbot" && turn !== playerSide) return false;
+    if (isWifiMode() && mySeat && turn !== mySeat) return false;
+    if (size === 14 && eliminated4p[turn] && !autoKing4p[turn]) return false;
+    const p = board[r][c];
+    if (!p || p.color !== turn) return false;
+    if (size === 14 && !isPieceActive4p(p)) return false;
+    return true;
+  }
+
+  function canDrag3p(sector, row, col) {
+    if (gameOver || Boolean(pendingPromotion) || !isThreePlayerMode()) return false;
+    if (!isValid3pCoord(sector, row, col)) return false;
+    if (eliminated3p[turn]) return false;
+    if (isWifiMode() && mySeat && turn !== mySeat) return false;
+    const p = sectorBoard.get(square3pKey(sector, row, col));
+    return Boolean(p && !p.neutral && p.color === turn);
+  }
+
+  function positionDragGhost(ghostEl, clientX, clientY, boxSize) {
+    const half = boxSize / 2;
+    ghostEl.style.transform = `translate3d(${(clientX - half).toFixed(1)}px, ${(clientY - half).toFixed(1)}px, 0) scale(1.16)`;
+  }
+
+  function createDragGhost(ds) {
+    const ghost = document.createElement("div");
+    ghost.className = "drag-piece-ghost";
+    const boxSize = Math.max(36, Math.round(ds.sqPx));
+    ghost.style.width = `${boxSize}px`;
+    ghost.style.height = `${boxSize}px`;
+
+    if (ds.is3p) {
+      const pPal = getSectorPalette3p(ds.piece.color);
+      if (isCustomSvgPieceStyle()) {
+        ghost.classList.add("is-3p-svg");
+        ghost.innerHTML = buildCustomPieceSvgHtml(
+          ds.piece.type,
+          currentPieceStyle,
+          pPal.pieceFill,
+          pPal.pieceStroke,
+          4.2
+        );
+      } else {
+        ghost.classList.add("is-3p-glyph");
+        ghost.style.color = pPal.pieceFill;
+        ghost.style.webkitTextStroke = `0.9px ${pPal.pieceStroke}`;
+        ghost.style.paintOrder = "stroke fill";
+        ghost.style.fontSize = `${Math.round(boxSize * 0.86)}px`;
+        ghost.textContent = getPieceGlyphForStyle(ds.piece.type);
+      }
+    } else {
+      const span = document.createElement("span");
+      span.className = `piece ${getPieceColorClass(ds.piece.color)}`;
+      span.style.transform = `rotate(${ds.rotDeg}deg)`;
+      span.style.lineHeight = "1";
+      if (isCustomSvgPieceStyle()) {
+        const pal = getPiecePalette2p4p(ds.piece.color);
+        span.innerHTML = buildCustomPieceSvgHtml(
+          ds.piece.type,
+          currentPieceStyle,
+          pal.fill,
+          pal.stroke,
+          3.8
+        );
+      } else {
+        span.style.fontSize = `${Math.round(boxSize * 0.78)}px`;
+        span.textContent = getPieceGlyphForStyle(ds.piece.type);
+      }
+      ghost.appendChild(span);
+    }
+
+    document.body.appendChild(ghost);
+    ds.ghostSize = boxSize;
+    return ghost;
+  }
+
+  function activateDrag(ds, clientX, clientY) {
+    ds.active = true;
+    getAudioContext();
+    selected = ds.is3p
+      ? { sector: ds.from.sector, row: ds.from.row, col: ds.from.col }
+      : { r: ds.from.r, c: ds.from.c };
+    legalMovesForSelected = ds.legalMoves;
+
+    if (document.body) {
+      document.body.classList.add("is-dragging-piece");
+    }
+
+    if (ds.is3p && boardEl) {
+      const key = square3pKey(ds.from.sector, ds.from.row, ds.from.col);
+      const originSq = boardEl.querySelector(`polygon[data-sq-3p="${key}"]`);
+      if (originSq) originSq.classList.add("selected");
+      const originPieceG = boardEl.querySelector(`g[data-piece-3p="${key}"]`);
+      ds.originEl = originPieceG || null;
+      if (ds.originEl) ds.originEl.classList.add("is-drag-origin");
+
+      const svg = boardEl.querySelector("svg");
+      const ns = "http://www.w3.org/2000/svg";
+      ds.tempDots = [];
+      if (svg) {
+        const layer = svg.querySelector("g") || svg;
+        for (const m of ds.legalMoves) {
+          const mp = mapCellToKite(m.to.sector, m.to.row, m.to.col);
+          const q = getKiteQuad(mp.kiteIdx, mp.uIdx, mp.vIdx, HEX_OUTER_RADIUS);
+          const targetPiece = sectorBoard.get(square3pKey(m.to.sector, m.to.row, m.to.col));
+          const el = document.createElementNS(ns, "circle");
+          el.setAttribute("cx", q.cx.toFixed(2));
+          el.setAttribute("cy", q.cy.toFixed(2));
+          if (targetPiece && (targetPiece.neutral || targetPiece.color !== turn)) {
+            el.setAttribute("r", "9");
+            el.setAttribute("fill", "none");
+            el.setAttribute("stroke", "#b91c1c");
+            el.setAttribute("stroke-width", "2.5");
+          } else {
+            el.setAttribute("r", "5.2");
+            el.setAttribute("fill", "#1f2937");
+            el.setAttribute("fill-opacity", "0.78");
+          }
+          el.style.pointerEvents = "none";
+          layer.appendChild(el);
+          ds.tempDots.push(el);
+        }
+      }
+    } else if (boardEl) {
+      const originSq = boardEl.querySelector(`.sq[data-r="${ds.from.r}"][data-c="${ds.from.c}"]`);
+      ds.originEl = originSq || null;
+      if (ds.originEl) {
+        ds.originEl.classList.add("selected", "is-drag-origin");
+      }
+      for (const m of ds.legalMoves) {
+        const destSq = boardEl.querySelector(`.sq[data-r="${m.to.r}"][data-c="${m.to.c}"]`);
+        if (destSq) destSq.classList.add("legal-dot");
+      }
+    }
+
+    ds.ghostEl = createDragGhost(ds);
+    positionDragGhost(ds.ghostEl, clientX, clientY, ds.ghostSize);
+  }
+
+  function findDropSquare(clientX, clientY, is3p) {
+    if (typeof document === "undefined" || !document.elementFromPoint) return null;
+    const hit = document.elementFromPoint(clientX, clientY);
+    if (!hit) return null;
+    if (is3p) {
+      const poly = hit.closest ? hit.closest("polygon[data-sq-3p]") : null;
+      if (!poly) return null;
+      const key = poly.getAttribute("data-sq-3p");
+      const m = key && key.match(/^([a-z]+):(\d+),(\d+)$/);
+      if (!m) return null;
+      return { el: poly, sector: m[1], row: Number(m[2]), col: Number(m[3]) };
+    }
+    const sq = hit.closest ? hit.closest(".sq[data-r][data-c]") : null;
+    if (!sq) return null;
+    return { el: sq, r: Number(sq.getAttribute("data-r")), c: Number(sq.getAttribute("data-c")) };
+  }
+
+  function onWindowPointerMove(ev) {
+    if (!dragState || ev.pointerId !== dragState.pointerId) return;
+    const ds = dragState;
+    if (!ds.active) {
+      if (Math.hypot(ev.clientX - ds.startX, ev.clientY - ds.startY) < 5) return;
+      activateDrag(ds, ev.clientX, ev.clientY);
+    }
+    ev.preventDefault();
+    if (ds.ghostEl) {
+      positionDragGhost(ds.ghostEl, ev.clientX, ev.clientY, ds.ghostSize);
+    }
+    const target = findDropSquare(ev.clientX, ev.clientY, ds.is3p);
+    const isLegalHover = Boolean(
+      target &&
+        (ds.is3p
+          ? ds.legalMoves.some(
+              (m) =>
+                m.to.sector === target.sector &&
+                m.to.row === target.row &&
+                m.to.col === target.col
+            )
+          : ds.legalMoves.some((m) => m.to.r === target.r && m.to.c === target.c))
+    );
+    const nextHover = isLegalHover ? target.el : null;
+    if (ds.hoverEl !== nextHover) {
+      if (ds.hoverEl) ds.hoverEl.classList.remove("drag-over");
+      ds.hoverEl = nextHover;
+      if (ds.hoverEl) ds.hoverEl.classList.add("drag-over");
+    }
+  }
+
+  function onWindowPointerUp(ev) {
+    if (!dragState || ev.pointerId !== dragState.pointerId) return;
+    const ds = dragState;
+    if (!ds.active) {
+      cancelActiveDrag(false);
+      return;
+    }
+
+    suppressClickUntil = Date.now() + 260;
+    const target = ev.type === "pointerup" ? findDropSquare(ev.clientX, ev.clientY, ds.is3p) : null;
+    cancelActiveDrag(false);
+
+    if (target) {
+      if (ds.is3p) {
+        const matched = ds.legalMoves.find(
+          (m) =>
+            m.to.sector === target.sector &&
+            m.to.row === target.row &&
+            m.to.col === target.col
+        );
+        if (matched) {
+          skipNextMoveAnim = true;
+          if (matched.promotion) {
+            openPromotionModal(matched);
+          } else {
+            applyMove3p(matched, "q", false);
+          }
+          return;
+        }
+        const sameSq =
+          target.sector === ds.from.sector &&
+          target.row === ds.from.row &&
+          target.col === ds.from.col;
+        if (!sameSq) playSound("invalid");
+      } else {
+        const matched = ds.legalMoves.find(
+          (m) => m.to.r === target.r && m.to.c === target.c
+        );
+        if (matched) {
+          skipNextMoveAnim = true;
+          if (size === 8 && matched.promotion) {
+            openPromotionModal(matched);
+          } else if (size === 14 && shouldPromptPromotion4p(matched)) {
+            openPromotionModal(matched);
+          } else {
+            applyMove(matched, "q", false);
+          }
+          return;
+        }
+        const sameSq = target.r === ds.from.r && target.c === ds.from.c;
+        if (!sameSq) playSound("invalid");
+      }
+    }
+
+    render();
+  }
+
+  function startPotentialDrag(ev, opts) {
+    if (!hasDom || dragState) return;
+    if (ev.pointerType === "mouse" && ev.button !== 0) return;
+
+    dragState = {
+      pointerId: ev.pointerId,
+      is3p: opts.is3p,
+      from: opts.from,
+      piece: opts.piece,
+      legalMoves: opts.legalMoves,
+      sqPx: opts.sqPx,
+      rotDeg: opts.rotDeg || 0,
+      startX: ev.clientX,
+      startY: ev.clientY,
+      active: false,
+      ghostEl: null,
+      ghostSize: 44,
+      originEl: null,
+      hoverEl: null,
+      tempDots: null,
+    };
+
+    window.addEventListener("pointermove", onWindowPointerMove, { passive: false });
+    window.addEventListener("pointerup", onWindowPointerUp);
+    window.addEventListener("pointercancel", onWindowPointerUp);
+    window.addEventListener("blur", onWindowDragBlur);
+  }
+
   function onSquare3pClick(sector, row, col) {
+    if (Date.now() < suppressClickUntil) return;
     getAudioContext();
     if (gameOver || Boolean(pendingPromotion) || !isThreePlayerMode()) return;
     if (!isValid3pCoord(sector, row, col)) return;
@@ -4381,6 +6651,7 @@
   }
 
   function onSquareClick(r, c) {
+    if (Date.now() < suppressClickUntil) return;
     if (isThreePlayerMode()) return;
     getAudioContext();
     if (gameOver || Boolean(pendingPromotion)) return;
@@ -4390,12 +6661,11 @@
     if (size === 14 && eliminated4p[turn] && !autoKing4p[turn]) return;
 
     const clickedPiece = board[r][c];
-    if (size === 14 && clickedPiece && !isPieceActive4p(clickedPiece)) return;
 
     if (selected) {
       const matched = legalMovesForSelected.find((m) => m.to.r === r && m.to.c === c);
       if (matched) {
-        if (size === 8 && matched.promotion && mode !== "1vbot") {
+        if (size === 8 && matched.promotion) {
           openPromotionModal(matched);
         } else if (size === 14 && shouldPromptPromotion4p(matched)) {
           openPromotionModal(matched);
@@ -4449,7 +6719,14 @@
       statusText.textContent = customText;
       return;
     }
-    if (isThreePlayerMode() || isFourPlayerMode()) {
+    if (isWifiMode() && !gameOver && disconnectGrace.size > 0) {
+      statusText.textContent = getDisconnectCountdownText();
+      return;
+    }
+    if (isWifiMode() && ws && ws.readyState === WebSocket.OPEN && mySeat && !gameOver) {
+      const turnHint = turn === mySeat ? "Your turn" : "Waiting";
+      statusText.textContent = `${getDisplaySideName(turn)} to move · ${turnHint}`;
+    } else if (isThreePlayerMode() || isFourPlayerMode()) {
       statusText.textContent = `${getDisplaySideName(turn)} to move`;
     } else {
       statusText.textContent = `${getDisplaySideName(turn)} to move`;
@@ -4513,6 +6790,9 @@
       }
     }
     const claimInfo = canClaimVictory4pFfa(isWifiMode() && mySeat ? mySeat : null);
+    if (claimWinBtn) {
+      claimWinBtn.hidden = !claimInfo.eligible;
+    }
     if (dockClaimBtn) {
       dockClaimBtn.hidden = !claimInfo.eligible;
     }
@@ -4554,7 +6834,6 @@
       lastMove: lastMove ? JSON.parse(JSON.stringify(lastMove)) : null,
       moveHistory: [...moveHistory],
       moveRecords: moveRecords.map((r) => ({ ...r })),
-      statusMessage: statusText ? statusText.textContent : "",
       gameOver,
       winnerSide,
       clocks: { ...clocks },
@@ -4602,7 +6881,6 @@
     lastMove = snap.lastMove ? JSON.parse(JSON.stringify(snap.lastMove)) : null;
     moveHistory = [...snap.moveHistory];
     moveRecords = snap.moveRecords.map((r) => ({ ...r }));
-    restoredStatusMessage = typeof snap.statusMessage === "string" ? snap.statusMessage : "";
     gameOver = snap.gameOver;
     winnerSide = snap.winnerSide;
     clocks = { ...snap.clocks };
@@ -4619,6 +6897,8 @@
   }
 
   function finishHistoryStepTransition() {
+    cancelActiveDrag(false);
+    pendingMoveAnim = null;
     selected = null;
     legalMovesForSelected = [];
 
@@ -4628,7 +6908,6 @@
         standingsBanner.textContent = lastEndSummary;
         standingsBanner.hidden = false;
       }
-      updateStatus(restoredStatusMessage || lastEndSummary || "Game Over");
     } else {
       hideGameOverPopup();
       if (standingsBanner) standingsBanner.hidden = true;
@@ -4638,22 +6917,15 @@
           clockIntervalId = setInterval(stepClocks, 100);
         }
       }
-      const inCheck = isThreePlayerMode()
-        ? isKingInCheck3p(sectorBoard, turn)
-        : isKingInCheck(board, turn);
-      updateStatus(inCheck ? `${getDisplaySideName(turn)} is in check` : undefined);
     }
 
+    updateStatus();
     renderHistory();
     renderScores4p();
     renderScores3p();
     paintClocks();
     render();
     playSound("move");
-
-    if (!gameOver && mode === "1vbot" && turn === botSide) {
-      botTimer = setTimeout(makeBotMove, 260);
-    }
   }
 
   function undoLastMove() {
@@ -4780,13 +7052,33 @@
     const total = moveRecords.length;
     for (let i = 0; i < total; i++) {
       const rec = moveRecords[i];
+      const sideKey = rec.side === "b" && size === 14 ? "b4" : rec.side || "w";
+      const sideLabel = getDisplaySideName(sideKey);
+      const rawGlyph = PIECE_GLYPHS[rec.pieceType] || "";
+      const shortStr = String(rec.shortText || "");
+      const hasLeadingGlyph = Boolean(rawGlyph && shortStr.startsWith(rawGlyph));
+      const moveLabel = hasLeadingGlyph ? shortStr.slice(rawGlyph.length) : shortStr;
+
       const chip = document.createElement("span");
-      chip.className = i === total - 1 ? "mobile-move-chip is-latest" : "mobile-move-chip";
+      chip.className = `mobile-move-chip side-${sideKey}${i === total - 1 ? " is-latest" : ""}`;
+      chip.setAttribute("aria-label", `${i + 1}. ${sideLabel} ${moveLabel}`);
+
       const num = document.createElement("span");
       num.className = "mobile-move-num";
       num.textContent = `${i + 1}.`;
       chip.appendChild(num);
-      chip.appendChild(document.createTextNode(rec.shortText));
+
+      if (rawGlyph) {
+        const pieceBadge = document.createElement("span");
+        pieceBadge.className = `mobile-move-piece side-${sideKey}`;
+        pieceBadge.setAttribute("title", sideLabel);
+        // Append U+FE0E text presentation selector so mobile OSes respect CSS color
+        // instead of substituting a fixed-color emoji glyph.
+        pieceBadge.textContent = `${rawGlyph}\uFE0E`;
+        chip.appendChild(pieceBadge);
+      }
+
+      chip.appendChild(document.createTextNode(moveLabel));
       mobileHistoryStrip.appendChild(chip);
     }
     mobileHistoryStrip.scrollLeft = mobileHistoryStrip.scrollWidth;
@@ -4889,7 +7181,6 @@
     customTimePanel.hidden = mSel.value === "1vbot" || tSel.value !== "custom";
     const customGrid = document.createElement("div");
     customGrid.className = "form-grid";
-
     const customMinsInp = document.createElement("input");
     customMinsInp.type = "number";
     customMinsInp.min = "1";
@@ -4898,7 +7189,6 @@
     customMinsInp.inputMode = "numeric";
     customMinsInp.value = String(customTimeConfig.minutes);
     customGrid.appendChild(makeRow("Minutes per side", customMinsInp));
-
     const customIncInp = document.createElement("input");
     customIncInp.type = "number";
     customIncInp.min = "0";
@@ -4907,7 +7197,6 @@
     customIncInp.inputMode = "numeric";
     customIncInp.value = String(customTimeConfig.incSec);
     customGrid.appendChild(makeRow("Increment (seconds)", customIncInp));
-
     customTimePanel.appendChild(customGrid);
     optionsModalBody.appendChild(customTimePanel);
 
@@ -4921,106 +7210,18 @@
     for (const [val, txt] of [
       ["w", "White"],
       ["b", "Black"],
+      ["random", "Random"],
     ]) {
       const o = document.createElement("option");
       o.value = val;
       o.textContent = txt;
-      o.selected = val === (botSideSelect?.value || playerSide);
+      o.selected = val === (botSideSelect?.value || playerSidePref);
       sideSel.appendChild(o);
     }
     botGrid.appendChild(makeRow("Side", sideSel));
 
-    const eloInp = document.createElement("input");
-    eloInp.type = "range";
-    eloInp.min = "600";
-    eloInp.max = "1900";
-    eloInp.step = "50";
-    eloInp.value = eloSlider?.value || "1100";
-    const eloLblWrap = document.createElement("div");
-    eloLblWrap.className = "form-group";
-    const eloLbl = document.createElement("label");
-    const updateEloLbl = () => {
-      eloLbl.textContent = `Engine Strength: ${eloInp.value} Elo`;
-    };
-    updateEloLbl();
-    eloInp.addEventListener("input", updateEloLbl);
-    eloLblWrap.appendChild(eloLbl);
-    eloLblWrap.appendChild(eloInp);
-    botGrid.appendChild(eloLblWrap);
-
     botPanel.appendChild(botGrid);
     optionsModalBody.appendChild(botPanel);
-
-    const onlinePanel = document.createElement("div");
-    onlinePanel.className = "sub-panel";
-    onlinePanel.hidden = !mSel.value.startsWith("wifi");
-    const onlineGrid = document.createElement("div");
-    onlineGrid.className = "form-grid";
-
-    const roomInp = document.createElement("input");
-    roomInp.type = "text";
-    roomInp.placeholder = "e.g. CHESS1";
-    roomInp.maxLength = 12;
-    roomInp.value = roomInput?.value || "";
-    onlineGrid.appendChild(makeRow("Room Code", roomInp));
-
-    const onlineSeatSel = document.createElement("select");
-    const populateOnlineSeats = (modeVal, preferredSeat) => {
-      onlineSeatSel.innerHTML = "";
-      const seats =
-        modeVal === "wifi3"
-          ? [
-              ["gold", "Gold"],
-              ["azure", "Azure"],
-              ["crimson", "Crimson"],
-            ]
-          : modeVal === "wifi4"
-            ? [
-                ["r", "Red"],
-                ["b", "Blue"],
-                ["y", "Yellow"],
-                ["g", "Green"],
-              ]
-            : [
-                ["w", "White"],
-                ["b", "Black"],
-              ];
-      for (const [val, label] of seats) {
-        const o = document.createElement("option");
-        o.value = val;
-        o.textContent = label;
-        onlineSeatSel.appendChild(o);
-      }
-      if (seats.some(([v]) => v === preferredSeat)) {
-        onlineSeatSel.value = preferredSeat;
-      }
-    };
-    populateOnlineSeats(mSel.value, seatSelect?.value);
-    onlineGrid.appendChild(makeRow("Seat", onlineSeatSel));
-    onlinePanel.appendChild(onlineGrid);
-
-    const mpActions = document.createElement("div");
-    mpActions.className = "mp-actions";
-    const connectBtn = document.createElement("button");
-    connectBtn.type = "button";
-    connectBtn.className = "btn btn-secondary";
-    connectBtn.textContent = "Connect to Room";
-    const inlineMpStatus = document.createElement("span");
-    inlineMpStatus.className = "mp-status";
-    inlineMpStatus.textContent = mpStatus?.textContent || "Ready to connect";
-    connectBtn.addEventListener("click", () => {
-      if (modeSelect) modeSelect.value = mSel.value;
-      if (fourPlayerVariantSelect) fourPlayerVariantSelect.value = vSel.value;
-      if (roomInput) roomInput.value = roomInp.value.trim().toUpperCase();
-      syncConfigUI();
-      if (seatSelect) seatSelect.value = onlineSeatSel.value;
-      connectWifiRoom();
-      if (mpStatus) inlineMpStatus.textContent = mpStatus.textContent;
-    });
-    mpActions.appendChild(connectBtn);
-    mpActions.appendChild(inlineMpStatus);
-    onlinePanel.appendChild(mpActions);
-    optionsModalBody.appendChild(onlinePanel);
 
     mSel.addEventListener("change", () => {
       const val = mSel.value;
@@ -5028,12 +7229,7 @@
       tWrap.hidden = val === "1vbot";
       customTimePanel.hidden = val === "1vbot" || tSel.value !== "custom";
       botPanel.hidden = val !== "1vbot";
-      onlinePanel.hidden = !val.startsWith("wifi");
-      if (val.startsWith("wifi")) {
-        populateOnlineSeats(val, onlineSeatSel.value || seatSelect?.value);
-      }
     });
-
     tSel.addEventListener("change", () => {
       customTimePanel.hidden = mSel.value === "1vbot" || tSel.value !== "custom";
     });
@@ -5062,20 +7258,13 @@
               // Ignore storage errors
             }
           }
-          syncCustomTimeOption();
         }
       }
       if (timeControlSelect && mSel.value !== "1vbot") {
         activeTimeKey = tSel.value;
         timeControlSelect.value = tSel.value;
       }
-      if (mSel.value.startsWith("wifi")) {
-        if (roomInput) roomInput.value = roomInp.value.trim().toUpperCase();
-        syncConfigUI();
-        if (seatSelect) seatSelect.value = onlineSeatSel.value;
-      }
       if (botSideSelect) botSideSelect.value = sideSel.value;
-      if (eloSlider) eloSlider.value = eloInp.value;
       syncConfigUI();
     };
 
@@ -5088,12 +7277,8 @@
     openModalSheet(movesModal);
   }
 
-  function getPieceBacklightClass(pieceColor) {
-    if (!isMultiplayerMode() || gameOver || pieceColor !== turn) return "";
-    if (isFourPlayerMode()) {
-      return pieceColor === "b" ? "turn-backlight-b4" : `turn-backlight-${pieceColor}`;
-    }
-    return `turn-backlight-${pieceColor}`;
+  function getPieceBacklightClass() {
+    return "";
   }
 
   function getPieceColorClass(pieceColor) {
@@ -5214,20 +7399,86 @@
       dark: "#c99242",
       tokenFill: "#e6b84c",
       tokenStroke: "#4d3308",
+      pieceFill: "#facc15",
+      pieceStroke: "#3b2504",
     },
     azure: {
       light: "#dceaf8",
       dark: "#6b9ed4",
       tokenFill: "#6ba4e8",
       tokenStroke: "#10325e",
+      pieceFill: "#2563eb",
+      pieceStroke: "#0b1e40",
     },
     crimson: {
       light: "#f4d8dc",
       dark: "#c46b73",
       tokenFill: "#e06c75",
       tokenStroke: "#5c1117",
+      pieceFill: "#dc2626",
+      pieceStroke: "#3f090e",
     },
   };
+
+  const BOARD_STYLE_PALETTES_3P = {
+    classic: SECTOR_PALETTE_3P,
+    emerald: {
+      gold: {
+        ...SECTOR_PALETTE_3P.gold,
+        light: "#eeeed2",
+        dark: "#9fa862",
+      },
+      azure: {
+        ...SECTOR_PALETTE_3P.azure,
+        light: "#e4f0e8",
+        dark: "#6f9b78",
+      },
+      crimson: {
+        ...SECTOR_PALETTE_3P.crimson,
+        light: "#f0e8df",
+        dark: "#b07b6b",
+      },
+    },
+    slate: {
+      gold: {
+        ...SECTOR_PALETTE_3P.gold,
+        light: "#e7e4dc",
+        dark: "#8e9489",
+      },
+      azure: {
+        ...SECTOR_PALETTE_3P.azure,
+        light: "#dce6f2",
+        dark: "#5d7ea3",
+      },
+      crimson: {
+        ...SECTOR_PALETTE_3P.crimson,
+        light: "#e6dde4",
+        dark: "#856a7c",
+      },
+    },
+    midnight: {
+      gold: {
+        ...SECTOR_PALETTE_3P.gold,
+        light: "#d4ccb6",
+        dark: "#6b5d3e",
+      },
+      azure: {
+        ...SECTOR_PALETTE_3P.azure,
+        light: "#c4d0de",
+        dark: "#3b526b",
+      },
+      crimson: {
+        ...SECTOR_PALETTE_3P.crimson,
+        light: "#d6c2c6",
+        dark: "#643a41",
+      },
+    },
+  };
+
+  function getSectorPalette3p(sector) {
+    const themeMap = BOARD_STYLE_PALETTES_3P[currentBoardStyle] || SECTOR_PALETTE_3P;
+    return themeMap[sector] || SECTOR_PALETTE_3P[sector] || SECTOR_PALETTE_3P.gold;
+  }
 
   function renderSquareHexBoard3p() {
     if (!hasDom || !boardEl) return;
@@ -5236,7 +7487,7 @@
 
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "-268 -268 536 536");
+    svg.setAttribute("viewBox", "-232 -232 464 464");
     svg.setAttribute("class", "square-hex-svg");
     svg.setAttribute("data-square-count", "96");
     svg.setAttribute("data-wedge-count", "6");
@@ -5259,7 +7510,7 @@
       const sectorGroup = document.createElementNS(ns, "g");
       sectorGroup.setAttribute("class", `sector-square-grid sector-${sector}`);
       sectorGroup.setAttribute("data-sector", sector);
-      const pal = SECTOR_PALETTE_3P[sector] || SECTOR_PALETTE_3P.gold;
+      const pal = getSectorPalette3p(sector);
 
       for (let row = 0; row < SECTOR_ROWS; row++) {
         for (let col = 0; col < SECTOR_COLS; col++) {
@@ -5278,14 +7529,17 @@
             selected.sector === sector &&
             selected.row === row &&
             selected.col === col;
-          const isLast =
+          const isLastFrom =
             lastMove &&
-            ((lastMove.from.sector === sector &&
-              lastMove.from.row === row &&
-              lastMove.from.col === col) ||
-              (lastMove.to.sector === sector &&
-                lastMove.to.row === row &&
-                lastMove.to.col === col));
+            lastMove.from.sector === sector &&
+            lastMove.from.row === row &&
+            lastMove.from.col === col;
+          const isLastTo =
+            lastMove &&
+            lastMove.to.sector === sector &&
+            lastMove.to.row === row &&
+            lastMove.to.col === col;
+          const isLast = Boolean(isLastFrom || isLastTo);
 
           const piece = sectorBoard.get(square3pKey(sector, row, col));
           const isCheckedKing = Boolean(
@@ -5299,9 +7553,18 @@
           );
           poly.setAttribute("data-sq-3p", square3pKey(sector, row, col));
           poly.setAttribute("data-wedge", String(kiteIdx));
-          poly.setAttribute("fill", isSelected ? "#ffe066" : isLight ? pal.light : pal.dark);
-          poly.setAttribute("stroke", "#2a180d");
-          poly.setAttribute("stroke-width", isLast ? "1.7" : "1.05");
+          const polyFill = isSelected
+            ? "#ffe066"
+            : isLastTo
+              ? "#f2c94c"
+              : isLastFrom
+                ? "#e0be62"
+                : isLight
+                  ? pal.light
+                  : pal.dark;
+          poly.setAttribute("fill", polyFill);
+          poly.setAttribute("stroke", isLastTo ? "#b45309" : isLastFrom ? "#ca8a04" : "#2a180d");
+          poly.setAttribute("stroke-width", isLastTo ? "2.4" : isLastFrom ? "1.9" : "1.05");
 
           const classes = [
             "sq-3p",
@@ -5310,17 +7573,38 @@
             isLight ? "light" : "dark",
           ];
           if (isLast) classes.push("last-move");
+          if (isLastFrom) classes.push("last-move-from");
+          if (isLastTo) classes.push("last-move-to");
           if (isSelected) classes.push("selected");
           if (isCheckedKing) classes.push("in-check");
           poly.setAttribute("class", classes.join(" "));
           poly.addEventListener("click", () => onSquare3pClick(sector, row, col));
+          if (canDrag3p(sector, row, col)) {
+            poly.style.cursor = "grab";
+            poly.addEventListener("pointerdown", (ev) => {
+              if (!canDrag3p(sector, row, col)) return;
+              const p = sectorBoard.get(square3pKey(sector, row, col));
+              if (!p) return;
+              const svgEl = boardEl?.querySelector("svg");
+              const rect = svgEl ? svgEl.getBoundingClientRect() : null;
+              const approxSqPx = rect ? rect.width / 12.5 : 32;
+              startPotentialDrag(ev, {
+                is3p: true,
+                from: { sector, row, col },
+                piece: p,
+                legalMoves: getLegalMoves3pForCoord(sector, row, col),
+                sqPx: approxSqPx,
+                rotDeg: 0,
+              });
+            });
+          }
           sectorGroup.appendChild(poly);
 
           const isLegalDest = legalMovesForSelected.some(
             (m) => m.to.sector === sector && m.to.row === row && m.to.col === col
           );
           if (isLegalDest) {
-            if (piece && !piece.neutral && piece.color !== turn) {
+            if (piece && (piece.neutral || piece.color !== turn)) {
               const ring = document.createElementNS(ns, "circle");
               ring.setAttribute("cx", cx.toFixed(2));
               ring.setAttribute("cy", cy.toFixed(2));
@@ -5348,38 +7632,85 @@
             const wEdge = Math.hypot(p11.x - p01.x, p11.y - p01.y);
             const hEdge = Math.hypot(p01.x - p00.x, p01.y - p00.y);
             const cellSpan = Math.max(15, Math.min(26, Math.min(wEdge, hEdge) * 0.8));
-            const pPal = SECTOR_PALETTE_3P[piece.color] || SECTOR_PALETTE_3P.gold;
-            const glyph = PIECE_GLYPHS[piece.type] || piece.type.toUpperCase();
-            const tokenRadius = cellSpan * 0.44;
-            const tokenFill = piece.neutral ? "#cbd5e1" : pPal.tokenFill;
-            const tokenStroke = piece.neutral ? "#475569" : pPal.tokenStroke;
+            const pPal = getSectorPalette3p(piece.color);
+            const glyphFill = piece.neutral ? "#64748b" : pPal.pieceFill;
+            const glyphStroke = piece.neutral ? "#1e293b" : pPal.pieceStroke;
 
             const tokenG = document.createElementNS(ns, "g");
-            tokenG.setAttribute(
-              "class",
-              piece.neutral ? "sq-3p-piece-img neutral-piece" : "sq-3p-piece-img"
-            );
+            tokenG.setAttribute("data-piece-3p", square3pKey(sector, row, col));
+            const pieceClasses = ["sq-3p-piece-img", "is-glyph-only"];
+            if (piece.neutral) pieceClasses.push("neutral-piece");
+            if (isCustomSvgPieceStyle()) pieceClasses.push("is-custom-svg");
+            tokenG.setAttribute("class", pieceClasses.join(" "));
             tokenG.style.pointerEvents = "none";
 
-            const circle = document.createElementNS(ns, "circle");
-            circle.setAttribute("cx", cx.toFixed(2));
-            circle.setAttribute("cy", cy.toFixed(2));
-            circle.setAttribute("r", tokenRadius.toFixed(2));
-            circle.setAttribute("fill", tokenFill);
-            circle.setAttribute("stroke", tokenStroke);
-            circle.setAttribute("stroke-width", "1.9");
-            tokenG.appendChild(circle);
+            if (isCustomSvgPieceStyle()) {
+              const svgSize = cellSpan * 1.02;
+              const scale = svgSize / 100;
+              const innerG = document.createElementNS(ns, "g");
+              innerG.setAttribute(
+                "transform",
+                `translate(${(cx - svgSize / 2).toFixed(2)}, ${(cy - svgSize / 2).toFixed(2)}) scale(${scale.toFixed(4)})`
+              );
+              innerG.setAttribute("fill", glyphFill);
+              innerG.setAttribute("stroke", glyphStroke);
+              innerG.setAttribute("stroke-width", "4.5");
+              innerG.setAttribute("stroke-linejoin", "round");
+              innerG.setAttribute("stroke-linecap", "round");
+              innerG.innerHTML = getCustomPieceInnerSvg(piece.type, currentPieceStyle, glyphStroke);
+              tokenG.appendChild(innerG);
+            } else {
+              const glyph = getPieceGlyphForStyle(piece.type);
+              const fontSize = cellSpan * 0.98;
+              const text = document.createElementNS(ns, "text");
+              text.setAttribute("x", cx.toFixed(2));
+              text.setAttribute("y", (cy + fontSize * 0.34).toFixed(2));
+              text.setAttribute("text-anchor", "middle");
+              text.setAttribute("font-size", fontSize.toFixed(2));
+              text.setAttribute("font-weight", "700");
+              text.setAttribute("font-family", "system-ui, -apple-system, sans-serif");
+              text.setAttribute("fill", glyphFill);
+              text.setAttribute("stroke", glyphStroke);
+              text.setAttribute("stroke-width", "0.95");
+              text.setAttribute("paint-order", "stroke fill");
+              text.setAttribute("stroke-linejoin", "round");
+              text.textContent = glyph;
+              tokenG.appendChild(text);
+            }
 
-            const text = document.createElementNS(ns, "text");
-            text.setAttribute("x", cx.toFixed(2));
-            text.setAttribute("y", (cy + tokenRadius * 0.42).toFixed(2));
-            text.setAttribute("text-anchor", "middle");
-            text.setAttribute("font-size", (cellSpan * 0.62).toFixed(2));
-            text.setAttribute("font-weight", "700");
-            text.setAttribute("font-family", "system-ui, -apple-system, sans-serif");
-            text.setAttribute("fill", tokenStroke);
-            text.textContent = glyph;
-            tokenG.appendChild(text);
+            const shouldAnim3p =
+              pendingMoveAnim &&
+              pendingMoveAnim.is3p &&
+              pendingMoveAnim.to.sector === sector &&
+              pendingMoveAnim.to.row === row &&
+              pendingMoveAnim.to.col === col &&
+              !(typeof window !== "undefined" &&
+                window.matchMedia &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+            if (shouldAnim3p) {
+              const fromMap = mapCellToKite(
+                pendingMoveAnim.from.sector,
+                pendingMoveAnim.from.row,
+                pendingMoveAnim.from.col
+              );
+              const fromQuad = getKiteQuad(
+                fromMap.kiteIdx,
+                fromMap.uIdx,
+                fromMap.vIdx,
+                HEX_OUTER_RADIUS
+              );
+              const dx = fromQuad.cx - cx;
+              const dy = fromQuad.cy - cy;
+              pendingMoveAnim = null;
+              tokenG.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+              tokenG.style.transition = "none";
+              if (typeof requestAnimationFrame === "function") {
+                requestAnimationFrame(() => {
+                  tokenG.style.transition = "transform 170ms cubic-bezier(0.22, 1, 0.36, 1)";
+                  tokenG.style.transform = "translate(0px, 0px)";
+                });
+              }
+            }
 
             sectorGroup.appendChild(tokenG);
           }
@@ -5441,8 +7772,25 @@
       }
     }
 
+    const activeAnim =
+      pendingMoveAnim &&
+      !pendingMoveAnim.is3p &&
+      !(
+        typeof window !== "undefined" &&
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      )
+        ? pendingMoveAnim
+        : null;
+    if (pendingMoveAnim && !pendingMoveAnim.is3p) {
+      pendingMoveAnim = null;
+    }
+
     const cells = getBoardCells();
     const total = cells.length;
+    const boardDimPx =
+      boardEl.clientWidth || parseFloat(boardEl.style.width) || 440;
+    const sqPx = boardDimPx / size;
 
     for (let visualIdx = 0; visualIdx < total; visualIdx++) {
       const mappedIdx = rotated ? total - 1 - visualIdx : visualIdx;
@@ -5459,13 +7807,17 @@
       }
 
       sq.classList.add(isLight ? "light" : "dark");
+      sq.dataset.r = String(r);
+      sq.dataset.c = String(c);
 
-      if (
-        lastMove &&
-        ((lastMove.from.r === r && lastMove.from.c === c) ||
-          (lastMove.to.r === r && lastMove.to.c === c))
-      ) {
+      const isLastFrom =
+        lastMove && lastMove.from.r === r && lastMove.from.c === c;
+      const isLastTo =
+        lastMove && lastMove.to.r === r && lastMove.to.c === c;
+      if (isLastFrom || isLastTo) {
         sq.classList.add("last-move");
+        if (isLastFrom) sq.classList.add("last-move-from");
+        if (isLastTo) sq.classList.add("last-move-to");
       }
 
       if (selected && selected.r === r && selected.c === c) {
@@ -5477,6 +7829,7 @@
       }
 
       const piece = board[r][c];
+      const rotDeg = getPieceRotationDeg();
       if (piece) {
         if (piece.type === "k" && checkedSides.has(piece.color)) {
           sq.classList.add("in-check");
@@ -5486,11 +7839,70 @@
         if (size === 14 && eliminated4p[piece.color] && !isPieceActive4p(piece)) {
           span.classList.add("eliminated-piece");
         }
-        const backlight = getPieceBacklightClass(piece.color);
-        if (backlight) span.classList.add(backlight);
-        span.style.setProperty("--piece-rot", `${getPieceRotationDeg()}deg`);
-        span.textContent = PIECE_GLYPHS[piece.type] || "";
+        span.style.setProperty("--piece-rot", `${rotDeg}deg`);
+        if (isCustomSvgPieceStyle()) {
+          const pal =
+            size === 14 && eliminated4p[piece.color] && !isPieceActive4p(piece)
+              ? PIECE_PALETTE_2P4P.neutral
+              : getPiecePalette2p4p(piece.color);
+          span.classList.add("is-custom-svg");
+          span.innerHTML = buildCustomPieceSvgHtml(
+            piece.type,
+            currentPieceStyle,
+            pal.fill,
+            pal.stroke,
+            3.6
+          );
+        } else {
+          span.textContent = getPieceGlyphForStyle(piece.type);
+        }
+
+        if (activeAnim && activeAnim.to.r === r && activeAnim.to.c === c) {
+          const fromR = rotated ? size - 1 - activeAnim.from.r : activeAnim.from.r;
+          const fromC = rotated ? size - 1 - activeAnim.from.c : activeAnim.from.c;
+          const toR = rotated ? size - 1 - activeAnim.to.r : activeAnim.to.r;
+          const toC = rotated ? size - 1 - activeAnim.to.c : activeAnim.to.c;
+          const dx = (fromC - toC) * sqPx;
+          const dy = (fromR - toR) * sqPx;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            sq.classList.add("is-animating-to");
+            span.classList.add("piece-gliding");
+            span.style.transition = "none";
+            span.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) rotate(${rotDeg}deg)`;
+            if (typeof requestAnimationFrame === "function") {
+              requestAnimationFrame(() => {
+                span.style.transition = "transform 170ms cubic-bezier(0.22, 1, 0.36, 1)";
+                span.style.transform = `translate3d(0px, 0px, 0) rotate(${rotDeg}deg)`;
+                setTimeout(() => {
+                  sq.classList.remove("is-animating-to");
+                  span.classList.remove("piece-gliding");
+                  span.style.transition = "";
+                  span.style.transform = "";
+                }, 190);
+              });
+            }
+          }
+        }
+
         sq.appendChild(span);
+
+        if (canDrag2p4p(r, c)) {
+          sq.classList.add("is-draggable");
+          sq.addEventListener("pointerdown", (ev) => {
+            if (!canDrag2p4p(r, c)) return;
+            const currentPiece = board[r][c];
+            if (!currentPiece) return;
+            const liveSqPx = sq.getBoundingClientRect().width || sqPx;
+            startPotentialDrag(ev, {
+              is3p: false,
+              from: { r, c },
+              piece: currentPiece,
+              legalMoves: getLegalMovesForSquare(r, c),
+              sqPx: liveSqPx,
+              rotDeg,
+            });
+          });
+        }
       }
 
       sq.addEventListener("click", () => onSquareClick(r, c));
@@ -5506,8 +7918,416 @@
     return false;
   }
 
+  function getHotspotPlugin() {
+    if (typeof window === "undefined") return null;
+    return window.Capacitor?.Plugins?.ChesspotHotspot || null;
+  }
+
+  function generateRoomCode() {
+    const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    let code = "";
+    for (let i = 0; i < 4; i++) {
+      code += alphabet[Math.floor(Math.random() * alphabet.length)];
+    }
+    return code;
+  }
+
+  function ensureRoomCode() {
+    const existing = (roomInput?.value || "").trim().toUpperCase();
+    if (existing) return existing;
+    const generated = generateRoomCode();
+    if (roomInput) roomInput.value = generated;
+    return generated;
+  }
+
+  function getSavedHotspotHost() {
+    if (typeof localStorage === "undefined") return "";
+    try {
+      return (localStorage.getItem(HOTSPOT_HOST_KEY) || "").trim();
+    } catch {
+      return "";
+    }
+  }
+
+  function saveHotspotHost(val) {
+    if (typeof localStorage === "undefined") return;
+    try {
+      localStorage.setItem(HOTSPOT_HOST_KEY, String(val || "").trim());
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function normalizeWsUrl(rawInput) {
+    const trimmed = String(rawInput || "").trim();
+    if (!trimmed) {
+      if (typeof location !== "undefined" && /^https?:$/.test(location.protocol)) {
+        const isLocalBundled =
+          location.hostname === "localhost" ||
+          location.hostname === "127.0.0.1" ||
+          location.hostname === "";
+        if (!isLocalBundled || !getHotspotPlugin()) {
+          const proto = location.protocol === "https:" ? "wss:" : "ws:";
+          return `${proto}//${location.host}`;
+        }
+      }
+      return `ws://192.168.43.1:${HOTSPOT_DEFAULT_PORT}`;
+    }
+
+    if (/^wss?:\/\//i.test(trimmed)) {
+      return trimmed.replace(/\/+$/, "");
+    }
+    if (/^https?:\/\//i.test(trimmed)) {
+      return trimmed.replace(/^http/i, "ws").replace(/\/+$/, "");
+    }
+    // Strip accidental path/trailing slash and append default port if omitted.
+    const hostPart = trimmed.split("/")[0].trim();
+    if (!hostPart) return `ws://192.168.43.1:${HOTSPOT_DEFAULT_PORT}`;
+    const hasPort = /:\d+$/.test(hostPart);
+    return `ws://${hasPort ? hostPart : `${hostPart}:${HOTSPOT_DEFAULT_PORT}`}`;
+  }
+
+  function setMpStatus(text, kind = "idle") {
+    mpStatusMessage = text;
+    mpConnectionState = kind;
+    if (mpStatus) mpStatus.textContent = text;
+    const applyDot = (dot) => {
+      if (!dot) return;
+      dot.classList.toggle("is-connecting", kind === "connecting");
+      dot.classList.toggle("is-connected", kind === "connected");
+      dot.classList.toggle("is-error", kind === "error");
+    };
+    applyDot(mpStatusDot);
+    applyDot(hotspotBannerDot);
+    syncHotspotLandingBanner();
+  }
+
+  function syncHotspotLandingBanner() {
+    if (!hasDom || !hotspotLandingBanner) return;
+    const show = isWifiMode();
+    hotspotLandingBanner.hidden = !show;
+    if (!show) return;
+
+    const isConnected = Boolean(ws && ws.readyState === WebSocket.OPEN);
+    let label = "Tap to host or join a hotspot match";
+    if (hotspotServerRunning && hotspotHostInfo) {
+      const count = roomPlayersCount || (isConnected ? 1 : 0);
+      const roomTag = currentRoomCode ? ` · Room ${currentRoomCode}` : "";
+      label = `Hosting ${hotspotHostInfo.primaryIp}:${hotspotHostInfo.port}${roomTag} · ${count} connected`;
+    } else if (isConnected) {
+      const seatName = mySeat ? getDisplaySideName(mySeat) : "Joined";
+      const roomTag = currentRoomCode ? `Room ${currentRoomCode}` : "Connected";
+      label = `${roomTag} · ${seatName} · ${roomPlayersCount || 1} connected`;
+    } else if (mpConnectionState === "connecting") {
+      label = mpStatusMessage || "Connecting to hotspot room...";
+    } else if (mpConnectionState === "error") {
+      label = mpStatusMessage || "Hotspot disconnected · Tap to reconnect";
+    }
+    if (hotspotBannerText) hotspotBannerText.textContent = label;
+  }
+
+  function syncHotspotUI() {
+    if (!hasDom) return;
+    const isHost = mpRole === "host";
+    const plugin = getHotspotPlugin();
+    const isConnected = Boolean(ws && ws.readyState === WebSocket.OPEN);
+
+    if (mpRoleHostBtn) {
+      mpRoleHostBtn.classList.toggle("is-active", isHost);
+      mpRoleHostBtn.setAttribute("aria-selected", String(isHost));
+    }
+    if (mpRoleJoinBtn) {
+      mpRoleJoinBtn.classList.toggle("is-active", !isHost);
+      mpRoleJoinBtn.setAttribute("aria-selected", String(!isHost));
+    }
+    if (mpHostPanel) mpHostPanel.hidden = !isHost;
+    if (mpJoinPanel) mpJoinPanel.hidden = isHost;
+
+    if (hostServerBtn) {
+      if (hotspotServerRunning) {
+        hostServerBtn.textContent = "Stop Hotspot Server";
+        hostServerBtn.classList.remove("btn-primary");
+        hostServerBtn.classList.add("btn-secondary");
+      } else {
+        hostServerBtn.textContent = "Start Hotspot Server";
+        hostServerBtn.classList.add("btn-primary");
+        hostServerBtn.classList.remove("btn-secondary");
+      }
+    }
+
+    if (hostServerStateBadge) {
+      hostServerStateBadge.textContent = hotspotServerRunning
+        ? `Running · ${roomPlayersCount || 0} connected`
+        : "Stopped";
+    }
+
+    if (hostInfoCard) {
+      const showCard = Boolean(hotspotServerRunning && hotspotHostInfo);
+      hostInfoCard.hidden = !showCard;
+      if (showCard && hotspotHostInfo) {
+        if (hostAddressDisplay) {
+          hostAddressDisplay.textContent = `${hotspotHostInfo.primaryIp}:${hotspotHostInfo.port}`;
+        }
+        if (hostBrowserUrlHint) {
+          hostBrowserUrlHint.textContent = `No app on a friend's phone? Open ${hotspotHostInfo.httpUrl} in their browser.`;
+        }
+      }
+    }
+
+    if (mpHostNote) {
+      mpHostNote.hidden = !isHost || Boolean(plugin && hotspotServerRunning);
+      if (isHost) {
+        mpHostNote.textContent = plugin
+          ? "Turn on Mobile Hotspot first (mobile data can be off), then tap Start Hotspot Server."
+          : "Turn on Mobile Hotspot first. In-app hosting runs inside the Android APK; on a browser/PC, run node server.js and use Connect to Room.";
+      }
+    }
+
+    if (joinBtn) {
+      if (isConnected) {
+        joinBtn.textContent = "Disconnect";
+      } else if (isHost && hotspotServerRunning) {
+        joinBtn.textContent = "Reconnect as Host";
+      } else {
+        joinBtn.textContent = "Connect to Room";
+      }
+    }
+
+    if (mpStatus) mpStatus.textContent = mpStatusMessage;
+    syncHotspotLandingBanner();
+  }
+
+  function setMpRole(nextRole) {
+    mpRole = nextRole === "join" ? "join" : "host";
+    if (typeof localStorage !== "undefined") {
+      try {
+        localStorage.setItem(HOTSPOT_ROLE_KEY, mpRole);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    if (mpRole === "host") {
+      ensureRoomCode();
+    } else if (hostAddressInput && !hostAddressInput.value.trim()) {
+      const saved = getSavedHotspotHost();
+      if (saved) hostAddressInput.value = saved;
+    }
+    syncHotspotUI();
+  }
+
+  function applyRemoteTimePreset(timeKey, remoteCustom) {
+    if (
+      remoteCustom &&
+      Number.isInteger(remoteCustom.minutes) &&
+      remoteCustom.minutes >= 1 &&
+      remoteCustom.minutes <= 180 &&
+      Number.isInteger(remoteCustom.incSec) &&
+      remoteCustom.incSec >= 0 &&
+      remoteCustom.incSec <= 60
+    ) {
+      customTimeConfig = { minutes: remoteCustom.minutes, incSec: remoteCustom.incSec };
+      syncCustomTimeOption();
+    }
+    if (typeof timeKey === "string" && timeKey) {
+      activeTimeKey = timeKey;
+      if (timeControlSelect) timeControlSelect.value = timeKey;
+    }
+  }
+
+  function broadcastStartMatch() {
+    if (!isWifiMode() || !ws || ws.readyState !== WebSocket.OPEN) return;
+    ws.send(
+      JSON.stringify({
+        type: "start_match",
+        mode,
+        ruleset: fourPlayerVariant,
+        timeKey: timeControlSelect?.value || activeTimeKey,
+        customTime: activeTimeKey === "custom" ? { ...customTimeConfig } : null,
+      })
+    );
+  }
+
+  async function startHotspotServer() {
+    const plugin = getHotspotPlugin();
+    const room = ensureRoomCode();
+    if (!plugin) {
+      // Browser/desktop fallback: connect directly to the serving Node server.
+      connectWifiRoom(`ws://${location.host}`);
+      return;
+    }
+
+    setMpStatus("Starting hotspot server...", "connecting");
+    try {
+      const status = await plugin.startServer({ port: HOTSPOT_DEFAULT_PORT });
+      hotspotServerRunning = Boolean(status?.running);
+      hotspotHostInfo = status || {
+        primaryIp: "192.168.43.1",
+        port: HOTSPOT_DEFAULT_PORT,
+        wsUrl: `ws://192.168.43.1:${HOTSPOT_DEFAULT_PORT}`,
+        httpUrl: `http://192.168.43.1:${HOTSPOT_DEFAULT_PORT}`,
+        ips: [],
+      };
+      syncHotspotUI();
+      // Host connects over loopback so it never depends on hotspot hairpin routing.
+      connectWifiRoom(`ws://127.0.0.1:${hotspotHostInfo.port}`);
+      if (roomInput) roomInput.value = room;
+    } catch (err) {
+      hotspotServerRunning = false;
+      hotspotHostInfo = null;
+      const msg = err?.message || "Could not start hotspot server.";
+      setMpStatus(msg, "error");
+      syncHotspotUI();
+    }
+  }
+
+  async function stopHotspotServer() {
+    closeSocketSafely();
+    const plugin = getHotspotPlugin();
+    if (plugin) {
+      try {
+        await plugin.stopServer();
+      } catch {
+        // Ignore stop errors
+      }
+    }
+    hotspotServerRunning = false;
+    hotspotHostInfo = null;
+    roomPlayersCount = 0;
+    roomTakenSeats = [];
+    currentRoomCode = "";
+    mySeat = null;
+    setMpStatus("Hotspot server stopped", "idle");
+    syncConfigUI();
+  }
+
+  function isInActiveMatchScreen() {
+    return Boolean(hasDom && matchScreen && matchScreen.classList.contains("is-active"));
+  }
+
+  function clearDisconnectGrace(seat) {
+    if (!seat || !disconnectGrace.has(seat)) return false;
+    disconnectGrace.delete(seat);
+    if (disconnectGrace.size === 0 && disconnectTickId !== null) {
+      clearInterval(disconnectTickId);
+      disconnectTickId = null;
+    }
+    return true;
+  }
+
+  function clearAllDisconnectGrace() {
+    disconnectGrace.clear();
+    if (disconnectTickId !== null) {
+      clearInterval(disconnectTickId);
+      disconnectTickId = null;
+    }
+  }
+
+  function getDisconnectCountdownText() {
+    const now = Date.now();
+    const parts = [];
+    for (const [seat, expiresAt] of disconnectGrace.entries()) {
+      const remMs = Math.max(0, expiresAt - now);
+      parts.push(`${getDisplaySideName(seat)} left · Auto-win in ${formatDuration(remMs)}`);
+    }
+    return parts.join(" | ");
+  }
+
+  function forfeitDisconnectedSeat(seat) {
+    clearDisconnectGrace(seat);
+    if (gameOver || !isWifiMode() || !isInActiveMatchScreen()) return;
+    if (!isSeatValidForCurrentMode(seat) || seat === mySeat) return;
+
+    if (isThreePlayerMode()) {
+      if (eliminated3p[seat]) return;
+      eliminatePlayer3p(seat, "disconnected");
+      const remaining = getActivePlayers3p();
+      if (remaining.length === 1) {
+        conclude3pLastPlayerWin(remaining[0], seat, "opponent disconnected (1 min timeout)");
+      } else if (!gameOver && turn === seat) {
+        turn = nextActiveSide3p(seat);
+        updateStatus(`${getDisplaySideName(seat)} forfeited. ${getDisplaySideName(turn)} to move`);
+      }
+      renderHistory();
+      renderScores3p();
+      paintClocks();
+      render();
+      return;
+    }
+
+    if (isFourPlayerMode()) {
+      if (eliminated4p[seat]) return;
+      handleResignation4p(seat);
+      if (gameOver) {
+        updateStatus(`${getDisplaySideName(seat)} left (1 min timeout). Match over.`);
+      }
+      renderHistory();
+      renderScores4p();
+      paintClocks();
+      render();
+      return;
+    }
+
+    const winner = seat === "w" ? "b" : "w";
+    gameOver = true;
+    winnerSide = winner;
+    clearAllDisconnectGrace();
+    stopClocks();
+    moveHistory.push(`${getDisplaySideName(seat)} disconnected (forfeit)`);
+    updateStatus(`${getDisplaySideName(seat)} left. ${getDisplaySideName(winner)} wins!`);
+    playSound("checkmate");
+    renderHistory();
+    paintClocks();
+    render();
+    showGameOverPopup({
+      reason: "Disconnect Forfeit",
+      title: `${getDisplaySideName(winner)} Wins`,
+      summary: `${getDisplaySideName(seat)} left and did not reconnect within 1 minute.`,
+    });
+  }
+
+  function updateDisconnectCountdowns() {
+    if (gameOver || !isWifiMode() || !isInActiveMatchScreen()) {
+      clearAllDisconnectGrace();
+      return;
+    }
+    const now = Date.now();
+    const expired = [];
+    for (const [seat, expiresAt] of disconnectGrace.entries()) {
+      if (now >= expiresAt) expired.push(seat);
+    }
+    for (const seat of expired) {
+      forfeitDisconnectedSeat(seat);
+    }
+    if (!gameOver && disconnectGrace.size > 0) {
+      updateStatus();
+    } else if (disconnectGrace.size === 0 && disconnectTickId !== null) {
+      clearInterval(disconnectTickId);
+      disconnectTickId = null;
+    }
+  }
+
+  function startDisconnectGrace(seat) {
+    if (!isWifiMode() || !isInActiveMatchScreen() || gameOver) return;
+    if (!seat || seat === mySeat || !isSeatValidForCurrentMode(seat)) return;
+    if (isThreePlayerMode() && eliminated3p[seat]) return;
+    if (isFourPlayerMode() && eliminated4p[seat]) return;
+    if (disconnectGrace.has(seat)) return;
+
+    disconnectGrace.set(seat, Date.now() + DISCONNECT_FORFEIT_MS);
+    if (!isThreePlayerMode() && !isFourPlayerMode()) {
+      stopClocks();
+    }
+    updateStatus();
+    if (disconnectTickId === null) {
+      disconnectTickId = setInterval(updateDisconnectCountdowns, 500);
+    }
+  }
+
   function closeSocketSafely() {
     wsSessionId += 1;
+    clearAllDisconnectGrace();
+    roomPlayersCount = 0;
+    roomTakenSeats = [];
     if (ws) {
       const activeWs = ws;
       ws = null;
@@ -5519,31 +8339,75 @@
     }
   }
 
-  function connectWifiRoom() {
-    if (!hasDom || typeof WebSocket === "undefined" || typeof location === "undefined") return;
-    const room = (roomInput?.value || "").trim().toUpperCase();
+  function refreshSeatSelectLabels() {
+    if (!seatSelect) return;
+    const seats = isThreePlayerMode()
+      ? [
+          ["gold", "Gold"],
+          ["azure", "Azure"],
+          ["crimson", "Crimson"],
+        ]
+      : isFourPlayerMode()
+        ? [
+            ["r", "Red"],
+            ["b", "Blue"],
+            ["y", "Yellow"],
+            ["g", "Green"],
+          ]
+        : [
+            ["w", "White"],
+            ["b", "Black"],
+          ];
+    const prev = seatSelect.value;
+    seatSelect.innerHTML = "";
+    for (const [val, label] of seats) {
+      const opt = document.createElement("option");
+      opt.value = val;
+      const takenByOther = roomTakenSeats.includes(val) && val !== mySeat;
+      opt.textContent = takenByOther ? `${label} (taken)` : label;
+      seatSelect.appendChild(opt);
+    }
+    if (seats.some(([v]) => v === prev)) {
+      seatSelect.value = prev;
+    }
+  }
+
+  function connectWifiRoom(explicitWsUrl) {
+    if (!hasDom || typeof WebSocket === "undefined") return;
+    const room = ensureRoomCode();
     if (!room) {
-      if (mpStatus) mpStatus.textContent = "Enter a room code first.";
+      setMpStatus("Enter a room code first.", "error");
       return;
     }
     const chosenSeat = seatSelect?.value;
     if (!isSeatValidForCurrentMode(chosenSeat)) {
-      if (mpStatus) mpStatus.textContent = "Select a valid seat for this mode.";
+      setMpStatus("Select a valid seat for this mode.", "error");
       return;
+    }
+
+    let url = typeof explicitWsUrl === "string" ? explicitWsUrl.trim() : "";
+    if (!url) {
+      if (mpRole === "host" && hotspotServerRunning && hotspotHostInfo) {
+        url = `ws://127.0.0.1:${hotspotHostInfo.port}`;
+      } else if (mpRole === "join") {
+        const rawHost = hostAddressInput?.value?.trim() || "";
+        if (rawHost) saveHotspotHost(rawHost);
+        url = normalizeWsUrl(rawHost);
+      } else {
+        url = normalizeWsUrl("");
+      }
     }
 
     closeSocketSafely();
     const sessionId = wsSessionId;
     mySeat = chosenSeat;
-    const proto = location.protocol === "https:" ? "wss:" : "ws:";
-    const url = `${proto}//${location.host}`;
+    currentRoomCode = room;
 
     try {
       const socket = new WebSocket(url);
       ws = socket;
-      if (mpStatus) {
-        mpStatus.textContent = `Connecting to ${room} as ${getDisplaySideName(mySeat)}...`;
-      }
+      setMpStatus(`Connecting to ${room} as ${getDisplaySideName(mySeat)}...`, "connecting");
+      syncHotspotUI();
 
       socket.addEventListener("open", () => {
         if (sessionId !== wsSessionId || ws !== socket) return;
@@ -5568,22 +8432,69 @@
         }
         if (msg.type === "joined") {
           mySeat = msg.seat || mySeat;
-          if (mpStatus) {
-            const countText =
-              typeof msg.players === "number" ? ` · ${msg.players} connected` : "";
-            mpStatus.textContent = `Connected to ${room} (${getDisplaySideName(mySeat)})${countText}`;
+          roomPlayersCount = typeof msg.players === "number" ? msg.players : 1;
+          roomTakenSeats = Array.isArray(msg.seats) ? msg.seats : mySeat ? [mySeat] : [];
+          if (msg.mode && modeSelect && msg.mode !== mode && msg.mode.startsWith("wifi")) {
+            mode = msg.mode;
+            modeSelect.value = msg.mode;
           }
-        } else if (msg.type === "peer_joined") {
-          if (mpStatus && mySeat) {
-            const countText =
-              typeof msg.players === "number" ? ` · ${msg.players} connected` : "";
-            mpStatus.textContent = `Connected to ${room} (${getDisplaySideName(mySeat)})${countText}`;
+          if (msg.ruleset === "ffa" || msg.ruleset === "teams") {
+            fourPlayerVariant = msg.ruleset;
+            if (fourPlayerVariantSelect) fourPlayerVariantSelect.value = fourPlayerVariant;
           }
+          const seatNames = roomTakenSeats.map((s) => getDisplaySideName(s)).join(", ");
+          const countText = ` · ${roomPlayersCount} connected${seatNames ? ` (${seatNames})` : ""}`;
+          setMpStatus(`Room ${room} · You: ${getDisplaySideName(mySeat)}${countText}`, "connected");
+          refreshSeatSelectLabels();
+          syncHotspotUI();
+        } else if (msg.type === "peer_joined" || msg.type === "peer_left") {
+          if (typeof msg.players === "number") roomPlayersCount = msg.players;
+          if (Array.isArray(msg.seats)) roomTakenSeats = msg.seats;
+          refreshSeatSelectLabels();
+          if (msg.type === "peer_left" && msg.seat) {
+            startDisconnectGrace(msg.seat);
+          } else if (msg.type === "peer_joined" && msg.seat) {
+            const wasWaiting = clearDisconnectGrace(msg.seat);
+            if (wasWaiting && !gameOver) {
+              if (disconnectGrace.size === 0 && !isThreePlayerMode() && !isFourPlayerMode()) {
+                resumeClocks();
+              }
+              updateStatus();
+            }
+          }
+          if (mySeat) {
+            const seatNames = roomTakenSeats.map((s) => getDisplaySideName(s)).join(", ");
+            const countText = ` · ${roomPlayersCount} connected${seatNames ? ` (${seatNames})` : ""}`;
+            const eventNote = msg.type === "peer_left" && msg.seat
+              ? ` · ${getDisplaySideName(msg.seat)} left`
+              : "";
+            setMpStatus(`Room ${room} · You: ${getDisplaySideName(mySeat)}${countText}${eventNote}`, "connected");
+          }
+          syncHotspotUI();
         } else if (msg.type === "seat_taken") {
           mySeat = null;
-          if (mpStatus) {
-            mpStatus.textContent = `Seat ${getDisplaySideName(msg.seat)} is already taken in room ${room}.`;
+          if (typeof msg.players === "number") roomPlayersCount = msg.players;
+          if (Array.isArray(msg.seats)) roomTakenSeats = msg.seats;
+          refreshSeatSelectLabels();
+          setMpStatus(
+            `Seat ${getDisplaySideName(msg.seat)} is already taken in room ${room}.`,
+            "error"
+          );
+          syncHotspotUI();
+        } else if (msg.type === "start_match") {
+          if (msg.mode && modeSelect && msg.mode.startsWith("wifi")) {
+            mode = msg.mode;
+            modeSelect.value = msg.mode;
           }
+          if (msg.ruleset === "ffa" || msg.ruleset === "teams") {
+            fourPlayerVariant = msg.ruleset;
+            if (fourPlayerVariantSelect) fourPlayerVariantSelect.value = fourPlayerVariant;
+          }
+          applyRemoteTimePreset(msg.timeKey, msg.customTime);
+          closeAllModalSheets();
+          syncConfigUI();
+          showScreen("match");
+          resetMatch();
         } else if (msg.type === "move" && msg.move) {
           if (msg.seat && !isSeatValidForCurrentMode(msg.seat)) return;
           if (isThreePlayerMode()) {
@@ -5638,28 +8549,50 @@
           if (msg.ruleset === "ffa" || msg.ruleset === "teams") {
             fourPlayerVariant = msg.ruleset;
             if (fourPlayerVariantSelect) fourPlayerVariantSelect.value = fourPlayerVariant;
-            syncConfigUI();
           }
+          if (msg.timeKey) {
+            applyRemoteTimePreset(msg.timeKey, msg.customTime);
+          }
+          syncConfigUI();
           resetMatch();
         }
+      });
+
+      socket.addEventListener("error", () => {
+        if (sessionId !== wsSessionId || ws !== socket) return;
+        setMpStatus("Could not reach host IP. Check hotspot connection.", "error");
+        syncHotspotUI();
       });
 
       socket.addEventListener("close", () => {
         if (sessionId !== wsSessionId || ws !== socket) return;
         ws = null;
-        if (mpStatus) mpStatus.textContent = "Disconnected from room.";
+        roomPlayersCount = 0;
+        roomTakenSeats = [];
+        refreshSeatSelectLabels();
+        if (mpConnectionState !== "error") {
+          setMpStatus("Disconnected from room.", "idle");
+        }
+        syncHotspotUI();
       });
-    } catch {
-      if (mpStatus) mpStatus.textContent = "Could not connect WebSocket.";
+    } catch (err) {
+      const detail = err && (err.message || err.name) ? ` (${err.message || err.name})` : "";
+      setMpStatus(`Could not connect — check the Host IP.${detail}`, "error");
+      syncHotspotUI();
     }
   }
 
   function triggerResignAction() {
     if (gameOver) return;
+    pendingPromotion = null;
+    if (promoModal && !promoModal.hidden) {
+      promoModal.classList.remove("is-open");
+      promoModal.hidden = true;
+    }
+    cancelActiveDrag(false);
     const targetSide = isWifiMode() && mySeat ? mySeat : turn;
     if (isThreePlayerMode()) {
       if (eliminated3p[targetSide]) return;
-      if (!isWifiMode()) pushUndoSnapshot();
       eliminatePlayer3p(targetSide, "resigned");
       const remaining = getActivePlayers3p();
       if (remaining.length === 1) {
@@ -5674,14 +8607,12 @@
       render();
     } else if (isFourPlayerMode()) {
       if (resigned4p[targetSide] || eliminated4p[targetSide]) return;
-      if (!isWifiMode()) pushUndoSnapshot();
       handleResignation4p(targetSide);
       renderHistory();
       renderScores4p();
       paintClocks();
       render();
     } else {
-      if (!isWifiMode()) pushUndoSnapshot();
       const winner = targetSide === "w" ? "b" : "w";
       gameOver = true;
       winnerSide = winner;
@@ -5722,14 +8653,32 @@
   function triggerNewGameAction() {
     resetMatch();
     if (isWifiMode() && ws && ws.readyState === WebSocket.OPEN) {
-      ws.send(JSON.stringify({ type: "restart", mode, ruleset: fourPlayerVariant }));
+      ws.send(
+        JSON.stringify({
+          type: "restart",
+          mode,
+          ruleset: fourPlayerVariant,
+          timeKey: timeControlSelect?.value || activeTimeKey,
+          customTime: activeTimeKey === "custom" ? { ...customTimeConfig } : null,
+        })
+      );
     }
   }
 
   function destroy() {
     stopClocks();
     clearBotTimer();
+    cancelActiveDrag(false);
     closeSocketSafely();
+    const plugin = getHotspotPlugin();
+    if (plugin && hotspotServerRunning) {
+      try {
+        plugin.stopServer();
+      } catch {
+        // Ignore teardown errors
+      }
+      hotspotServerRunning = false;
+    }
     hideBackExitToast();
   }
 
@@ -5739,6 +8688,22 @@
     themeLightBtn?.addEventListener("click", () => applyTheme("light", true));
     themeDarkBtn?.addEventListener("click", () => applyTheme("dark", true));
     themeSelect?.addEventListener("change", () => applyTheme(themeSelect.value, true));
+
+    if (boardStyleGroup) {
+      for (const btn of boardStyleGroup.querySelectorAll("[data-board-style-choice]")) {
+        btn.addEventListener("click", () => {
+          applyBoardStyle(btn.getAttribute("data-board-style-choice"), true);
+        });
+      }
+    }
+
+    if (pieceStyleGroup) {
+      for (const btn of pieceStyleGroup.querySelectorAll("[data-piece-style-choice]")) {
+        btn.addEventListener("click", () => {
+          applyPieceStyle(btn.getAttribute("data-piece-style-choice"), true);
+        });
+      }
+    }
 
     doubleTapExitToggle?.addEventListener("change", () => {
       if (typeof localStorage !== "undefined") {
@@ -5759,14 +8724,12 @@
       syncConfigUI();
       showScreen("match");
       resetMatch();
+      if (isWifiMode()) {
+        broadcastStartMatch();
+      }
     };
 
-    const goToSetup = () => {
-      stopClocks();
-      clearBotTimer();
-      closeAllModalSheets();
-      showScreen("config");
-    };
+    const goToSetup = leaveMatchToHome;
 
     // Landing Settings Sheet (Preferences Only)
     const openPreferencesSheet = () => openModalSheet(preferencesModal);
@@ -5785,7 +8748,18 @@
     closeConfigModalBtn?.addEventListener("click", closeConfigSheet);
     doneConfigModalBtn?.addEventListener("click", closeConfigSheet);
 
-    // 8-Tile Even Timer Grid
+    const startMatchWithPreset = (presetKey) => {
+      const isSolo = mode === "1vbot";
+      const resolvedKey = isSolo ? "none" : presetKey || timeControlSelect?.value || activeTimeKey;
+      activeTimeKey = resolvedKey;
+      if (timeControlSelect) {
+        timeControlSelect.value = resolvedKey;
+      }
+      syncTimerGridUI();
+      launchMatchNow();
+    };
+
+    // 8-Tile Even Timer Grid (direct start from landing page)
     if (timerGrid) {
       const tiles = timerGrid.querySelectorAll("[data-time-preset]");
       for (const tile of tiles) {
@@ -5794,18 +8768,32 @@
           if (preset === "custom") {
             openCustomTimeSheet();
           } else {
-            openConfirmMatchSheet(preset);
+            startMatchWithPreset(preset);
           }
         });
       }
     }
 
-    // Solo vs. Engine Minimal Launch
+    // 8-Tile Even Elo Grid (direct start in Solo vs. Engine)
+    if (eloGrid) {
+      const eloTiles = eloGrid.querySelectorAll("[data-elo]");
+      for (const tile of eloTiles) {
+        tile.addEventListener("click", () => {
+          const val = Number(tile.getAttribute("data-elo"));
+          if (Number.isFinite(val) && val > 0) {
+            setActiveElo(val);
+            startMatchWithPreset("none");
+          }
+        });
+      }
+    }
+
+    // Legacy fallback trigger kept wired if present
     soloStartTriggerBtn?.addEventListener("click", () => {
-      openConfirmMatchSheet("none");
+      startMatchWithPreset("none");
     });
 
-    // Custom Time Control Sheet
+    // Custom Time Control Sheet (direct start after applying)
     customMinutesInput?.addEventListener("input", syncCustomTimePreview);
     customIncrementInput?.addEventListener("input", syncCustomTimePreview);
     const closeCustomSheet = () => closeModalSheet(customTimeModal);
@@ -5844,7 +8832,7 @@
       syncCustomTimeOption();
       syncTimerGridUI();
       closeModalSheet(customTimeModal, () => {
-        openConfirmMatchSheet("custom");
+        startMatchWithPreset("custom");
       });
     });
 
@@ -5890,8 +8878,20 @@
       closeModalSheet(gameOverModal, goToSetup);
     });
 
+    const closePromoSheet = () => {
+      pendingPromotion = null;
+      closeModalSheet(promoModal);
+    };
+    cancelPromoBtn?.addEventListener("click", closePromoSheet);
+
+    closeConfirmExitBtn?.addEventListener("click", closeConfirmExitSheet);
+    cancelExitBtn?.addEventListener("click", closeConfirmExitSheet);
+    confirmExitBtn?.addEventListener("click", confirmExitOrLeave);
+
     // Backdrop click-to-dismiss for all non-mandatory sheets
     for (const [sheetEl, onClose] of [
+      [promoModal, closePromoSheet],
+      [confirmExitModal, closeConfirmExitSheet],
       [preferencesModal, closePreferencesSheet],
       [configModal, closeConfigSheet],
       [customTimeModal, closeCustomSheet],
@@ -5911,6 +8911,8 @@
     document?.addEventListener("keydown", (ev) => {
       if (ev.key !== "Escape") return;
       const orderedSheets = [
+        [promoModal, closePromoSheet],
+        [confirmExitModal, closeConfirmExitSheet],
         [confirmResignModal, closeConfirmResignSheet],
         [confirmNewGameModal, closeConfirmNewGameSheet],
         [gameOverModal, closeGameOverSheet],
@@ -5930,37 +8932,128 @@
       }
     });
 
-    window?.addEventListener("popstate", () => {
-      const inMatch = Boolean(matchScreen && !matchScreen.hidden);
-      backGuardActive = false;
-
-      if (inMatch && isDoubleTapExitEnabled()) {
-        const now = Date.now();
-        if (now - lastBackPressAt <= 2000) {
-          lastBackPressAt = 0;
-          hideBackExitToast();
-          stopClocks();
-          clearBotTimer();
-          closeAllModalSheets();
-          showScreen("config");
-        } else {
-          lastBackPressAt = now;
+    // Browser / WebView back navigation guard.
+    // Chrome Android skips pushState entries created without a user gesture
+    // ("History Manipulation Intervention"), so also push once on first tap.
+    armBackNavigationGuard();
+    document?.addEventListener(
+      "pointerdown",
+      () => {
+        if (!gestureGuardDone && !allowNextBackExit) {
+          gestureGuardDone = true;
+          backGuardActive = false;
           armBackNavigationGuard();
-          showBackExitToast();
         }
-      } else if (inMatch) {
-        stopClocks();
-        clearBotTimer();
-        closeAllModalSheets();
-        showScreen("config");
+      },
+      { once: true, capture: true, passive: true }
+    );
+    window?.addEventListener("popstate", () => {
+      backGuardActive = false;
+      exitGuardDepth = Math.max(0, exitGuardDepth - 1);
+      if (allowNextBackExit) {
+        allowNextBackExit = false;
+        return;
       }
+      handleBackButtonAction();
     });
+
+    // Expose hook so native Android MainActivity.java can invoke it directly without plugins.
+    if (typeof window !== "undefined") {
+      window.__chesspotHandleBack = handleBackButtonAction;
+    }
+
+    // Capacitor Android native hardware/gesture back button (@capacitor/app),
+    // with brief retries in case the native plugin bridge attaches after script eval.
+    let capBackBound = false;
+    const bindCapacitorBackListener = () => {
+      if (capBackBound || typeof window === "undefined") return true;
+      const capApp = window.Capacitor?.Plugins?.App;
+      if (capApp && typeof capApp.addListener === "function") {
+        try {
+          capApp.addListener("backButton", () => {
+            handleBackButtonAction();
+          });
+          capBackBound = true;
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      return false;
+    };
+    if (!bindCapacitorBackListener()) {
+      window?.addEventListener("load", bindCapacitorBackListener, { once: true });
+      document?.addEventListener("deviceready", bindCapacitorBackListener, { once: true });
+      for (const delay of [200, 600, 1500]) {
+        setTimeout(bindCapacitorBackListener, delay);
+      }
+    }
+
+    // Cordova / legacy Android WebView backbutton event fallback
+    document?.addEventListener(
+      "backbutton",
+      (ev) => {
+        if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+        handleBackButtonAction();
+      },
+      false
+    );
 
     window?.addEventListener("resize", () => {
       applyResponsiveViewportSizing();
     });
 
-    modeSelect?.addEventListener("change", syncConfigUI);
+    let modeAutoCloseTimer = null;
+    const selectModeFromSheet = (nextMode) => {
+      if (modeAutoCloseTimer) {
+        clearTimeout(modeAutoCloseTimer);
+        modeAutoCloseTimer = null;
+      }
+      if (modeSelect && nextMode) {
+        modeSelect.value = nextMode;
+      }
+      syncConfigUI();
+      if (!isWifiMode() && configModal && !configModal.hidden) {
+        modeAutoCloseTimer = setTimeout(() => {
+          modeAutoCloseTimer = null;
+          if (!isWifiMode() && configModal && !configModal.hidden) {
+            closeModalSheet(configModal);
+          }
+        }, 90);
+      }
+    };
+
+    modeSelect?.addEventListener("change", () => {
+      selectModeFromSheet(modeSelect.value);
+    });
+    if (modeTileList) {
+      for (const tile of modeTileList.querySelectorAll("[data-mode-choice]")) {
+        tile.addEventListener("click", () => {
+          selectModeFromSheet(tile.getAttribute("data-mode-choice"));
+        });
+      }
+    }
+
+    if (landingSideGroup) {
+      for (const btn of landingSideGroup.querySelectorAll("[data-bot-side-choice]")) {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-bot-side-choice");
+          if (botSideSelect && val) botSideSelect.value = val;
+          syncConfigUI();
+        });
+      }
+    }
+
+    if (landingFormatGroup) {
+      for (const btn of landingFormatGroup.querySelectorAll("[data-format-choice]")) {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-format-choice");
+          if (fourPlayerVariantSelect && val) fourPlayerVariantSelect.value = val;
+          syncConfigUI();
+        });
+      }
+    }
+
     fourPlayerVariantSelect?.addEventListener("change", syncConfigUI);
     timeControlSelect?.addEventListener("change", () => {
       if (timeControlSelect.value) {
@@ -5970,27 +9063,103 @@
       syncGuidingHudVisibility();
     });
     botSideSelect?.addEventListener("change", syncConfigUI);
-    eloSlider?.addEventListener("input", () => {
-      if (eloValue) eloValue.textContent = eloSlider.value;
-      syncTimerGridUI();
+
+    // Restore saved Hotspot role and host IP
+    try {
+      const savedRole = localStorage?.getItem(HOTSPOT_ROLE_KEY);
+      if (savedRole === "join" || savedRole === "host") mpRole = savedRole;
+    } catch {
+      // Ignore storage errors
+    }
+    if (hostAddressInput && !hostAddressInput.value.trim()) {
+      const savedHost = getSavedHotspotHost();
+      if (savedHost) hostAddressInput.value = savedHost;
+    }
+    ensureRoomCode();
+    syncHotspotUI();
+
+    hotspotLandingBanner?.addEventListener("click", openConfigSheet);
+    mpRoleHostBtn?.addEventListener("click", () => setMpRole("host"));
+    mpRoleJoinBtn?.addEventListener("click", () => setMpRole("join"));
+    hostAddressInput?.addEventListener("input", () => {
+      saveHotspotHost(hostAddressInput.value);
+    });
+    roomInput?.addEventListener("input", () => {
+      const upper = roomInput.value.toUpperCase();
+      if (roomInput.value !== upper) roomInput.value = upper;
+    });
+    hostServerBtn?.addEventListener("click", () => {
+      if (hotspotServerRunning) {
+        stopHotspotServer();
+      } else {
+        startHotspotServer();
+      }
+    });
+    copyHostIpBtn?.addEventListener("click", async () => {
+      if (!hotspotHostInfo) return;
+      const value = `${hotspotHostInfo.primaryIp}:${hotspotHostInfo.port}`;
+      try {
+        if (navigator?.clipboard?.writeText) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = value;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        copyHostIpBtn.textContent = "Copied";
+        setTimeout(() => {
+          if (copyHostIpBtn) copyHostIpBtn.textContent = "Copy";
+        }, 1600);
+      } catch {
+        copyHostIpBtn.textContent = value;
+      }
     });
 
-    joinBtn?.addEventListener("click", connectWifiRoom);
+    joinBtn?.addEventListener("click", () => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        closeSocketSafely();
+        mySeat = null;
+        setMpStatus("Disconnected from room.", "idle");
+        syncHotspotUI();
+        return;
+      }
+      connectWifiRoom();
+    });
 
     startMatchBtn?.addEventListener("click", launchMatchNow);
 
-    brandHomeBtn?.addEventListener("click", goToSetup);
+    const requestLeaveMatchToHome = () => {
+      if (!isInActiveMatchScreen()) return;
+      if (gameOver) {
+        leaveMatchToHome();
+      } else {
+        openConfirmExitSheet("leave_match");
+      }
+    };
+
+    brandHomeBtn?.addEventListener("click", requestLeaveMatchToHome);
+    backToConfigBtn?.addEventListener("click", requestLeaveMatchToHome);
+    mobileSetupBtn?.addEventListener("click", requestLeaveMatchToHome);
 
     flipBtn?.addEventListener("click", triggerFlipAction);
 
+    claimWinBtn?.addEventListener("click", triggerClaimAction);
     dockClaimBtn?.addEventListener("click", triggerClaimAction);
 
+    resignBtn?.addEventListener("click", openConfirmResignSheet);
     dockResignBtn?.addEventListener("click", openConfirmResignSheet);
 
+    newGameBtn?.addEventListener("click", triggerNewGameAction);
     dockNewBtn?.addEventListener("click", () => openModalSheet(confirmNewGameModal));
 
     matchSettingsHeaderBtn?.addEventListener("click", openPreferencesSheet);
-    dockOptionsBtn?.addEventListener("click", openOptionsModal);
+    statusOptionsBtn?.addEventListener("click", openOptionsModal);
+    dockOptionsBtn?.addEventListener("click", requestLeaveMatchToHome);
     closeOptionsModalBtn?.addEventListener("click", () => closeModalSheet(optionsModal));
     applyOptionsBtn?.addEventListener("click", () => {
       if (optionsModal?._readDraft) optionsModal._readDraft();
@@ -6088,7 +9257,7 @@
       if (opts.eliminated3p) eliminated3p = { ...opts.eliminated3p };
       if (opts.eliminationOrder3p) eliminationOrder3p = [...opts.eliminationOrder3p];
       if (opts.castling3p) castling3p = JSON.parse(JSON.stringify(opts.castling3p));
-      if (opts.ep3p !== undefined) ep3p = opts.ep3p ? JSON.parse(JSON.stringify(ep3p)) : null;
+      if (opts.ep3p !== undefined) ep3p = opts.ep3p ? JSON.parse(JSON.stringify(opts.ep3p)) : null;
       positionCounts3p = new Map();
       recordPosition3p();
     },
